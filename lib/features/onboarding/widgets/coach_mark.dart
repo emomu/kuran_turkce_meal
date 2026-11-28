@@ -389,6 +389,12 @@ class _StepBubble extends StatelessWidget {
   /// Baloncuğun hedefe olan uzaklığı.
   static const double _gap = 16;
 
+  /// Baloncuğun hedefin yanına sığması için gereken en az yükseklik.
+  ///
+  /// Başlık, iki-üç satır metin ve düğme satırı bu kadar yer ister. Hedefin
+  /// iki yanında da bundan az yer kalıyorsa baloncuk yana değil üste biner.
+  static const double _minSideRoom = 220;
+
   @override
   Widget build(BuildContext context) {
     final media = MediaQuery.of(context);
@@ -521,6 +527,27 @@ class _StepBubble extends StatelessWidget {
     final spaceBelow = media.size.height - safeBottom - target!.bottom - _gap;
     final spaceAbove = target!.top - safeTop - _gap;
     final showBelow = spaceBelow >= spaceAbove;
+
+    // Hedef ekranın büyük kısmını kaplıyorsa (ör. asistanın karşılama alanı)
+    // iki yanda da baloncuğa yer kalmıyor; yana sıkıştırılınca birkaç satırlık
+    // bir şeride düşüp kesiliyordu. Bu durumda baloncuk ekranın altına,
+    // hedefin üstüne biner — büyük bir hedefin bir kısmının örtülmesi,
+    // açıklamanın okunamamasından iyidir.
+    if ((showBelow ? spaceBelow : spaceAbove) < _minSideRoom) {
+      final usable = media.size.height - safeTop - safeBottom;
+      return Positioned(
+        left: Insets.screenGutter + media.padding.left,
+        right: Insets.screenGutter + media.padding.right,
+        bottom: safeBottom + Insets.md,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: usable * 0.6),
+          child: SingleChildScrollView(
+            physics: const ClampingScrollPhysics(),
+            child: bubble,
+          ),
+        ),
+      );
+    }
 
     // Baloncuğa ayrılan alan; içeriği sığmazsa kendi içinde kaydırılır,
     // böylece hiçbir durumda hedefin üstüne taşmaz.

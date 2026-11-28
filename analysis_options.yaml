@@ -13,6 +13,9 @@ analyzer:
   exclude:
     # Geliştirme aracı; uygulamanın parçası değil.
     - tool/**
+    - build/**
+    - android/**
+    - ios/**
 
 linter:
   # The lint rules applied to this project can be customized in the

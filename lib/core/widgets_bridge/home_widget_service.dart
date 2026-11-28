@@ -39,6 +39,20 @@ class HomeWidgetService {
     }
   }
 
+  /// Ortak depoya yazılabilir değer.
+  ///
+  /// home_widget'ın iOS tarafı (0.9.3) `null`'ı silmek yerine NSNull olarak
+  /// UserDefaults'a yazmaya çalışıyor; bu Objective-C istisnası fırlatır ve
+  /// Dart'taki `try` onu yakalayamaz, uygulama açılışta çöker. İlk kurulumda
+  /// "kaldığın yer" ve "seri" boş olduğundan her yeni kullanıcı buna denk
+  /// gelir. iOS'ta boşluk boş metinle işaretlenir: araç tarafındaki
+  /// `WidgetStore` boş metni de, sayıya çevrilemeyen değeri de "yok" sayar.
+  /// Android eklentisi `null`'ı doğru biçimde siler, orada değer aynen gider.
+  static Object? _storable(Object? value) {
+    if (value != null) return value;
+    return defaultTargetPlatform == TargetPlatform.iOS ? '' : null;
+  }
+
   /// Üç aracın verisini birden yazar ve yenilenmelerini ister.
   ///
   /// Tek tek yazmak yerine toplu yazılır çünkü veriler aynı kaynaklardan
@@ -53,7 +67,7 @@ class HomeWidgetService {
     try {
       await Future.wait([
         for (final entry in payload.toMap().entries)
-          HomeWidget.saveWidgetData(entry.key, entry.value),
+          HomeWidget.saveWidgetData(entry.key, _storable(entry.value)),
       ]);
 
       await Future.wait([

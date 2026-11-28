@@ -112,13 +112,15 @@ class _ToolButton extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Icon(tool.icon, size: 20, color: theme.colorScheme.primary),
-            const SizedBox(height: 3),
+            const SizedBox(height: 6),
             Text(
               tool.labelKey.tr(),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
               style: theme.textTheme.labelSmall?.copyWith(
+                letterSpacing: -0.2,
+                fontSize: 12,
                 fontWeight: FontWeight.w600,
                 color: theme.colorScheme.onSurface.withValues(alpha: 0.8),
               ),
