@@ -95,10 +95,49 @@ abstract final class QiblaMath {
       deviation(heading: heading, qiblaBearing: qiblaBearing) <=
       alignmentToleranceDegrees;
 
+  /// Hizadan çıkmış sayılmak için gereken sapma (derece).
+  ///
+  /// Giriş eşiğinden ([alignmentToleranceDegrees]) bilerek geniş. Pusula
+  /// değeri durduğu yerde de bir iki derece titrer; tek eşik olunca sınırda
+  /// duran kullanıcıya "kıbleye döndün" ile "sola dön" arasında gidip gelen
+  /// bir yazı ve tekrar tekrar titreşim veriyordu. Kıble bir kez bulunduktan
+  /// sonra telefonu hafifçe oynatmak hizayı bozmamalı.
+  static const alignmentExitDegrees = 10.0;
+
+  /// Hizalanma, önceki duruma göre iki eşikle hesaplanır.
+  ///
+  /// Hizada değilken [alignmentToleranceDegrees] içine girmek gerekir;
+  /// hizadayken çıkmak için sapmanın [alignmentExitDegrees]'i aşması gerekir.
+  static bool staysAligned({
+    required double heading,
+    required double qiblaBearing,
+    required bool wasAligned,
+  }) {
+    final dev = deviation(heading: heading, qiblaBearing: qiblaBearing);
+    return dev <=
+        (wasAligned ? alignmentExitDegrees : alignmentToleranceDegrees);
+  }
+
   static double _toRadians(double degrees) => degrees * math.pi / 180;
   static double _toDegrees(double radians) => radians * 180 / math.pi;
 
   /// Açıyı 0–360 aralığına taşır. Negatif girdiyi de doğru çevirir.
+  /// [target] açısını, [previous] değerinden en kısa yoldan ulaşılacak
+  /// biçimde döndürür; sonuç 0–360 aralığına sıkıştırılmaz.
+  ///
+  /// Döndürme animasyonu iki açı arasında düz çizgide ilerler. Açı 359°'dan
+  /// 1°'ye geçtiğinde bunu 2° ileri değil 358° geri sayar ve iğne tam tur
+  /// atar. Bu yüzden ekrandaki açı birikerek tutulur: 359'dan sonra 361
+  /// gelir, dönüş yalnızca 2° olur.
+  static double continuousAngle({
+    required double previous,
+    required double target,
+  }) {
+    var delta = _normalizeDegrees(target - previous);
+    if (delta > 180) delta -= 360;
+    return previous + delta;
+  }
+
   static double _normalizeDegrees(double degrees) =>
       (degrees % 360 + 360) % 360;
 }

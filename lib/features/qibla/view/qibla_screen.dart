@@ -189,6 +189,19 @@ class _CompassState extends ConsumerState<_Compass> {
   /// kullanıcı kıbleye dönükken telefon sürekli titrerdi.
   bool _wasAligned = false;
 
+  /// Kıble bulununca verilen çift titreşim.
+  ///
+  /// Ses yerine titreşim: kıble çoğu zaman camide ya da kalabalıkta aranır
+  /// ve tilavet için kurulan ses oturumu iOS'ta sessiz düğmesini aşabilir.
+  /// Tek, orta şiddette bir titreşim ise elde kolayca kaçırılıyordu; kısa
+  /// aralıklı iki güçlü vuruş "buldun" diye ayırt edilebiliyor.
+  Future<void> _alignedHaptic() async {
+    await HapticFeedback.heavyImpact();
+    await Future<void>.delayed(const Duration(milliseconds: 110));
+    if (!mounted || !_wasAligned) return;
+    await HapticFeedback.heavyImpact();
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -201,12 +214,18 @@ class _CompassState extends ConsumerState<_Compass> {
       return _NoCompass(bearing: widget.bearing, distanceKm: widget.distanceKm);
     }
 
+    // İki eşikli: sınırda titreyen pusula yazıyı ve titreşimi gidip
+    // getirmesin (bkz. QiblaMath.staysAligned).
     final aligned = heading != null &&
-        QiblaMath.isAligned(heading: heading, qiblaBearing: widget.bearing);
+        QiblaMath.staysAligned(
+          heading: heading,
+          qiblaBearing: widget.bearing,
+          wasAligned: _wasAligned,
+        );
 
     if (aligned != _wasAligned) {
       _wasAligned = aligned;
-      if (aligned) HapticFeedback.mediumImpact();
+      if (aligned) _alignedHaptic();
     }
 
     return Column(
@@ -228,7 +247,11 @@ class _CompassState extends ConsumerState<_Compass> {
         // Hizalanma durumu: iğneye bakmadan da anlaşılsın diye yazıyla da
         // söylenir. Yön bilgisi ("sağa dön") sapmanın işaretinden gelir.
         if (heading != null)
-          _AlignmentLabel(heading: heading, bearing: widget.bearing),
+          _AlignmentLabel(
+            heading: heading,
+            bearing: widget.bearing,
+            aligned: aligned,
+          ),
 
         const SizedBox(height: Insets.sm),
 
@@ -261,7 +284,7 @@ class _CompassState extends ConsumerState<_Compass> {
 /// Kadran cihazla birlikte döner (kuzey hep gerçek kuzeyi gösterir), iğne
 /// ise kıbleyi işaret eder. Böylece kullanıcı hem nereye baktığını hem
 /// kıblenin nerede olduğunu aynı anda görür.
-class _Dial extends StatelessWidget {
+class _Dial extends StatefulWidget {
   const _Dial({
     required this.heading,
     required this.bearing,
@@ -275,26 +298,64 @@ class _Dial extends StatelessWidget {
   static const _size = 260.0;
 
   @override
+  State<_Dial> createState() => _DialState();
+}
+
+class _DialState extends State<_Dial> {
+  /// Ekrandaki kadran ve iğne açıları, birikerek tutulur.
+  ///
+  /// Pusula açıyı 0–360 aralığında verir. Bu değerler doğrudan
+  /// `AnimatedRotation`'a verilince 359°→1° geçişinde iğne ve kadran tam tur
+  /// atıyordu (kıbleye dönükken telefonu hafifçe oynatmak yeterliydi). Her
+  /// yeni açı bir öncekine en kısa yoldan eklenir; bkz.
+  /// [QiblaMath.continuousAngle].
+  late double _dialDegrees;
+  late double _needleDegrees;
+
+  double get _needleTarget => QiblaMath.needleAngle(
+        heading: widget.heading,
+        qiblaBearing: widget.bearing,
+      );
+
+  @override
+  void initState() {
+    super.initState();
+    _dialDegrees = -widget.heading;
+    _needleDegrees = _needleTarget;
+  }
+
+  @override
+  void didUpdateWidget(covariant _Dial oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    _dialDegrees = QiblaMath.continuousAngle(
+      previous: _dialDegrees,
+      target: -widget.heading,
+    );
+    _needleDegrees = QiblaMath.continuousAngle(
+      previous: _needleDegrees,
+      target: _needleTarget,
+    );
+  }
+
+  @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final needle = QiblaMath.needleAngle(
-      heading: heading,
-      qiblaBearing: bearing,
-    );
+    const size = _Dial._size;
+    final aligned = widget.aligned;
 
     return SizedBox(
-      width: _size,
-      height: _size,
+      width: size,
+      height: size,
       child: Stack(
         alignment: Alignment.center,
         children: [
           // Kadran: cihaz döndükçe ters yönde döner, yön harfleri gerçek
           // yönlerinde kalır.
           AnimatedRotation(
-            turns: -heading / 360,
+            turns: _dialDegrees / 360,
             duration: const Duration(milliseconds: 120),
             child: CustomPaint(
-              size: const Size.square(_size),
+              size: const Size.square(size),
               painter: _DialPainter(
                 ringColor: theme.colorScheme.outlineVariant,
                 tickColor: theme.colorScheme.onSurface.withValues(alpha: 0.35),
@@ -307,10 +368,10 @@ class _Dial extends StatelessWidget {
 
           // Kıble iğnesi.
           AnimatedRotation(
-            turns: needle / 360,
+            turns: _needleDegrees / 360,
             duration: const Duration(milliseconds: 120),
             child: CustomPaint(
-              size: const Size.square(_size),
+              size: const Size.square(size),
               painter: _NeedlePainter(
                 color: aligned
                     ? theme.colorScheme.primary
@@ -473,17 +534,22 @@ class _NeedlePainter extends CustomPainter {
 
 /// "Kıbleye dönüksün" / "Sağa dön" bilgisi.
 class _AlignmentLabel extends StatelessWidget {
-  const _AlignmentLabel({required this.heading, required this.bearing});
+  const _AlignmentLabel({
+    required this.heading,
+    required this.bearing,
+    required this.aligned,
+  });
 
   final double heading;
   final double bearing;
 
+  /// Kadranla aynı karar; burada yeniden hesaplanırsa iki eşik devre dışı
+  /// kalır ve yazı iğneyle çelişebilir.
+  final bool aligned;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    final aligned =
-        QiblaMath.isAligned(heading: heading, qiblaBearing: bearing);
-
     if (aligned) {
       return Row(
         mainAxisSize: MainAxisSize.min,

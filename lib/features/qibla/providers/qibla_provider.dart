@@ -67,7 +67,33 @@ enum QiblaLocationFailure {
 
 /// Konum durumunu tutar ve izin akışını yürütür.
 class QiblaLocationNotifier extends StateNotifier<QiblaLocation> {
-  QiblaLocationNotifier() : super(const QiblaLocationIdle());
+  QiblaLocationNotifier() : super(const QiblaLocationIdle()) {
+    _resumeIfGranted();
+  }
+
+  /// İzin daha önce verildiyse konumu kendiliğinden alır.
+  ///
+  /// Sağlayıcı `autoDispose`: ekrandan çıkınca durum sıfırlanır. Bu kontrol
+  /// olmadan izni çoktan vermiş kullanıcı her girişte "konum izni gerekiyor"
+  /// ekranını görüyor, düğmeye basınca da hiçbir şey sorulmadan açılıyordu —
+  /// izin yokmuş gibi görünüp aslında var olması kafa karıştırıyordu.
+  ///
+  /// Yalnızca izin zaten verilmişse çalışır; izin penceresini açmaz. İlk
+  /// girişte izni kullanıcının düğmeyle istemesi kuralı korunur.
+  Future<void> _resumeIfGranted() async {
+    try {
+      final permission = await Geolocator.checkPermission();
+      final granted = permission == LocationPermission.whileInUse ||
+          permission == LocationPermission.always;
+      if (!granted || !mounted) return;
+      if (!await Geolocator.isLocationServiceEnabled() || !mounted) return;
+      // Kullanıcı bu arada düğmeye bastıysa ikinci kez başlatma.
+      if (state is! QiblaLocationIdle) return;
+      await locate();
+    } catch (_) {
+      // Sessiz kontrol: başarısız olursa ekran düğmeli hâlinde kalır.
+    }
+  }
 
   /// Konumu ister ve kıble açısını hesaplar.
   ///

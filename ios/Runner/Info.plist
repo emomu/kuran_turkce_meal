@@ -21,6 +21,15 @@
 	     cihazda hesaplanır, konum hiçbir yere gönderilmez ve saklanmaz. -->
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Bulunduğun yerden kıble yönünü hesaplamak için konumun kullanılır. Konumun cihazdan çıkmaz, kaydedilmez.</string>
+	<!-- Uygulama "her zaman" konum izni istemez; yalnızca kullanım sırasında
+	     ister. Ama geolocator eklentisi arka plan konum API'sini de içerdiği
+	     için App Store bu anahtarları zorunlu tutuyor (doğrulama kodu 90683).
+	     Metin bu yüzden gerçek kullanımı anlatıyor: konum yalnızca kıble
+	     ekranında, ekran açıkken kullanılır. -->
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Kıble yönünü hesaplamak için konumun yalnızca kıble ekranı açıkken kullanılır. Arka planda konum alınmaz; konumun cihazdan çıkmaz, kaydedilmez.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Kıble yönünü hesaplamak için konumun yalnızca kıble ekranı açıkken kullanılır. Arka planda konum alınmaz; konumun cihazdan çıkmaz, kaydedilmez.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
