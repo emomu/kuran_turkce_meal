@@ -474,5 +474,9 @@
     "east": "E",
     "south": "S",
     "west": "W"
+  },
+  "update": {
+    "ready": "A new version is ready",
+    "restart": "Restart"
   }
 }

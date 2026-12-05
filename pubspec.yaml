@@ -54,6 +54,7 @@ dependencies:
   # Play In-App Review). Ne zaman sorulacağına uygulama karar verir; pencerenin
   # gerçekten görünüp görünmeyeceğine işletim sistemi.
   in_app_review: ^2.0.12
+  in_app_update: ^5.0.0
 
 dev_dependencies:
   flutter_test:

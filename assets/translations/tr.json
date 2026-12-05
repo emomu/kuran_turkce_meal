@@ -474,5 +474,9 @@
     "east": "D",
     "south": "G",
     "west": "B"
+  },
+  "update": {
+    "ready": "Yeni sürüm indirildi",
+    "restart": "Yeniden başlat"
   }
 }

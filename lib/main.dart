@@ -13,6 +13,7 @@ import 'core/notifications/daily_ayah_notifications.dart';
 import 'core/providers/app_providers.dart';
 import 'core/router/app_router.dart';
 import 'core/theme/app_theme.dart';
+import 'core/update/app_update_service.dart';
 import 'core/widgets_bridge/home_widget_service.dart';
 import 'core/widgets_bridge/home_widget_sync.dart';
 import 'features/donate/providers/donation_provider.dart';
@@ -121,6 +122,10 @@ class QuranApp extends ConsumerStatefulWidget {
 /// bu durumu ek bir zamanlayıcı kurmadan yakalar.
 class _QuranAppState extends ConsumerState<QuranApp>
     with WidgetsBindingObserver {
+  /// Kök mesaj alanı: "güncelleme hazır" şeridi hangi ekranda olursa olsun
+  /// görünsün diye uygulamanın en üstüne bağlanır.
+  final _messengerKey = GlobalKey<ScaffoldMessengerState>();
+
   @override
   void initState() {
     super.initState();
@@ -151,6 +156,33 @@ class _QuranAppState extends ConsumerState<QuranApp>
     await refreshDailyAyahNotification(ref);
     if (!mounted) return;
     await maybeScheduleDonationReminder(ref);
+    if (!mounted) return;
+    // Yalnızca Play'den kurulmuş Android sürümlerinde bir şey yapar.
+    await ref
+        .read(appUpdateServiceProvider)
+        .check(onDownloaded: _showUpdateReady);
+  }
+
+  /// Güncelleme indi: kullanıcı istediği an yeniden başlatsın diye kalıcı
+  /// bir şerit gösterilir. Kendiliğinden kaybolmaz; okuma ortasında
+  /// uygulamanın aniden yeniden başlaması kullanıcının yerini kaybettirirdi.
+  void _showUpdateReady() {
+    final messenger = _messengerKey.currentState;
+    if (messenger == null) return;
+    messenger
+      ..hideCurrentSnackBar()
+      ..showSnackBar(
+        SnackBar(
+          content: Text('update.ready'.tr()),
+          behavior: SnackBarBehavior.floating,
+          duration: const Duration(days: 1),
+          showCloseIcon: true,
+          action: SnackBarAction(
+            label: 'update.restart'.tr(),
+            onPressed: () => ref.read(appUpdateServiceProvider).install(),
+          ),
+        ),
+      );
   }
 
   @override
@@ -177,6 +209,7 @@ class _QuranAppState extends ConsumerState<QuranApp>
 
     return MaterialApp.router(
       title: 'app.title'.tr(),
+      scaffoldMessengerKey: _messengerKey,
       debugShowCheckedModeBanner: false,
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
