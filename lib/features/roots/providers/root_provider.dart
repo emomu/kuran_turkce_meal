@@ -25,8 +25,9 @@ class AnalysedWord {
   /// Kök kaydı. Sözlükte bulunmayan bir kök gelirse null olabilir.
   final QuranRoot? root;
 
-  /// Kelimenin altında gösterilecek kısa Türkçe karşılık.
-  String get meaning => root?.primaryMeaning ?? '';
+  /// Kelimenin altında gösterilecek kısa karşılık, arayüz dilinde.
+  String meaningFor(String languageCode) =>
+      root?.primaryMeaningFor(languageCode) ?? '';
 }
 
 /// Kök harflerinden kök kaydı ve geçişleri.

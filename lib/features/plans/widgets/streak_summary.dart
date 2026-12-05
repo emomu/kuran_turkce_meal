@@ -47,7 +47,7 @@ class StreakSummary extends StatelessWidget {
         ),
         const SizedBox(width: Insets.xs),
         Text(
-          'plans.streakDays'.tr(args: ['${streak.current}']),
+          'plans.streakDays'.plural(streak.current),
           style: theme.textTheme.titleMedium?.copyWith(
             color: theme.colorScheme.onSurface,
           ),
@@ -55,7 +55,7 @@ class StreakSummary extends StatelessWidget {
         const SizedBox(width: Insets.xs),
         Expanded(
           child: Text(
-            'plans.streakLongest'.tr(args: ['${streak.longest}']),
+            'plans.streakLongest'.plural(streak.longest),
             style: theme.textTheme.bodySmall?.copyWith(color: muted),
             overflow: TextOverflow.ellipsis,
           ),

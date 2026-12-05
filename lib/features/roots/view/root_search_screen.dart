@@ -229,9 +229,9 @@ class _RootRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  if (root.hasMeaning)
+                  if (root.hasMeaningFor(context.locale.languageCode))
                     Text(
-                      root.meaning,
+                      root.meaningFor(context.locale.languageCode),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium,

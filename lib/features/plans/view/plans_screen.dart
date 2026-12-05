@@ -130,11 +130,16 @@ class _PlanCard extends ConsumerWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Başlık ile rozet arasında boşluk şart: İngilizce başlıklar
+            // ("Chronological in Six Months") satırı doldurup rozete
+            // yapışıyordu. Başlık iki satıra inerse rozet ilk satırda kalır.
             Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Expanded(
                   child: Text(plan.titleKey.tr(), style: theme.textTheme.titleMedium),
                 ),
+                const SizedBox(width: Insets.sm),
                 _OrderBadge(key: badgeKey, order: plan.order),
               ],
             ),

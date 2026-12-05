@@ -83,7 +83,7 @@ struct StreakWidgetView: View {
             case .accessoryRectangular:
                 lockScreenRectangular
             case .accessoryInline:
-                Text("\(entry.current) \(entry.strings.streakDays)")
+                Text("\(entry.current) \(entry.strings.streakDays(entry.current))")
             default:
                 homeScreen
             }
@@ -115,7 +115,7 @@ struct StreakWidgetView: View {
                         .font(.system(size: 34, weight: .bold))
                         .foregroundColor(WidgetTheme.accent(scheme))
 
-                    Text(entry.strings.streakDays)
+                    Text(entry.strings.streakDays(entry.current))
                         .font(.system(size: 13))
                         .foregroundColor(WidgetTheme.inkMuted(scheme))
                 }
@@ -164,7 +164,7 @@ struct StreakWidgetView: View {
     private var lockScreenRectangular: some View {
         VStack(alignment: .leading, spacing: 2) {
             Label(
-                "\(entry.current) \(entry.strings.streakDays)",
+                "\(entry.current) \(entry.strings.streakDays(entry.current))",
                 systemImage: "flame.fill"
             )
             .font(.system(size: 13, weight: .semibold))

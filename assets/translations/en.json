@@ -183,7 +183,10 @@
     "dayCount": "{} days",
     "versesPerDay": " · ~{} verses a day",
     "nthDay": "Day {}",
-    "daysLeft": "{} days left",
+    "daysLeft": {
+      "one": "{} day left",
+      "other": "{} days left"
+    },
     "completed": "completed",
     "notFound": "Plan not found",
     "notFoundHint": "This plan is no longer available.",
@@ -205,7 +208,10 @@
     "planFinished": "You have completed the plan",
     "markedDone": "Completed",
     "todayNthDay": "Day {} today",
-    "daysBehind": "{} days behind",
+    "daysBehind": {
+      "one": "{} day behind",
+      "other": "{} days behind"
+    },
     "onTrack": "On track",
     "planPeriodOver": "Plan period has ended",
     "restartFromToday": "Continue from today",
@@ -215,10 +221,17 @@
     "cancel": "Cancel",
     "restartDone": "Plan restarted from today",
     "streakTitle": "Streak",
-    "streakDays": "{} days",
-    "streakLongest": "Longest {} days",
+    "streakDays": {
+      "one": "{} day",
+      "other": "{} days"
+    },
+    "streakLongest": {
+      "one": "Longest {} day",
+      "other": "Longest {} days"
+    },
     "streakEmpty": "Complete your first day to start a streak",
-    "streakToday": "Read today to keep the streak going"
+    "streakToday": "Read today to keep the streak going",
+    "percent": "{}%"
   },
   "settings": {
     "title": "Settings",
@@ -456,6 +469,10 @@
     "noCompassBody": "The qibla is at {}° — you can use a compass app to face it.",
     "calibrate": "Calibrate the compass",
     "calibrateBody": "Wave the phone in a figure-eight a few times.",
-    "accuracyNote": "Compasses are affected by metal and electronics."
+    "accuracyNote": "Compasses are affected by metal and electronics.",
+    "north": "N",
+    "east": "E",
+    "south": "S",
+    "west": "W"
   }
 }

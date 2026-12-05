@@ -199,7 +199,7 @@ class SearchResultRow extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              '${hit.surahName} · ${hit.ayah.numberLabel}. ayet',
+              '${hit.surahName} · ${'common.verse'.tr(args: [hit.ayah.numberLabel])}',
               style: theme.textTheme.labelMedium?.copyWith(
                 color: theme.colorScheme.primary,
                 fontWeight: FontWeight.w600,

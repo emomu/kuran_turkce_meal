@@ -65,7 +65,7 @@ class WordPickerSheet extends ConsumerWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '$surahName · ${ayah.numberLabel}. ayet',
+                    '$surahName · ${'common.verse'.tr(args: [ayah.numberLabel])}',
                     style: theme.textTheme.labelMedium?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -180,6 +180,7 @@ class _WordRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final lang = context.locale.languageCode;
 
     return InkWell(
       onTap: onTap,
@@ -211,10 +212,10 @@ class _WordRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  // Türkçe karşılık — kullanıcının asıl aradığı bilgi.
-                  if (entry.meaning.isNotEmpty)
+                  // Karşılık — kullanıcının asıl aradığı bilgi.
+                  if (entry.meaningFor(lang).isNotEmpty)
                     Text(
-                      entry.meaning,
+                      entry.meaningFor(lang),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                       style: theme.textTheme.bodyMedium,

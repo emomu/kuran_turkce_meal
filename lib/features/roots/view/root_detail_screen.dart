@@ -363,9 +363,9 @@ class _RootHeader extends StatelessWidget {
           ),
           const SizedBox(height: Insets.xs),
 
-          if (root.hasMeaning) ...[
+          if (root.hasMeaningFor(context.locale.languageCode)) ...[
             Text(
-              root.meaning,
+              root.meaningFor(context.locale.languageCode),
               textAlign: TextAlign.center,
               style: theme.textTheme.bodyLarge,
             ),
@@ -392,7 +392,11 @@ class _RootHeader extends StatelessWidget {
 
           // Okunuşlar — kullanıcı kökü nasıl arayabileceğini burada görür.
           // Etiketsiz dururken ne oldukları anlaşılmıyordu.
-          if (root.readings.isNotEmpty) ...[
+          //
+          // Okunuşlar Türkçe klavyeye göre üretilir ("kuran", "kerea");
+          // İngilizce arayüzde bir şey anlatmadığı için gösterilmez.
+          if (root.readings.isNotEmpty &&
+              context.locale.languageCode != 'en') ...[
             const SizedBox(height: Insets.md),
             Text.rich(
               TextSpan(
@@ -654,13 +658,13 @@ class _WordRow extends StatelessWidget {
 /// Türkçe karşılık sözlükte varsa başlık odur, tür etiketi alt satıra iner.
 /// Yoksa tür etiketi ("ism-i fail") başlığa çıkar: "-" yazan bir başlık
 /// kullanıcıya hiçbir şey söylemiyordu.
-_WordRow _derivedRow(DerivedWord word) {
+_WordRow _derivedRow(DerivedWord word, String lang) {
   final kind = _kindLabel(word.kind);
-  final title = word.hasMeaning ? word.meaning : (kind ?? '—');
+  final title = word.hasMeaningFor(lang) ? word.meaningFor(lang) : (kind ?? '—');
   return _WordRow(
     arabic: word.lemma,
     title: title,
-    subtitle: word.hasMeaning ? kind : null,
+    subtitle: word.hasMeaningFor(lang) ? kind : null,
     count: word.count,
   );
 }
@@ -735,7 +739,10 @@ class _DerivedWordsScreen extends StatelessWidget {
     return _AnalysisListScreen(
       title: 'roots.derivedTitle'.tr(),
       hint: 'roots.derivedHint'.tr(),
-      rows: [for (final word in root.derived) _derivedRow(word)],
+      rows: [
+        for (final word in root.derived)
+          _derivedRow(word, context.locale.languageCode),
+      ],
     );
   }
 }
@@ -780,19 +787,22 @@ class _VerbFormsScreen extends StatelessWidget {
     return _AnalysisListScreen(
       title: 'roots.verbFormsTitle'.tr(),
       hint: 'roots.verbFormsHint'.tr(),
-      rows: [for (final vf in forms) _verbFormRow(vf, _numerals[vf.form])],
+      rows: [
+        for (final vf in forms)
+          _verbFormRow(vf, _numerals[vf.form], context.locale.languageCode),
+      ],
     );
   }
 
-  static _WordRow _verbFormRow(VerbForm form, String numeral) {
+  static _WordRow _verbFormRow(VerbForm form, String numeral, String lang) {
     final role = 'roots.formRoles.${form.form}'.tr();
     final label = 'roots.formLabel'.tr(args: [numeral]);
     return _WordRow(
       // Kalıp yalnızca isimlerde geçiyorsa örnek fiil yok; yerine kalıp
       // numarası durur.
       arabic: form.lemma.isNotEmpty ? form.lemma : numeral,
-      title: form.hasMeaning ? form.meaning : role,
-      subtitle: form.hasMeaning ? '$label · $role' : label,
+      title: form.hasMeaningFor(lang) ? form.meaningFor(lang) : role,
+      subtitle: form.hasMeaningFor(lang) ? '$label · $role' : label,
       count: form.count,
     );
   }

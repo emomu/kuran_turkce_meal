@@ -121,7 +121,11 @@ struct WidgetStrings {
 
     var streakEmpty: String { isEnglish ? "Choose a plan" : "Bir plan seç" }
 
-    var streakDays: String { isEnglish ? "days" : "gün" }
+    /// Seri sayısının birimi. İngilizcede tekil/çoğul ayrımı var ("1 day");
+    /// sabit "days" yazınca seri 1 olduğunda "1 days" görünüyordu.
+    func streakDays(_ count: Int) -> String {
+        isEnglish ? (count == 1 ? "day" : "days") : "gün"
+    }
 
     var todayDone: String { isEnglish ? "Done today" : "Bugün tamam" }
 

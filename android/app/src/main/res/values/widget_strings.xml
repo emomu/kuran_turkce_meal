@@ -38,4 +38,9 @@
     <string name="shortcut_continue_long">Kaldığın yerden devam et</string>
     <string name="shortcut_search_short">Ara</string>
     <string name="shortcut_search_long">Mealde ara</string>
+    <!-- Seri birimi, sayıya göre. İngilizcede "1 day" / "7 days". -->
+    <plurals name="widget_streak_days_count">
+        <item quantity="one">gün</item>
+        <item quantity="other">gün</item>
+    </plurals>
 </resources>

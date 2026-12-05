@@ -442,9 +442,10 @@ incelenir ve gerekirse kaldırılır.
 
 ## Kök analizi verisi
 
-Kelime kökü ve morfoloji verisi **Quranic Arabic Corpus**
-(corpus.quran.com) kaynağından alınmıştır. Bu veri GNU General Public
-License altında dağıtılmaktadır ve kaynağın belirtilmesini şart koşar.
+Kelime kökü ve morfoloji verisi ile köklerin ve kelimelerin İngilizce
+karşılıkları **Quranic Arabic Corpus** (corpus.quran.com) kaynağından
+alınmıştır. Bu veri GNU General Public License altında dağıtılmaktadır ve
+kaynağın belirtilmesini şart koşar.
 
 ## Yazı tipleri
 
@@ -480,9 +481,10 @@ Contact: $contactEmail
 
 ## Root analysis data
 
-Word root and morphology data is taken from the **Quranic Arabic Corpus**
-(corpus.quran.com). This data is distributed under the GNU General Public
-License and requires attribution.
+Word root and morphology data, and the English meanings of roots and
+words, are taken from the **Quranic Arabic Corpus** (corpus.quran.com).
+This data is distributed under the GNU General Public License and requires
+attribution.
 
 ## Typefaces
 

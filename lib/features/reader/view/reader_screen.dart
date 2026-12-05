@@ -792,11 +792,18 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       _lastAutoScrolledAyah = null;
     });
 
-    await ref.read(playSurahProvider)(surah.number, fromAyah: fromAyah);
+    if (!context.mounted) return;
+    await ref.read(playSurahProvider)(
+      surah.number,
+      fromAyah: fromAyah,
+      languageCode: context.locale.languageCode,
+    );
   }
 
   void _openActions(BuildContext context, Ayah ayah, Surah surah) {
     final notifier = ref.read(surahMarksProvider(_surahNumber).notifier);
+    // Paylaşım kartı, not başlığı ve kök seçicide arayüz dilindeki ad.
+    final surahName = surah.nameFor(context.locale.languageCode);
 
     showModalBottomSheet<void>(
       context: context,
@@ -806,12 +813,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
       builder: (sheetContext) => Consumer(
         builder: (context, sheetRef, _) => AyahActionsSheet(
           ayah: ayah,
-          surahName: surah.name,
+          surahName: surahName,
           mark: sheetRef.watch(surahMarksProvider(_surahNumber))[ayah.id],
           onToggleBookmark: () => notifier.toggleBookmark(ayah.id),
           onSetHighlight: (color) => notifier.setHighlight(ayah.id, color),
-          onEditNote: () => _openNoteEditor(context, ayah, surah.name),
-          onAnalyseRoots: () => _openWordPicker(context, ayah, surah.name),
+          onEditNote: () => _openNoteEditor(context, ayah, surahName),
+          onAnalyseRoots: () => _openWordPicker(context, ayah, surahName),
           onListenFromHere: () =>
               _startAudio(surah, fromAyah: ayah.ayahNumber),
         ),

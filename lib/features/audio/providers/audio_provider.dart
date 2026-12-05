@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:audio_session/audio_session.dart';
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:just_audio/just_audio.dart';
 import 'package:just_audio_background/just_audio_background.dart';
@@ -158,6 +159,9 @@ class AudioNotifier extends StateNotifier<AudioState> {
     required Surah surah,
     required List<Ayah> ayahs,
     int? fromAyah,
+    // Kilit ekranı ve bildirimde görünen sure adı arayüz dilinde olsun.
+    // Sağlayıcının bağlamı yok; dili çağıran ekran verir.
+    String languageCode = 'tr',
   }) {
     if (ayahs.isEmpty) return Future.value();
 
@@ -169,7 +173,7 @@ class AudioNotifier extends StateNotifier<AudioState> {
     return playAyahs(
       entries: [
         for (var n = start; n <= surah.ayahCount; n++)
-          (surah: surah.number, ayah: n, surahName: surah.name),
+          (surah: surah.number, ayah: n, surahName: surah.nameFor(languageCode)),
       ],
     );
   }
@@ -223,7 +227,7 @@ class AudioNotifier extends StateNotifier<AudioState> {
             tag: MediaItem(
               id: '${e.surah}:${e.ayah}',
               title: e.surahName,
-              album: '${e.ayah}. ayet',
+              album: 'common.verse'.tr(args: ['${e.ayah}']),
               artist: reciter.name,
             ),
           ),
@@ -448,12 +452,17 @@ class PlaySurah {
   const PlaySurah(this._ref);
   final Ref _ref;
 
-  Future<void> call(int surahNumber, {int? fromAyah}) async {
+  Future<void> call(
+    int surahNumber, {
+    int? fromAyah,
+    String languageCode = 'tr',
+  }) async {
     final data = await _ref.read(readerDataProvider(surahNumber).future);
     await _ref.read(audioProvider.notifier).playSurah(
       surah: data.surah,
       ayahs: data.ayahs,
       fromAyah: fromAyah,
+      languageCode: languageCode,
     );
   }
 }

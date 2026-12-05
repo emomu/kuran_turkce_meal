@@ -31,4 +31,9 @@
     <string name="shortcut_continue_long">Continue where you left off</string>
     <string name="shortcut_search_short">Search</string>
     <string name="shortcut_search_long">Search the translation</string>
+    <!-- Seri birimi, sayıya göre. İngilizcede "1 day" / "7 days". -->
+    <plurals name="widget_streak_days_count">
+        <item quantity="one">day</item>
+        <item quantity="other">days</item>
+    </plurals>
 </resources>

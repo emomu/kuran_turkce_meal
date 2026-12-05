@@ -76,31 +76,44 @@ class AppShell extends ConsumerWidget {
     // Yatayda çentik solda ya da sağda kalır; sekmeler onun altına
     // kaymasın diye güvenli alan yatayda da uygulanır. Sekme şeridi ayrıca
     // çok geniş ekranlarda uçlara yayılmaz, ortada toplanır.
+    // Android'de uygulama kenardan kenara çizilir ve sistem gezinme çubuğu
+    // şeffaftır; güvenli alan sekmeleri sistem tuşlarının hemen üstüne
+    // oturtuyor, etiketler tuşlara yapışık görünüyordu. iOS'ta ana ekran
+    // çizgisinin kendi boşluğu var, orada ek pay gerekmez.
+    final systemGap = Theme.of(context).platform == TargetPlatform.android
+        ? Insets.xs
+        : 0.0;
+
     final bar = SafeArea(
       top: false,
-      child: SizedBox(
-        height: barHeight,
-        child: Center(
-          child: ConstrainedBox(
-            // Geniş ekranda beş sekme ekranın iki ucuna dağılırsa başparmakla
-            // ulaşmak zorlaşır ve çubuk seyrek görünür; ortada toplanır.
-            constraints: const BoxConstraints(maxWidth: ContentWidth.standard),
-            child: Row(
-              children: [
-                for (var i = 0; i < _destinations.length; i++)
-                  Expanded(
-                    child: _NavItem(
-                      destination: _destinations[i],
-                      isSelected: navigationShell.currentIndex == i,
-                      // Seçili sekmeye tekrar dokunmak o dalın köküne döner —
-                      // iOS'ta beklenen davranış budur.
-                      onTap: () => navigationShell.goBranch(
-                        i,
-                        initialLocation: i == navigationShell.currentIndex,
+      child: Padding(
+        padding: EdgeInsets.only(bottom: systemGap),
+        child: SizedBox(
+          height: barHeight,
+          child: Center(
+            child: ConstrainedBox(
+              // Geniş ekranda beş sekme ekranın iki ucuna dağılırsa başparmakla
+              // ulaşmak zorlaşır ve çubuk seyrek görünür; ortada toplanır.
+              constraints: const BoxConstraints(
+                maxWidth: ContentWidth.standard,
+              ),
+              child: Row(
+                children: [
+                  for (var i = 0; i < _destinations.length; i++)
+                    Expanded(
+                      child: _NavItem(
+                        destination: _destinations[i],
+                        isSelected: navigationShell.currentIndex == i,
+                        // Seçili sekmeye tekrar dokunmak o dalın köküne döner —
+                        // iOS'ta beklenen davranış budur.
+                        onTap: () => navigationShell.goBranch(
+                          i,
+                          initialLocation: i == navigationShell.currentIndex,
+                        ),
                       ),
                     ),
-                  ),
-              ],
+                ],
+              ),
             ),
           ),
         ),

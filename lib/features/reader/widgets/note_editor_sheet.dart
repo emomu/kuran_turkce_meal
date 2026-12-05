@@ -142,7 +142,7 @@ class _NoteEditorSheetState extends State<NoteEditorSheet> {
                           const SizedBox(height: 1),
                           Text(
                             '${widget.surahName} · '
-                            '${widget.ayah.numberLabel}. ayet',
+                            '${'common.verse'.tr(args: [widget.ayah.numberLabel])}',
                             style: theme.textTheme.labelMedium,
                           ),
                         ],

@@ -79,6 +79,7 @@ class PlanDay {
     required this.ayahIds,
     required this.label,
     required this.isCompleted,
+    this.labelEn = '',
   });
 
   /// Gün numarası. 1'den başlar.
@@ -96,6 +97,14 @@ class PlanDay {
   /// İnsan okuyabilir aralık. Örn. "Alak 1 – Kalem 12".
   final String label;
 
+  /// Aynı aralık, surelerin İngilizce adlarıyla. Örn. "Al-Alaq 1 – Al-Qalam 12".
+  /// Boşsa [label] kullanılır.
+  final String labelEn;
+
+  /// Arayüz dilindeki aralık.
+  String labelFor(String languageCode) =>
+      languageCode == 'en' && labelEn.isNotEmpty ? labelEn : label;
+
   final bool isCompleted;
 
   int get ayahCount => ayahIds.length;
@@ -110,6 +119,7 @@ class PlanDay {
     index: index,
     ayahIds: ayahIds,
     label: label,
+    labelEn: labelEn,
     isCompleted: isCompleted ?? this.isCompleted,
   );
 }

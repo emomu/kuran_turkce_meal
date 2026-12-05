@@ -118,7 +118,7 @@ class AyahActionsSheet extends StatelessWidget {
             children: [
               // Hangi ayet üzerinde işlem yapıldığını gösteren başlık.
               Text(
-                '$surahName · ${ayah.numberLabel}. ayet',
+                '$surahName · ${'common.verse'.tr(args: [ayah.numberLabel])}',
                 style: theme.textTheme.labelMedium?.copyWith(
                   fontWeight: FontWeight.w600,
                 ),

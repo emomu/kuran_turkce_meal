@@ -130,7 +130,7 @@ class PlanDayEndCard extends StatelessWidget {
                           ),
                           const SizedBox(height: 2),
                           Text(
-                            next.label,
+                            next.labelFor(context.locale.languageCode),
                             style: theme.textTheme.titleSmall,
                           ),
                         ],

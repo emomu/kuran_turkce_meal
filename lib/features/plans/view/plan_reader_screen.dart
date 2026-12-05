@@ -385,7 +385,9 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
     var started = fromAyah == null;
 
     for (final block in reading.ayahs) {
-      final name = reading.surahsByNumber[block.surahNumber]?.name ?? '';
+      final name = reading.surahsByNumber[block.surahNumber]
+              ?.nameFor(context.locale.languageCode) ??
+          '';
       for (var n = block.ayahNumber; n <= block.endAyahNumber; n++) {
         if (!started) {
           if (block.surahNumber == fromSurah && n == fromAyah) {
@@ -436,7 +438,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
         isScrollControlled: true,
         isDismissible: false,
         builder: (_) => DayDownloadSheet(
-          dayLabel: reading.day.label,
+          dayLabel: reading.day.labelFor(context.locale.languageCode),
           entries: all,
           surahCount: reading.surahsByNumber.length,
         ),
@@ -552,7 +554,7 @@ class _PlanReaderAppBar extends StatelessWidget {
                   style: theme.textTheme.labelSmall,
                 ),
                 Text(
-                  reading.day.label,
+                  reading.day.labelFor(context.locale.languageCode),
                   textAlign: TextAlign.center,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
@@ -601,7 +603,7 @@ class _PlanDayHeader extends StatelessWidget {
       child: Column(
         children: [
           Text(
-            reading.day.label,
+            reading.day.labelFor(context.locale.languageCode),
             textAlign: TextAlign.center,
             style: theme.textTheme.headlineSmall,
           ),

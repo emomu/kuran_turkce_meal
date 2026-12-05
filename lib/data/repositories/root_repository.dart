@@ -241,9 +241,12 @@ class RootRepository {
       }
     }
 
-    // Türkçe anlam — "elçi", "peygamber".
-    if (root.hasMeaning && meaningQuery.isNotEmpty) {
-      final meaning = SearchNormalizer.normalize(root.meaning);
+    // Anlam — Türkçe ("elçi") ve İngilizce ("messenger"). İkisi de her
+    // dilde aranır: İngilizce arayüzdeki kullanıcı "read" yazınca قرأ çıksın,
+    // Türkçe arayüzde İngilizce bilen biri de kökü bulabilsin.
+    for (final raw in [root.meaning, root.meaningEn]) {
+      if (raw.trim().isEmpty || meaningQuery.isEmpty) continue;
+      final meaning = SearchNormalizer.normalize(raw);
       if (meaning == meaningQuery) {
         best = best < 980 ? 980 : best;
       } else {
@@ -251,7 +254,9 @@ class RootRepository {
         // değerlendirilir ki "elçi" araması "göndermek, elçi" içinde tam
         // eşleşme sayılsın.
         for (final part in meaning.split(',')) {
-          final p = part.trim();
+          // İngilizce fiiller "to read" biçiminde; "read" araması tam
+          // eşleşme sayılsın.
+          final p = part.trim().replaceFirst(RegExp(r'^to '), '');
           if (p.isEmpty) continue;
           if (p == meaningQuery) {
             best = best < 850 ? 850 : best;

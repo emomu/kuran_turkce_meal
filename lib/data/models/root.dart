@@ -61,6 +61,7 @@ class DerivedWord {
     required this.count,
     required this.meaning,
     required this.kind,
+    this.meaningEn = '',
   });
 
   /// Sözlük biçimi. Örn. "كِتاب".
@@ -77,14 +78,25 @@ class DerivedWord {
   /// Türkçeye çevirisi arayüz katmanında yapılır.
   final String kind;
 
+  /// İngilizce karşılık (Quranic Arabic Corpus). Boşsa Türkçeye düşülür.
+  final String meaningEn;
+
   factory DerivedWord.fromJson(Map<String, dynamic> json) => DerivedWord(
     lemma: json['l'] as String,
     count: json['c'] as int,
     meaning: (json['m'] as String?) ?? '',
     kind: (json['p'] as String?) ?? '',
+    meaningEn: (json['me'] as String?) ?? '',
   );
 
   bool get hasMeaning => meaning.trim().isNotEmpty;
+
+  /// Arayüz dilindeki karşılık; o dilde yoksa diğeri.
+  String meaningFor(String languageCode) =>
+      _localized(meaning, meaningEn, languageCode);
+
+  bool hasMeaningFor(String languageCode) =>
+      meaningFor(languageCode).trim().isNotEmpty;
 }
 
 /// Kökün bir fiil kalıbı (bab) ve o kalıptaki örnek fiil.
@@ -97,6 +109,7 @@ class VerbForm {
     required this.count,
     required this.lemma,
     required this.meaning,
+    this.meaningEn = '',
   });
 
   /// Kalıp numarası, 1-10.
@@ -112,14 +125,26 @@ class VerbForm {
   /// Fiilin Türkçe karşılığı. Sözlükte yoksa boş.
   final String meaning;
 
+  /// Fiilin İngilizce karşılığı (Quranic Arabic Corpus). Boşsa Türkçeye
+  /// düşülür.
+  final String meaningEn;
+
   factory VerbForm.fromJson(Map<String, dynamic> json) => VerbForm(
     form: json['f'] as int,
     count: json['c'] as int,
     lemma: (json['l'] as String?) ?? '',
     meaning: (json['m'] as String?) ?? '',
+    meaningEn: (json['me'] as String?) ?? '',
   );
 
   bool get hasMeaning => meaning.trim().isNotEmpty;
+
+  /// Arayüz dilindeki karşılık; o dilde yoksa diğeri.
+  String meaningFor(String languageCode) =>
+      _localized(meaning, meaningEn, languageCode);
+
+  bool hasMeaningFor(String languageCode) =>
+      meaningFor(languageCode).trim().isNotEmpty;
 }
 
 /// Bir kelime kökü.
@@ -136,6 +161,7 @@ class QuranRoot {
     this.derived = const [],
     this.surahDistribution = const [],
     this.verbForms = const [],
+    this.meaningEn = '',
   });
 
   /// Arapça kök harfleri. Örn. "رسل".
@@ -183,6 +209,14 @@ class QuranRoot {
   /// olarak geçen köklerde dolu.
   final List<VerbForm> verbForms;
 
+  /// İngilizce anlam(lar), Quranic Arabic Corpus'un kelime çevirilerinden
+  /// derlenir. Örn. "to send, messenger". Boşsa Türkçeye düşülür.
+  final String meaningEn;
+
+  /// Arayüz dilindeki anlam; o dilde yoksa diğeri.
+  String meaningFor(String languageCode) =>
+      _localized(meaning, meaningEn, languageCode);
+
   factory QuranRoot.fromJson(Map<String, dynamic> json) => QuranRoot(
     arabic: json['r'] as String,
     normalized: json['n'] as String,
@@ -199,6 +233,7 @@ class QuranRoot {
     verbForms: ((json['b'] as List?) ?? const [])
         .map((e) => VerbForm.fromJson(e as Map<String, dynamic>))
         .toList(),
+    meaningEn: (json['me'] as String?) ?? '',
   );
 
   /// `[[sure, adet], ...]` biçimindeki JSON dizisini çiftlere çevirir.
@@ -218,6 +253,16 @@ class QuranRoot {
   }
 
   bool get hasMeaning => meaning.trim().isNotEmpty;
+
+  /// Arayüz dilindeki ilk karşılık. Örn. "okumak" / "to read".
+  String primaryMeaningFor(String languageCode) {
+    final m = meaningFor(languageCode);
+    final comma = m.indexOf(',');
+    return comma == -1 ? m : m.substring(0, comma);
+  }
+
+  bool hasMeaningFor(String languageCode) =>
+      meaningFor(languageCode).trim().isNotEmpty;
 }
 
 /// Harf filtresindeki tek bir Arap harfi.
@@ -235,3 +280,11 @@ class ArabicLetter {
     name: json['n'] as String,
   );
 }
+
+/// İngilizce arayüzde İngilizce karşılık, yoksa ya da Türkçede Türkçe.
+///
+/// Kök anlamları önce yalnızca Türkçe yazılmıştı; İngilizce arayüzde
+/// "okumak, Kuran" görünüyordu. İngilizcesi olmayan kayıt boş kalmasın diye
+/// Türkçeye düşülür.
+String _localized(String tr, String en, String languageCode) =>
+    languageCode == 'en' && en.trim().isNotEmpty ? en : tr;

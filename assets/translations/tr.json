@@ -183,7 +183,10 @@
     "dayCount": "{} gün",
     "versesPerDay": " · günde ~{} ayet",
     "nthDay": "{}. gün",
-    "daysLeft": "{} gün kaldı",
+    "daysLeft": {
+      "one": "{} gün kaldı",
+      "other": "{} gün kaldı"
+    },
     "completed": "tamamlandı",
     "notFound": "Plan bulunamadı",
     "notFoundHint": "Bu plan artık mevcut değil.",
@@ -205,7 +208,10 @@
     "planFinished": "Planı tamamladınız",
     "markedDone": "Tamamlandı",
     "todayNthDay": "Bugün {}. gün",
-    "daysBehind": "{} gün geride",
+    "daysBehind": {
+      "one": "{} gün geride",
+      "other": "{} gün geride"
+    },
     "onTrack": "Takvimde",
     "planPeriodOver": "Plan süresi doldu",
     "restartFromToday": "Bugünden devam et",
@@ -215,10 +221,17 @@
     "cancel": "Vazgeç",
     "restartDone": "Plan bugünden yeniden başladı",
     "streakTitle": "Seri",
-    "streakDays": "{} gün",
-    "streakLongest": "En uzun {} gün",
+    "streakDays": {
+      "one": "{} gün",
+      "other": "{} gün"
+    },
+    "streakLongest": {
+      "one": "En uzun {} gün",
+      "other": "En uzun {} gün"
+    },
     "streakEmpty": "İlk gününüzü tamamlayın, seriniz burada başlasın",
-    "streakToday": "Bugün de okuyun, seri sürsün"
+    "streakToday": "Bugün de okuyun, seri sürsün",
+    "percent": "%{}"
   },
   "settings": {
     "title": "Ayarlar",
@@ -456,6 +469,10 @@
     "noCompassBody": "Kıble açısı {}° — pusula uygulamanla bu yöne dönebilirsin.",
     "calibrate": "Pusulayı kalibre et",
     "calibrateBody": "Telefonu havada 8 çizerek birkaç kez salla.",
-    "accuracyNote": "Pusula metal ve elektronik cihazlardan etkilenir."
+    "accuracyNote": "Pusula metal ve elektronik cihazlardan etkilenir.",
+    "north": "K",
+    "east": "D",
+    "south": "G",
+    "west": "B"
   }
 }

@@ -83,7 +83,7 @@ class ContinueReadingCard extends StatelessWidget {
                       const SizedBox(width: Insets.xs),
                       Flexible(
                         child: Text(
-                          lastRead.surah.name,
+                          lastRead.surah.nameFor(context.locale.languageCode),
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -209,7 +209,8 @@ class AyahOfTheDayCard extends StatelessWidget {
                   ),
                   const SizedBox(height: Insets.xs),
                   Text(
-                    '${data.surah.name} · ${data.ayah.numberLabel}. ayet',
+                    '${data.surah.nameFor(context.locale.languageCode)} · '
+                    "${'common.verse'.tr(args: [data.ayah.numberLabel])}",
                     style: theme.textTheme.labelMedium,
                   ),
                 ],

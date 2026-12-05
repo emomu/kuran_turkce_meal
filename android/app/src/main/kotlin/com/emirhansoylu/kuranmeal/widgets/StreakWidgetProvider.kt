@@ -53,6 +53,15 @@ class StreakWidgetProvider : AppWidgetProvider() {
                 prefs.boolOrNull(WidgetKeys.STREAK_TODAY_DONE) ?: false
 
             views.setTextViewText(R.id.streak_count, current.toString())
+            // Birim sayıya göre seçilir; sabit "days" seri 1'deyken
+            // "1 days" yazıyordu.
+            views.setTextViewText(
+                R.id.streak_unit,
+                context.resources.getQuantityString(
+                    R.plurals.widget_streak_days_count,
+                    current,
+                ),
+            )
             views.setViewVisibility(R.id.streak_count, View.VISIBLE)
             views.setViewVisibility(R.id.streak_unit, View.VISIBLE)
             views.setTextViewText(R.id.plan_name, planName)

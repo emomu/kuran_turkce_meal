@@ -47,6 +47,8 @@ app.*.map.json
 # Kök verisi kaynağı — GPL, 6 MB. tool/build_roots.py başındaki komutla
 # indirilir; üretilen assets/data/roots.json depoda tutulur.
 tool/roots_data/quran-morphology.txt
+# İngilizce kök anlamlarının kaynağı (build_roots.py içinde indirme komutu var).
+tool/roots_data/qac_api/
 
 # Yayın imzası sırları — asla depoya girmemeli.
 android/key.properties

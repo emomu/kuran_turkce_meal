@@ -362,6 +362,13 @@ class _DialState extends State<_Dial> {
                 labelColor: theme.colorScheme.onSurface.withValues(alpha: 0.6),
                 northColor: theme.colorScheme.error,
                 textDirection: Directionality.of(context),
+                // Yön harfleri arayüz dilinde: K/D/G/B — N/E/S/W.
+                labels: {
+                  0: 'qibla.north'.tr(),
+                  90: 'qibla.east'.tr(),
+                  180: 'qibla.south'.tr(),
+                  270: 'qibla.west'.tr(),
+                },
               ),
             ),
           ),
@@ -414,7 +421,12 @@ class _DialPainter extends CustomPainter {
     required this.labelColor,
     required this.northColor,
     required this.textDirection,
+    required this.labels,
   });
+
+  /// Derece -> yön harfi. Arayüz dilinden gelir; eskiden Türkçe harfler
+  /// sabitti ve İngilizce arayüzde de K/D/G/B yazıyordu.
+  final Map<int, String> labels;
 
   final Color ringColor;
   final Color tickColor;
@@ -457,7 +469,6 @@ class _DialPainter extends CustomPainter {
 
     // Yön harfleri. Kuzey ayrı renkte: kullanıcının kadranı okurken
     // tutunacağı tek sabit nokta odur.
-    const labels = {0: 'K', 90: 'D', 180: 'G', 270: 'B'};
     for (final entry in labels.entries) {
       final angle = _toRadians(entry.key - 90);
       final position = center +
@@ -489,7 +500,8 @@ class _DialPainter extends CustomPainter {
       old.ringColor != ringColor ||
       old.tickColor != tickColor ||
       old.labelColor != labelColor ||
-      old.northColor != northColor;
+      old.northColor != northColor ||
+      old.labels.toString() != labels.toString();
 }
 
 /// Kıbleyi gösteren iğne.

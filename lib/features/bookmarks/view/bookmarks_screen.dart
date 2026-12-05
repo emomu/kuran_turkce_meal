@@ -274,7 +274,8 @@ class _SavedRow extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    '${entry.surah.name} · ${entry.ayah.numberLabel}. ayet',
+                    '${entry.surah.nameFor(context.locale.languageCode)} · '
+                    "${'common.verse'.tr(args: [entry.ayah.numberLabel])}",
                     style: theme.textTheme.labelMedium?.copyWith(
                       color: theme.colorScheme.primary,
                       fontWeight: FontWeight.w600,

@@ -218,7 +218,7 @@ class _PlanSummary extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.end,
             children: [
               Text(
-                '%${(fraction * 100).round()}',
+                'plans.percent'.tr(args: ['${(fraction * 100).round()}']),
                 style: theme.textTheme.headlineMedium?.copyWith(
                   color: theme.colorScheme.primary,
                 ),
@@ -229,7 +229,7 @@ class _PlanSummary extends StatelessWidget {
                 child: Text(
                   remaining == 0
                       ? 'plans.completed'.tr()
-                      : 'plans.daysLeft'.tr(args: ['$remaining']),
+                      : 'plans.daysLeft'.plural(remaining),
                   style: theme.textTheme.bodySmall,
                 ),
               ),
@@ -286,27 +286,30 @@ class _ScheduleRow extends StatelessWidget {
       children: [
         Icon(Icons.event_available_outlined, size: 15, color: muted),
         const SizedBox(width: Insets.xxs + 2),
-        Flexible(
-          child: Text(
-            dayText,
-            style: theme.textTheme.bodySmall?.copyWith(color: muted),
-            overflow: TextOverflow.ellipsis,
+        // Bilgi kesilmek yerine alt satıra iner: İngilizce metinler
+        // ("Day 8 today • 6 days behind") düğmeyle aynı satıra sığmıyor ve
+        // ikisi de "Day 8 t…" diye kesiliyordu.
+        Expanded(
+          child: Wrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              Text(
+                dayText,
+                style: theme.textTheme.bodySmall?.copyWith(color: muted),
+              ),
+              // Öndelik ayrıca vurgulanmaz: takvimin önünde olmak bir başarı
+              // rozeti değil, planın zaten beklediği şeydir. Yalnızca gecikme
+              // gösterilir, çünkü yalnızca o bir eylem gerektirir.
+              if (schedule.isBehind) ...[
+                _Dot(color: muted),
+                Text(
+                  'plans.daysBehind'.plural(schedule.daysBehind),
+                  style: theme.textTheme.bodySmall?.copyWith(color: muted),
+                ),
+              ],
+            ],
           ),
         ),
-        // Öndelik ayrıca vurgulanmaz: takvimin önünde olmak bir başarı
-        // rozeti değil, planın zaten beklediği şeydir. Yalnızca gecikme
-        // gösterilir, çünkü yalnızca o bir eylem gerektirir.
-        if (schedule.isBehind) ...[
-          _Dot(color: muted),
-          Flexible(
-            child: Text(
-              'plans.daysBehind'.tr(args: ['${schedule.daysBehind}']),
-              style: theme.textTheme.bodySmall?.copyWith(color: muted),
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-        ],
-        const Spacer(),
         if (schedule.isBehind)
           Pressable(
             onTap: onRestart,
@@ -429,7 +432,7 @@ class _DayRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      day.label,
+                      day.labelFor(context.locale.languageCode),
                       style: theme.textTheme.bodyMedium?.copyWith(
                         color: day.isCompleted
                             ? theme.colorScheme.onSurface.withValues(alpha: 0.4)

@@ -87,7 +87,8 @@ List<PlanDay> _buildDays(
         // olmayan sureleri kapsayabilir, aralık verilseydi arada kalan tüm
         // sureler de güne dahil olurdu.
         ayahIds: [for (var i = from; i <= to; i++) sequence[i].$1],
-        label: _rangeLabel(first, last),
+        label: _rangeLabel(first, last, 'tr'),
+        labelEn: _rangeLabel(first, last, 'en'),
         isCompleted: completed.contains(dayIndex + 1),
       ),
     );
@@ -96,16 +97,24 @@ List<PlanDay> _buildDays(
   return days;
 }
 
-String _rangeLabel((int, Surah, int) first, (int, Surah, int) last) {
+/// Günün aralığı, sure adları verilen dilde. Plan günleri sağlayıcıda,
+/// arayüz dilinden bağımsız üretildiği için iki dil de baştan hazırlanır.
+String _rangeLabel(
+  (int, Surah, int) first,
+  (int, Surah, int) last,
+  String languageCode,
+) {
   final (_, startSurah, startAyah) = first;
   final (_, endSurah, endAyah) = last;
+  final start = startSurah.nameFor(languageCode);
+  final end = endSurah.nameFor(languageCode);
 
   if (startSurah.number == endSurah.number) {
     return startAyah == endAyah
-        ? '${startSurah.name} $startAyah'
-        : '${startSurah.name} $startAyah–$endAyah';
+        ? '$start $startAyah'
+        : '$start $startAyah–$endAyah';
   }
-  return '${startSurah.name} $startAyah – ${endSurah.name} $endAyah';
+  return '$start $startAyah – $end $endAyah';
 }
 
 /// Bir planda tamamlanmış gün sayısı.

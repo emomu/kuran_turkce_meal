@@ -263,6 +263,98 @@ def lemma_meaning(lemma_tr, lem):
             return meaning
     return None
 
+# ------------------------------------------------------------ İngilizce anlam
+#
+# Kaynak, morfolojiyle aynı korpus: Quranic Arabic Corpus'un API deposundaki
+# kelime kelime İngilizce çeviri ve lemma sözlüğü (kaisdukes/quranic-corpus-api,
+# GPL). Depoya dahil değildir; ilk çalıştırmadan önce indirin:
+#
+#   B=https://raw.githubusercontent.com/kaisdukes/quranic-corpus-api/main/src/main/resources/data
+#   curl -L -o tool/roots_data/qac_api/morphology.txt  $B/morphology.txt
+#   curl -L -o tool/roots_data/qac_api/word-by-word.txt $B/translation/word-by-word.txt
+#   curl -L -o tool/roots_data/qac_api/lemmas.txt      $B/lemmas.txt
+#
+# İki dosyada da satır başına bir kelime var, sırası korpusun kelime sırası;
+# MORPH dosyasındaki (sure, ayet, kelime) sırasıyla birebir aynı (77.429).
+# Kelimeler bu yüzden harf çevirisi tahmini yapılmadan, konumdan eşlenir.
+
+QAC = os.path.join(DATA, 'qac_api')
+
+# Kelime çevirisinin başında anlam taşımayan sözcükler: bağlaç, edat, yardımcı
+# fiil, zamir. Korpus çevirisi kelimeyi ön ekleriyle çevirir ("and (the) men");
+# kökün anlamı için yalnızca çekirdek gerekir ("men").
+_EN_LEAD = set('''
+and so then indeed surely verily truly the a an of to in into for by with
+from on upon at as about over under against than that which who whom whose
+what when while if not no nor do does did is are was were be been being am
+has have had will shall would should could can may might let o
+you your yours they their them we our us he his him she her it its i my me
+those these this there
+'''.split())
+_EN_TAIL = {'them', 'you', 'him', 'her', 'it', 'us', 'me', 'of'}
+
+def clean_gloss(g: str) -> str:
+    """Korpusun kelime çevirisinden kökün anlamı için çekirdeği çıkarır."""
+    g = re.sub(r'\([^)]*\)', ' ', g)
+    g = re.sub(r'[,.;:!?"“”‘’]', ' ', g)
+    words = [w for w in g.split() if w.strip('-–—')]
+    while len(words) > 1 and words[0].lower() in _EN_LEAD:
+        words.pop(0)
+    while len(words) > 1 and words[-1].lower() in _EN_TAIL:
+        words.pop()
+    if len(words) == 1 and words[0].lower() in _EN_LEAD:
+        return ''
+    return ' '.join(words).strip('-–— ')
+
+def load_english():
+    """(sure, ayet, kelime) -> (Buckwalter lemma | None, kelime çevirisi);
+    ve Buckwalter lemma -> sözlük anlamı. Dosyalar yoksa boş döner."""
+    morph_p = os.path.join(QAC, 'morphology.txt')
+    wbw_p = os.path.join(QAC, 'word-by-word.txt')
+    lem_p = os.path.join(QAC, 'lemmas.txt')
+    if not all(os.path.exists(p) for p in (morph_p, wbw_p, lem_p)):
+        print('! İngilizce anlam dosyaları yok; "me" alanları yazılmayacak.')
+        return {}, {}
+    positions = []
+    seen = set()
+    for line in open(MORPH, encoding='utf-8'):
+        parts = line.rstrip('\n').split('\t')
+        if len(parts) < 4:
+            continue
+        try:
+            key = tuple(map(int, parts[0].split(':')[:3]))
+        except ValueError:
+            continue
+        if key not in seen:
+            seen.add(key)
+            positions.append(key)
+    qmorph = open(morph_p, encoding='utf-8').read().splitlines()
+    wbw = open(wbw_p, encoding='utf-8').read().splitlines()
+    if not (len(positions) == len(qmorph) == len(wbw)):
+        raise SystemExit(f'İngilizce dosyalar hizalanmıyor: {len(positions)} / '
+                         f'{len(qmorph)} / {len(wbw)} kelime')
+    by_pos = {}
+    for key, m, g in zip(positions, qmorph, wbw):
+        lm = re.search(r'LEM:(\S+)', m)
+        by_pos[key] = (lm.group(1) if lm else None, g.strip())
+    dictionary = {}
+    for line in open(lem_p, encoding='utf-8'):
+        if '\t' in line:
+            k, v = line.rstrip('\n').split('\t', 1)
+            dictionary[k] = v.replace('\t', ', ').strip()
+    return by_pos, dictionary
+
+def first_senses(gloss: str, n: int = 2) -> str:
+    """"to come, to bring, to arrive" -> "to come, to bring"."""
+    parts = [p.strip() for p in gloss.split(',') if p.strip()]
+    out = []
+    for p in parts:
+        if p.lower() not in (x.lower() for x in out):
+            out.append(p)
+        if len(out) == n:
+            break
+    return ', '.join(out)
+
 def load_morphology():
     """(surah, ayah) -> [ {w, form, root, lemma, pos}, ... ]"""
     verses = collections.defaultdict(dict)
@@ -280,7 +372,8 @@ def load_morphology():
             continue
         slot = verses[(s, v)].setdefault(w, {'form': '', 'root': None,
                                              'lemma': None, 'pos': None,
-                                             'kind': None, 'vf': None})
+                                             'kind': None, 'vf': None,
+                                             'cw': w})
         slot['form'] += form
         rm = re.search(r'ROOT:([^|]+)', feat)
         if rm and not slot['root']:
@@ -368,7 +461,11 @@ def main():
     tr = load_tr_dict()
     lemma_tr = load_lemma_tr()
     morph = load_morphology()
+    en_by_pos, en_dict = load_english()
     ayahs = json.load(open(AYAHS, encoding='utf-8'))
+    # Lemma -> İngilizce kelime çevirilerinin sıklığı; lemma -> sözlük anlamı.
+    lemma_gloss_en = collections.defaultdict(collections.Counter)
+    lemma_dict_en = {}
 
     root_occurrences = collections.defaultdict(list)  # root -> [word_index]
     root_lemmas = collections.defaultdict(collections.Counter)
@@ -426,6 +523,15 @@ def main():
                     entry['f'] = info['vf']  # fiil kalıbı (bab), 1-10
                 words_out.append(entry)
                 root_occurrences[root].append(idx)
+                en = en_by_pos.get((sn, vn, info['cw']))
+                if en and info['lemma']:
+                    canon = canonical_lemma(info['lemma'])
+                    bw, gloss = en
+                    if bw and bw in en_dict:
+                        lemma_dict_en.setdefault(canon, en_dict[bw])
+                    core = clean_gloss(gloss)
+                    if core:
+                        lemma_gloss_en[canon][core] += 1
                 if info['lemma']:
                     root_lemmas[root][canonical_lemma(info['lemma'])] += 1
                     # Lemma'nın hangi türde geçtiği: türeyen kelimeler
@@ -442,6 +548,47 @@ def main():
                         root_form_lemmas[root][info['vf']][
                             canonical_lemma(info['lemma'])] += 1
                 stats['kokler_eslesti'] += 1
+
+    def lemma_en(lem):
+        """Lemmanın İngilizce anlamı: fiilde korpus sözlüğü, yoksa Kuran'daki
+        en sık çevirisi. Büyük harfli biçim yalnızca küçük harflisi hiç
+        geçmiyorsa kalır ("Allah" kalır, "Men" -> "men")."""
+        if lem in lemma_dict_en:
+            return first_senses(lemma_dict_en[lem])
+        glosses = lemma_gloss_en.get(lem, {})
+        counts = collections.Counter()
+        for g, c in glosses.items():
+            low = g[0].lower() + g[1:]
+            counts[low if low in glosses else g] += c
+        return counts.most_common(1)[0][0] if counts else ''
+
+    def root_en(root):
+        """Kökün İngilizce anlamı: önce fiil anlamları, sonra sık türevler;
+        en fazla üç karşılık, Türkçe anlamın biçimiyle ("okumak, Kuran")."""
+        verbs, others = [], []
+        # Nadir türevler kökün anlamını temsil etmez: ربب kökünde 980 "rab"
+        # yanında birkaç kez geçen "Rabbis" ikinci sıraya çıkıyordu. En sık
+        # türev her zaman alınır; diğerleri geçişlerin %3'ünü tutmalı.
+        total = sum(root_lemmas[root].values())
+        floor = max(2, total * 0.03)
+        for i, (lem, n) in enumerate(root_lemmas[root].most_common()):
+            if i > 0 and n < floor:
+                continue
+            m = lemma_en(lem)
+            if not m:
+                continue
+            sense = first_senses(m, 1)
+            target = verbs if lem in lemma_dict_en and sense.startswith('to ') else others
+            target.append(sense)
+        # "to pray" ile "pray" aynı anlam sayılır; ikisi birden yazılmaz.
+        same = lambda x: re.sub(r'^to ', '', x.lower())
+        out = []
+        for sense in verbs + others:
+            if same(sense) not in (same(o) for o in out):
+                out.append(sense)
+            if len(out) == 3:
+                break
+        return ', '.join(out)
 
     # Kök kayıtları
     roots_out = []
@@ -468,6 +615,9 @@ def main():
             meaning = lemma_meaning(lemma_tr, lem)
             if meaning:
                 item['m'] = meaning
+            meaning_en = lemma_en(lem)
+            if meaning_en:
+                item['me'] = meaning_en
             kind = root_lemma_kind[root].get(lem)
             if kind:
                 item['p'] = kind
@@ -481,6 +631,7 @@ def main():
             'r': root,                                  # Arapça kök
             'n': normalize_letters(strip_harakat(root)),# normalize kök (arama)
             'm': tr.get(root, ''),                      # Türkçe anlam
+            'me': root_en(root),                        # İngilizce anlam (korpus)
             'c': len(occ),                              # geçiş sayısı
             'o': occ,                                   # words[] indeksleri
             't': translit_variants(skeleton),           # fonetik iskelet yazımlar
@@ -502,6 +653,9 @@ def main():
                     meaning = lemma_meaning(lemma_tr, lem)
                     if meaning:
                         item['m'] = meaning
+                    meaning_en = lemma_en(lem)
+                    if meaning_en:
+                        item['me'] = meaning_en
                 forms.append(item)
             record['b'] = forms
         roots_out.append(record)
@@ -520,6 +674,8 @@ def main():
 
     size = os.path.getsize(OUT) / 1024 / 1024
     print(f'✓ {len(roots_out)} kök, {len(words_out)} kelime → {OUT} ({size:.2f} MB)')
+    withen = sum(1 for r in roots_out if r.get('me'))
+    print(f'  İngilizce anlamı olan kök: {withen}/{len(roots_out)}')
     withtr = sum(1 for r in roots_out if r['m'])
     print(f'  Türkçe anlamı olan kök: {withtr}/{len(roots_out)} '
           f'(%{withtr/len(roots_out)*100:.1f})')
