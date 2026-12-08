@@ -111,6 +111,20 @@ extension View {
         }
     }
 
+    /// Kilit ekranında vurgu rengini alabilen metin.
+    ///
+    /// `widgetAccentable` iOS 16'da geldi; araçlar iOS 15'i de desteklediği
+    /// için doğrudan çağrılamıyor (arşivleme hatası verir). Kilit ekranı
+    /// araçları zaten yalnızca iOS 16+'da var, eski sürümde etkisiz kalır.
+    @ViewBuilder
+    func widgetAccentableIfAvailable() -> some View {
+        if #available(iOS 16.0, *) {
+            widgetAccentable()
+        } else {
+            self
+        }
+    }
+
     /// Aracın iç boşluğu.
     ///
     /// iOS 17'den itibaren sistem araç içeriğine kendi kenar boşluğunu

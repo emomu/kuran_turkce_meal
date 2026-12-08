@@ -228,7 +228,7 @@ struct DailyAyahWidgetView: View {
                     .font(.system(size: 15, weight: .bold))
                     .lineLimit(1)
                     .minimumScaleFactor(0.8)
-                    .widgetAccentable()
+                    .widgetAccentableIfAvailable()
 
                 Text(entry.text ?? "")
                     .font(.system(size: 12, weight: .semibold))
