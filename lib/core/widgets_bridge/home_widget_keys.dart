@@ -33,20 +33,38 @@ abstract final class HomeWidgetKeys {
   /// Dokunulduğunda gidilecek uygulama içi yol.
   static const dailyAyahRoute = 'daily_ayah_route';
 
+  /// Ayetin Arapça metni. Araç üstte Arapça, altta meal gösterir.
+  static const dailyAyahArabic = 'daily_ayah_arabic';
+
   /// Verinin hangi güne ait olduğu (gün numarası). Araç, kendi hesapladığı
   /// günle karşılaştırıp verinin bayatladığını anlar.
   static const dailyAyahDayNumber = 'daily_ayah_day';
 
-  /// Yenile düğmesinin dolaşacağı yedek ayetler.
+  /// Önümüzdeki günlerin ayetleri (takvim).
   ///
   /// Araç veritabanına erişemez — kendi sürecinde çalışır ve Flutter motorunu
-  /// başlatmaz. Yenile düğmesinin bir işe yaraması için gösterilecek ayetlerin
-  /// önceden yazılmış olması gerekir. Uygulama her eşitlemede küçük bir küme
-  /// yazar; araç bunlar arasında sırayla döner.
+  /// başlatmaz. Bu yüzden göstereceği her ayetin önceden yazılmış olması
+  /// gerekir. Uygulama her eşitlemede bugünden başlayarak bu kadar günün
+  /// ayetini, her birini kendi gün numarasıyla yazar; araç gece yarısı
+  /// kendi gününü bu listede bulup gösterir.
   ///
-  /// Kümeyi büyük tutmanın anlamı yok: kullanıcı araçta arka arkaya onlarca
-  /// ayet gezmez ve her değer ayrı bir kayıt olarak ortak depoya yazılıyor.
-  static const dailyAyahPoolSize = 12;
+  /// Önceden yalnızca bugünün ayeti yazılıyordu: gün dönünce araç veriyi
+  /// bayat sayıp "Uygulamayı açın" diyordu. 30 gün, uygulamayı bir ay
+  /// açmayan kullanıcıya bile her gün yeni ayet gösterir; daha uzunu her
+  /// eşitlemede gereksiz yazma demek.
+  ///
+  /// Aynı liste "yenile" düğmesinin de kaynağıdır: araç bugünden ileri
+  /// doğru dolaşır, yani kullanıcının araçta gördüğü ayetler sonraki
+  /// günlerin ayetleridir.
+  static const dailyAyahPoolSize = 30;
+
+  /// Takvimdeki [index]. ayetin Arapça metni. İçerikte Arapça yoksa boş;
+  /// araç o durumda yalnızca meali gösterir.
+  static String dailyAyahPoolArabic(int index) =>
+      'daily_ayah_pool_${index}_arabic';
+
+  /// Takvimdeki [index]. ayetin ait olduğu gün (epoch gün numarası).
+  static String dailyAyahPoolDay(int index) => 'daily_ayah_pool_${index}_day';
 
   /// Havuzdaki [index]. ayetin metni.
   static String dailyAyahPoolText(int index) => 'daily_ayah_pool_${index}_text';

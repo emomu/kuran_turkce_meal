@@ -141,8 +141,7 @@ class _NextSurahTile extends StatelessWidget {
                       fontWeight: FontWeight.w600,
                       letterSpacing: 0.8,
                       color: isReady
-                          ? theme.colorScheme.onPrimary
-                              .withValues(alpha: 0.75)
+                          ? theme.colorScheme.onPrimary.withValues(alpha: 0.75)
                           : null,
                     ),
                   ),
@@ -157,8 +156,7 @@ class _NextSurahTile extends StatelessWidget {
                     _subtitle,
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: isReady
-                          ? theme.colorScheme.onPrimary
-                              .withValues(alpha: 0.75)
+                          ? theme.colorScheme.onPrimary.withValues(alpha: 0.75)
                           : null,
                     ),
                   ),
@@ -233,9 +231,7 @@ class _PullIndicator extends StatelessWidget {
               shape: BoxShape.circle,
             ),
             child: Icon(
-              isReady
-                  ? Icons.check_rounded
-                  : Icons.keyboard_arrow_up_rounded,
+              isReady ? Icons.check_rounded : Icons.keyboard_arrow_up_rounded,
               size: 17,
               color: isReady
                   ? theme.colorScheme.onPrimary

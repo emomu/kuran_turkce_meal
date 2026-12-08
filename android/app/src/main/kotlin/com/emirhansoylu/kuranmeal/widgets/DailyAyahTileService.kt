@@ -28,11 +28,7 @@ class DailyAyahTileService : TileService() {
 
         // Alt yazı Android 10'da geldi; öncesinde bu alan yok.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            val isFresh =
-                prefs.longOrNull(WidgetKeys.DAILY_AYAH_DAY) == todayDayNumber()
-            tile.subtitle =
-                if (isFresh) prefs.stringOrNull(WidgetKeys.DAILY_AYAH_REFERENCE)
-                else null
+            tile.subtitle = prefs.todayAyah(todayDayNumber())?.reference
         }
 
         tile.updateTile()
@@ -42,11 +38,11 @@ class DailyAyahTileService : TileService() {
         super.onClick()
 
         val prefs = widgetPrefs()
-        val isFresh =
-            prefs.longOrNull(WidgetKeys.DAILY_AYAH_DAY) == todayDayNumber()
-        val route = prefs.stringOrNull(WidgetKeys.DAILY_AYAH_ROUTE)
+        // Bugünün ayeti yoksa ana sayfa açılır; dünün ayetine götürmek
+        // kullanıcıyı yanıltırdı.
+        val route = prefs.todayAyah(todayDayNumber())?.route ?: "/"
 
-        val pending = WidgetLaunch.openRoute(this, if (isFresh) route else "/")
+        val pending = WidgetLaunch.openRoute(this, route)
 
         // Paneli kapatıp uygulamayı açar. Kilit ekranındaysa sistem önce
         // kilidi açtırır; doğrudan startActivity çağırmak kilitli ekranda
@@ -59,7 +55,7 @@ class DailyAyahTileService : TileService() {
         } else {
             @Suppress("DEPRECATION")
             startActivityAndCollapse(
-                WidgetLaunch.routeIntent(this, if (isFresh) route else "/"),
+                WidgetLaunch.routeIntent(this, route),
             )
         }
     }

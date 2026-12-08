@@ -124,6 +124,7 @@
     "deleteNoteConfirm": "This note will be permanently deleted.",
     "share": "Share",
     "shareCard": "Share as card",
+    "shareStory": "Share to story",
     "shareCardFailed": "Card could not be created; the verse was shared as text",
     "copy": "Copy",
     "copied": "Verse copied",

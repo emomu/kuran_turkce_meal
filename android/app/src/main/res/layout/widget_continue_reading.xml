@@ -1,64 +1,104 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- "Devam et" aracı.
-     Kullanıcı aracı istediği boyuta çekebiliyor; bu yüzden düzen dar alana
-     da uymalı. Dolgu ve boşluklar bilerek küçük tutuldu, sure adı ile ayet
-     numarası arasında ayrı boşluk bırakılmadı — kırpılan bir etiket, sıkışık
-     ama tam görünen bir düzenden kötüdür. -->
+<!-- "Devam et" aracı — günün ayeti aracıyla aynı dil: ortalı serif sure
+     adı, ayet, ince ayraç, düz ilerleme çizgisi ve altta düz etiket.
+     Gölge ve geçiş yok. Ölçüler 2x2 hücreye (~110dp yükseklik) sığacak
+     kadar sıkı tutuldu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="14dp"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="12dp"
     android:theme="@style/Theme.WidgetContainer">
+        <!-- Esnek boşluk: içerik ortada, etiket altta kalır. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
-    <TextView
-        android:id="@+id/label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/widget_continue_label"
-        android:textColor="@color/widget_ink_faint"
-        android:textSize="10sp"
-        android:letterSpacing="0.10"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/surah_name"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:text="@string/widget_continue_empty"
+            android:textColor="@color/widget_ink"
+            android:textSize="19sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false"
+            android:textStyle="bold" />
 
-    <TextView
-        android:id="@+id/surah_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="5dp"
-        android:text="@string/widget_continue_empty"
-        android:textColor="@color/widget_ink"
-        android:textSize="17sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:includeFontPadding="false"
-        android:textStyle="bold" />
+        <TextView
+            android:id="@+id/ayah_label"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="3dp"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:textColor="@color/widget_ink_muted"
+            android:textSize="12sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:includeFontPadding="false" />
 
-    <TextView
-        android:id="@+id/ayah_label"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:textColor="@color/widget_ink_muted"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:includeFontPadding="false" />
+        <ImageView
+            android:id="@+id/rule"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:src="@color/widget_rule"
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
 
-    <!-- İlerleme çubuğu. Kullanıcı hiç okumamışsa gizlenir; sıfır dolulukta
-         bir çubuk göstermek "başlanmış ama ilerlememiş" izlenimi verirdi. -->
-    <ProgressBar
-        android:id="@+id/progress"
-        style="?android:attr/progressBarStyleHorizontal"
-        android:layout_width="match_parent"
-        android:layout_height="5dp"
-        android:layout_marginTop="9dp"
-        android:max="100"
-        android:progressDrawable="@drawable/widget_progress_fill" />
+        <!-- İlerleme. Hiç okunmamışsa gizlenir; sıfır dolulukta bir çizgi
+             "başlanmış ama ilerlememiş" izlenimi verirdi. -->
+        <ProgressBar
+            android:id="@+id/progress"
+            style="?android:attr/progressBarStyleHorizontal"
+            android:layout_width="match_parent"
+            android:layout_height="3dp"
+            android:max="100"
+            android:progressDrawable="@drawable/widget_progress_fill" />
+
+        <TextView
+            android:id="@+id/percent_text"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="4dp"
+            android:gravity="center"
+            android:textColor="@color/widget_ink_faint"
+            android:textSize="11sp"
+            android:maxLines="1"
+            android:includeFontPadding="false" />
+
+        <!-- Esnek boşluk: içerik ortada, etiket altta kalır. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
+
+        <TextView
+            android:id="@+id/label"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/widget_chip"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:text="@string/widget_continue_chip"
+            android:textColor="@color/widget_accent"
+            android:textSize="11sp"
+            android:maxLines="1"
+            android:ellipsize="end"
+            android:textStyle="bold" />
 </LinearLayout>

@@ -13,7 +13,12 @@ import SwiftUI
 enum WidgetTheme {
 
     // Açık tema — AppColors light karşılıkları.
-    private static let lightBackground = Color(hex: 0xFFFEFB)
+    // Zemin: uygulamanın "çökük yüzey" tonu (AppColors.lightSurfaceSunken).
+    // Kartların beyazı (0xFFFEFB) ana ekranda parlak bir leke gibi
+    // duruyordu; kâğıt tonu daha sakin.
+    private static let lightBackground = Color(hex: 0xF1EFEA)
+    private static let lightDivider = Color(hex: 0xDCD8CF)
+    private static let lightChip = Color(hex: 0xE6E3DC)
     private static let lightInk = Color(hex: 0x1C1B18)
     private static let lightInkMuted = Color(hex: 0x6B6862)
     private static let lightInkFaint = Color(hex: 0x9C9891)
@@ -22,6 +27,8 @@ enum WidgetTheme {
 
     // Koyu tema — AppColors dark karşılıkları.
     private static let darkBackground = Color(hex: 0x1D1C18)
+    private static let darkDivider = Color(hex: 0x3A372F)
+    private static let darkChip = Color(hex: 0x2A2823)
     private static let darkInk = Color(hex: 0xEDEAE3)
     private static let darkInkMuted = Color(hex: 0x9A968D)
     private static let darkInkFaint = Color(hex: 0x6A665E)
@@ -46,6 +53,28 @@ enum WidgetTheme {
 
     static func accent(_ scheme: ColorScheme) -> Color {
         scheme == .dark ? darkAccent : lightAccent
+    }
+
+    /// Araçlardaki en küçük yazı boyutu (pt). `minimumScaleFactor` ile
+    /// küçülen metinler bunun altına inmez; daha küçüğü ana ekranda ve kilit
+    /// ekranında okunmuyor.
+    static let minimumTextSize: CGFloat = 11
+
+    /// İnce ayraç çizgisi.
+    static func divider(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkDivider : lightDivider
+    }
+
+    /// Künye etiketinin düz zemini. Gölge ve geçiş yok, bilinçli olarak.
+    static func chip(_ scheme: ColorScheme) -> Color {
+        scheme == .dark ? darkChip : lightChip
+    }
+
+    /// Arapça metnin fontu: uygulamadaki mushaf hattı (KFGQPC Hafs).
+    /// Uzantının Info.plist'inde UIAppFonts ile tanıtılır; yüklenemezse
+    /// sistem Arapça fontuna düşülür.
+    static func arabic(size: CGFloat) -> Font {
+        .custom("KFGQPCHAFSUthmanicScript-Regula", size: size)
     }
 
     static func track(_ scheme: ColorScheme) -> Color {
@@ -80,5 +109,52 @@ extension View {
         } else {
             background(color)
         }
+    }
+
+    /// Aracın iç boşluğu.
+    ///
+    /// iOS 17'den itibaren sistem araç içeriğine kendi kenar boşluğunu
+    /// (yaklaşık 16 pt) ekliyor. Bizim boşluğumuz da üstüne eklenince içerik
+    /// kenarlardan iki kat içeride duruyor ve araç sıkışık görünüyordu. Bu
+    /// yüzden boşluk yalnızca sistemin boşluk eklemediği eski sürümlerde
+    /// verilir.
+    @ViewBuilder
+    func widgetPadding(_ length: CGFloat) -> some View {
+        if #available(iOS 17.0, *) {
+            self
+        } else {
+            padding(length)
+        }
+    }
+}
+
+/// Aracın altındaki künye/başlık etiketi: düz zemin, az yuvarlak köşe.
+/// Gölge ve geçiş yok — bütün araçlarda aynı.
+struct WidgetChip: View {
+    let text: String
+    let scheme: ColorScheme
+
+    var body: some View {
+        Text(text)
+            .font(.system(size: 11, weight: .semibold))
+            .foregroundColor(WidgetTheme.accent(scheme))
+            .lineLimit(1)
+            .padding(.horizontal, 10)
+            .padding(.vertical, 4)
+            .background(
+                RoundedRectangle(cornerRadius: 4, style: .continuous)
+                    .fill(WidgetTheme.chip(scheme))
+            )
+    }
+}
+
+/// İnce yatay ayraç.
+struct WidgetRule: View {
+    let scheme: ColorScheme
+
+    var body: some View {
+        Rectangle()
+            .fill(WidgetTheme.divider(scheme))
+            .frame(height: 0.5)
     }
 }

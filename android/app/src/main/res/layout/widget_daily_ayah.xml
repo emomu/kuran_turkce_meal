@@ -1,74 +1,94 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Günün ayeti aracı.
-     Araçlar RemoteViews ile çizilir; yalnızca sınırlı sayıda görünüm türü
-     desteklenir (ConstraintLayout desteklenmez), bu yüzden düzen iç içe
-     LinearLayout ile kurulur.
+     Düzen: üstte ortalı Arapça, ince ayraç, ortalı meal ve altta künye etiketi.
+     Düz renkler; gölge ve geçiş yok.
 
-     Metin satır sayısı sabit değil: araç yüksekliği kullanıcı tarafından
-     değiştirilebiliyor. maxLines yerine ağırlık (weight) verilerek metin
-     kalan alanı doldurur, sığmayan kısım kırpılır. -->
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+     RemoteViews yalnızca sınırlı görünüm türlerini destekler; düzen
+     FrameLayout + LinearLayout ile kurulur. -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
-    android:orientation="vertical"
-    android:padding="16dp"
     android:theme="@style/Theme.WidgetContainer">
 
-    <!-- Üst satır: bölüm etiketi ve yenile düğmesi. -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        android:layout_height="match_parent"
+        android:gravity="center_horizontal"
+        android:orientation="vertical"
+        android:paddingStart="20dp"
+        android:paddingTop="16dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="14dp">
+
+        <!-- Arapça metin: uygulamadaki mushaf hattı. API 26 altında font
+             yok sayılır ve sistem Arapça fontu kullanılır. -->
+        <TextView
+            android:id="@+id/ayah_arabic"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="@font/uthmanic_hafs"
+            android:gravity="center"
+            android:textDirection="rtl"
+            android:textColor="@color/widget_ink"
+            android:textSize="20sp"
+            android:lineSpacingMultiplier="1.15"
+            android:maxLines="3"
+            android:ellipsize="end" />
+
+        <!-- İnce ayraç. RemoteViews düz View desteklemediği için ImageView. -->
+        <ImageView
+            android:id="@+id/ayah_rule"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:layout_marginBottom="10dp"
+            android:src="@color/widget_rule"
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
+
+        <!-- Meal: kalan alanı doldurur, ortalanır; sığmayan kısım kırpılır. -->
+        <TextView
+            android:id="@+id/ayah_text"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:text="@string/widget_empty"
+            android:textColor="@color/widget_ink_muted"
+            android:textSize="13sp"
+            android:lineSpacingMultiplier="1.3"
+            android:ellipsize="end" />
 
         <TextView
-            android:id="@+id/label"
-            android:layout_width="0dp"
+            android:id="@+id/ayah_reference"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="@string/widget_daily_ayah_label"
-            android:textColor="@color/widget_ink_faint"
-            android:textSize="10sp"
-            android:letterSpacing="0.12"
+            android:layout_marginTop="8dp"
+            android:background="@drawable/widget_chip"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:textColor="@color/widget_accent"
+            android:textSize="11sp"
             android:maxLines="1"
             android:ellipsize="end"
             android:textStyle="bold" />
-
-        <!-- Yenile: rastgele başka bir ayet gösterir. Dokunma alanı
-             simgeden büyük tutuldu; 20dp'lik bir simgeye parmakla isabet
-             ettirmek zor. -->
-        <ImageView
-            android:id="@+id/refresh"
-            android:layout_width="32dp"
-            android:layout_height="32dp"
-            android:padding="6dp"
-            android:src="@drawable/ic_widget_refresh"
-            android:contentDescription="@string/widget_refresh" />
     </LinearLayout>
 
-    <!-- Ayet metni. Kalan alanı doldurur. -->
-    <TextView
-        android:id="@+id/ayah_text"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:layout_marginTop="10dp"
-        android:text="@string/widget_empty"
-        android:textColor="@color/widget_ink"
-        android:textSize="15sp"
-        android:lineSpacingMultiplier="1.35"
-        android:ellipsize="end" />
-
-    <TextView
-        android:id="@+id/ayah_reference"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="8dp"
-        android:textColor="@color/widget_accent"
-        android:textSize="12sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:textStyle="bold" />
-</LinearLayout>
+    <!-- Yenile: köşede küçük ve soluk; tasarımın odağı ayet. Dokunma alanı
+         simgeden büyük tutuldu. -->
+    <ImageView
+        android:id="@+id/refresh"
+        android:layout_width="32dp"
+        android:layout_height="32dp"
+        android:layout_gravity="top|end"
+        android:layout_margin="4dp"
+        android:padding="8dp"
+        android:alpha="0.6"
+        android:src="@drawable/ic_widget_refresh"
+        android:contentDescription="@string/widget_refresh" />
+</FrameLayout>

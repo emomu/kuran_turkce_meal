@@ -1,5 +1,4 @@
-import 'package:easy_localization/easy_localization.dart'
-    hide TextDirection;
+import 'package:easy_localization/easy_localization.dart' hide TextDirection;
 import 'package:flutter/material.dart';
 
 import '../../../core/theme/app_typography.dart';
@@ -110,7 +109,6 @@ class AyahTile extends StatelessWidget {
               highlightColor: highlight,
             ),
 
-
             if (mark?.hasNote ?? false) ...[
               const SizedBox(height: Insets.sm),
               _NoteBlock(note: mark!.note!),
@@ -199,9 +197,9 @@ class _TranslationText extends StatelessWidget {
     // yüksekliği zaten geniş olduğu için ayrı bir dolgu gerekmez.
     return Container(
       decoration: BoxDecoration(
-        color: Color(highlightColor!).withValues(
-          alpha: theme.brightness == Brightness.dark ? 0.22 : 0.38,
-        ),
+        color: Color(
+          highlightColor!,
+        ).withValues(alpha: theme.brightness == Brightness.dark ? 0.22 : 0.38),
         borderRadius: BorderRadius.circular(Radii.sm),
       ),
       padding: const EdgeInsets.symmetric(
@@ -212,7 +210,6 @@ class _TranslationText extends StatelessWidget {
     );
   }
 }
-
 
 /// Kullanıcının bu ayete aldığı not.
 class _NoteBlock extends StatelessWidget {

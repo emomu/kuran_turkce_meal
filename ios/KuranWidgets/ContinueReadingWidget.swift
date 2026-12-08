@@ -70,8 +70,12 @@ struct ContinueWidgetView: View {
             switch family {
             case .accessoryRectangular:
                 lockScreenRectangular
+                    // iOS 17: arka plan bildirilmezse kilit ekranında uyarı çıkar.
+                    .widgetContainerBackground(.clear)
             case .accessoryInline:
                 Text(entry.surahName ?? entry.strings.continueEmpty)
+                    // iOS 17: arka plan bildirilmezse kilit ekranında uyarı çıkar.
+                    .widgetContainerBackground(.clear)
             default:
                 homeScreen
             }
@@ -81,51 +85,62 @@ struct ContinueWidgetView: View {
         )
     }
 
+    /// Ana ekran görünümü — günün ayeti aracıyla aynı dil: ortalı serif
+    /// başlık, ince ayraç, ilerleme ve altta düz etiket.
     private var homeScreen: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            Text(entry.strings.continueLabel)
-                .font(.system(size: 10, weight: .bold))
-                .kerning(1.2)
-                .foregroundColor(WidgetTheme.inkFaint(scheme))
-                .lineLimit(1)
-
-            Spacer(minLength: 6)
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
 
             Text(entry.surahName ?? entry.strings.continueEmpty)
-                .font(.system(size: 18, weight: .semibold))
+                .font(.system(size: family == .systemSmall ? 22 : 24, weight: .semibold, design: .serif))
                 .foregroundColor(WidgetTheme.ink(scheme))
-                .lineLimit(1)
+                .multilineTextAlignment(.center)
+                .lineLimit(2)
+                .minimumScaleFactor(0.7)
 
             if let label = entry.ayahLabel {
                 Text(label)
-                    .font(.system(size: 13))
+                    .font(.system(size: 13, design: .serif))
                     .foregroundColor(WidgetTheme.inkMuted(scheme))
                     .lineLimit(1)
+                    .padding(.top, 3)
             }
 
-            // İlerleme çubuğu yalnızca okuma başlamışsa gösterilir; boş bir
-            // çubuk "başlanmış ama ilerlememiş" izlenimi verirdi.
+            // İlerleme yalnızca okuma başlamışsa gösterilir; boş bir çubuk
+            // "başlanmış ama ilerlememiş" izlenimi verirdi.
             if entry.surahName != nil {
+                WidgetRule(scheme: scheme)
+                    .padding(.vertical, 10)
+
                 progressBar
-                    .padding(.top, 10)
+
+                Text(entry.strings.percentRead(entry.percent))
+                    .font(.system(size: 11))
+                    .foregroundColor(WidgetTheme.inkFaint(scheme))
+                    .lineLimit(1)
+                    .padding(.top, 5)
             }
+
+            Spacer(minLength: 0)
+
+            WidgetChip(text: entry.strings.continueChip, scheme: scheme)
+                .padding(.top, 8)
+                .layoutPriority(1)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
-        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .widgetPadding(16)
         .widgetContainerBackground(WidgetTheme.background(scheme))
     }
 
-    /// İnce ilerleme çubuğu.
-    ///
-    /// `ProgressView` yerine elle çizildi: sistem bileşeni araç içinde
-    /// kendi vurgu rengini kullanıyor ve uygulamanın yeşiline uymuyordu.
+    /// İnce, düz ilerleme çizgisi. Kapsül yerine az yuvarlak dikdörtgen:
+    /// araçların geri kalanındaki köşe diliyle aynı.
     private var progressBar: some View {
         GeometryReader { geometry in
             ZStack(alignment: .leading) {
-                Capsule()
+                RoundedRectangle(cornerRadius: 1.5)
                     .fill(WidgetTheme.track(scheme))
 
-                Capsule()
+                RoundedRectangle(cornerRadius: 1.5)
                     .fill(WidgetTheme.accent(scheme))
                     .frame(
                         width: geometry.size.width
@@ -133,7 +148,7 @@ struct ContinueWidgetView: View {
                     )
             }
         }
-        .frame(height: 6)
+        .frame(height: 3)
     }
 
     private var lockScreenRectangular: some View {

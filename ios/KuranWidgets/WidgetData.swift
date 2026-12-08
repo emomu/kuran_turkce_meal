@@ -31,6 +31,17 @@ enum WidgetKeys {
     static let dailyAyahReference = "daily_ayah_reference"
     static let dailyAyahRoute = "daily_ayah_route"
     static let dailyAyahDay = "daily_ayah_day"
+    static let dailyAyahArabic = "daily_ayah_arabic"
+
+    /// Önümüzdeki günlerin ayetleri. Uygulama her birini kendi gün
+    /// numarasıyla yazar; araç gece yarısından sonra uygulama açılmadan da
+    /// o günün ayetini bulur.
+    static let dailyAyahPoolCount = "daily_ayah_pool_count"
+    static func poolText(_ i: Int) -> String { "daily_ayah_pool_\(i)_text" }
+    static func poolReference(_ i: Int) -> String { "daily_ayah_pool_\(i)_ref" }
+    static func poolRoute(_ i: Int) -> String { "daily_ayah_pool_\(i)_route" }
+    static func poolDay(_ i: Int) -> String { "daily_ayah_pool_\(i)_day" }
+    static func poolArabic(_ i: Int) -> String { "daily_ayah_pool_\(i)_arabic" }
 
     static let continueSurahName = "continue_surah_name"
     static let continueAyahLabel = "continue_ayah_label"
@@ -96,6 +107,47 @@ func todayDayNumber(_ date: Date = Date()) -> Int {
     return Int(floor(Double(millis) / 86_400_000.0))
 }
 
+/// Belirli bir günün ayeti.
+struct DayAyah {
+    let arabic: String?
+    let text: String
+    let reference: String?
+    let route: String?
+}
+
+extension WidgetStore {
+    /// [day] gününün ayeti; yoksa nil ("Uygulamayı açın" durumu).
+    ///
+    /// Önce takvimde o günün numarasını taşıyan kayıt aranır. Önceden
+    /// yalnızca bugünün ayeti yazılıyordu ve gece yarısı geçince araç
+    /// "Uygulamayı açın" diyordu. Takvim yoksa (eski sürümden güncelleyen)
+    /// tekil kayıt gün tutuyorsa o kullanılır.
+    ///
+    /// Kurallar Dart'taki `DailyAyahWidgetData.resolveForDay` ile aynı; o
+    /// tarafta testlerle sabitlendi.
+    func dayAyah(for day: Int) -> DayAyah? {
+        let count = int(WidgetKeys.dailyAyahPoolCount) ?? 0
+        for i in 0..<max(count, 0) where int(WidgetKeys.poolDay(i)) == day {
+            guard let text = string(WidgetKeys.poolText(i)) else { return nil }
+            return DayAyah(
+                arabic: string(WidgetKeys.poolArabic(i)),
+                text: text,
+                reference: string(WidgetKeys.poolReference(i)),
+                route: string(WidgetKeys.poolRoute(i))
+            )
+        }
+        guard int(WidgetKeys.dailyAyahDay) == day,
+              let text = string(WidgetKeys.dailyAyahText)
+        else { return nil }
+        return DayAyah(
+            arabic: string(WidgetKeys.dailyAyahArabic),
+            text: text,
+            reference: string(WidgetKeys.dailyAyahReference),
+            route: string(WidgetKeys.dailyAyahRoute)
+        )
+    }
+}
+
 /// Araç metinleri.
 ///
 /// Araçlar Flutter çeviri katmanına erişemez. Uygulamanın yazdığı dil kodu
@@ -116,6 +168,16 @@ struct WidgetStrings {
     }
 
     var continueEmpty: String { isEnglish ? "Start reading" : "Okumaya başla" }
+
+    /// Alt etiketteki başlık (büyük harfsiz; etiket kendisi vurgu taşıyor).
+    var continueChip: String {
+        isEnglish ? "Where you left off" : "Kaldığın yer"
+    }
+
+    /// Surenin okunmuş kısmı: Türkçede yüzde işareti sayının önünde.
+    func percentRead(_ value: Int) -> String {
+        isEnglish ? "\(value)% read" : "%\(value) okundu"
+    }
 
     var streakLabel: String { isEnglish ? "STREAK" : "SERİ" }
 

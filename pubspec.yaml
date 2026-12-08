@@ -3,7 +3,7 @@ description: "Kur'an-ı Kerim Türkçe ve İngilizce meali — iniş sırasına 
 publish_to: 'none' 
 
 
-version: 1.2.1+15
+version: 1.2.2+16
 
 environment:
   sdk: ^3.11.1
@@ -87,6 +87,8 @@ flutter:
     # Fihrist kartlarının görselleri. Dosya adı konu kimliğidir
     # (bkz. assets/data/topics.json); kart görseli o adla arar.
     - assets/images/topics/
+    # Paylaşılan ayet kartındaki uygulama logosu (uygulama ikonunun küçüğü).
+    - assets/images/app_logo.png
 
   # Fontlar uygulamayla birlikte paketlenir. Çalışma anında indirilmezler;
   # uygulama hiçbir ağ isteği yapmaz ve ilk açılış çevrimdışı da doğru

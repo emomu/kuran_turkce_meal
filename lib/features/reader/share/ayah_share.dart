@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -9,6 +10,7 @@ import 'package:share_plus/share_plus.dart';
 import '../../../data/models/ayah.dart';
 import 'ayah_card.dart';
 import 'ayah_card_renderer.dart';
+import 'ayah_story_card.dart';
 
 /// Ayet paylaşımı: düz metin ve görsel kart.
 ///
@@ -17,7 +19,34 @@ import 'ayah_card_renderer.dart';
 /// olabiliyor; o durumda sessizce metin paylaşımına düşülür. Kullanıcıya
 /// "kart oluşturulamadı" demek yerine istediği şeyin bir biçimini vermek
 /// daha iyi — paylaşmak isteyen kullanıcı ayeti paylaşmış olur.
+/// Paylaşılan kartın biçimi.
+enum AyahCardFormat {
+  /// 1080×1080 kare: sohbetler (WhatsApp, Mesajlar) ve gönderiler.
+  square,
+
+  /// 1080×1920 dikey: Instagram hikâyesi, WhatsApp Durum.
+  story,
+}
+
 abstract final class AyahShare {
+  /// Kartta logonun yanında yazan uygulama adı.
+  static const appName = "Kur'an Meal";
+
+  /// Kartı PNG'ye çeviren işlev.
+  ///
+  /// Testler gerçek çizimi atlayabilsin diye değiştirilebilir: `toImage`
+  /// `flutter test` ortamında hiç tamamlanmıyor, bu yüzden paylaşım akışının
+  /// geri kalanı (dosya yazma, paylaşım parametreleri) ancak çizim sahte bir
+  /// PNG ile değiştirilerek sınanabiliyor. Gerçek çizim
+  /// integration_test/ayah_card_render_test.dart'ta sınanır.
+  @visibleForTesting
+  static Future<Uint8List?> Function({
+    required Widget card,
+    required double size,
+    required BuildContext context,
+    double? height,
+  })
+  renderCard = AyahCardRenderer.toPng;
 
   /// Ayeti düz metin olarak paylaşır.
   static Future<void> text({
@@ -46,26 +75,47 @@ abstract final class AyahShare {
     required bool isDark,
     bool includeArabic = false,
     Rect? origin,
+    AyahCardFormat format = AyahCardFormat.square,
   }) async {
-    final bytes = await AyahCardRenderer.toPng(
+    // Logo çizimden önce çözülür; kart tek karede yakalandığı için
+    // yüklenmemiş bir görsel boş kalırdı. Başarısız olsa da paylaşım sürer.
+    try {
+      await precacheImage(AyahCard.logo, context);
+    } catch (_) {}
+    if (!context.mounted) return false;
+
+    final meal = ayah.translationFor(languageCode);
+    final arabic = includeArabic ? ayah.arabic : null;
+    final isStory = format == AyahCardFormat.story;
+
+    final bytes = await renderCard(
       context: context,
-      size: AyahCard.size,
-      card: AyahCard(
-        text: ayah.translationFor(languageCode),
-        surahName: surahName,
-        verseLabel: ayah.numberLabel,
-        appName: 'app.title'.tr(),
-        arabic: includeArabic ? ayah.arabic : null,
-        isDark: isDark,
-      ),
+      size: isStory ? AyahStoryCard.width : AyahCard.size,
+      height: isStory ? AyahStoryCard.height : null,
+      card: isStory
+          ? AyahStoryCard(
+              text: meal,
+              surahName: surahName,
+              verseLabel: ayah.numberLabel,
+              appName: appName,
+              arabic: arabic,
+              isDark: isDark,
+            )
+          : AyahCard(
+              text: meal,
+              surahName: surahName,
+              verseLabel: ayah.numberLabel,
+              // Mağazadaki adı; iki dilde de aynı. 'app.title' sekme
+              // başlığı için kısa tutulmuş ("Kur'an") ve kartta marka olarak
+              // eksik kalıyor.
+              appName: appName,
+              arabic: arabic,
+              isDark: isDark,
+            ),
     );
 
     if (bytes == null) {
-      await text(
-        ayah: ayah,
-        surahName: surahName,
-        languageCode: languageCode,
-      );
+      await text(ayah: ayah, surahName: surahName, languageCode: languageCode);
       return false;
     }
 
@@ -83,7 +133,10 @@ abstract final class AyahShare {
     final file = File(
       p.join(
         directory.path,
-        'ayet-${ayah.surahNumber}-${ayah.ayahNumber}-$stamp.png',
+        // Hikâye kartı adından da ayırt edilsin; galeride iki biçim yan
+        // yana durduğunda hangisinin hangisi olduğu anlaşılır.
+        'ayet-${ayah.surahNumber}-${ayah.ayahNumber}'
+        '${isStory ? '-hikaye' : ''}-$stamp.png',
       ),
     );
     await file.writeAsBytes(bytes);
@@ -115,6 +168,10 @@ abstract final class AyahShare {
   }
 
   /// Paylaşım ve kopyalama için biçimlenmiş metin.
+  @visibleForTesting
+  static String format(Ayah ayah, String surahName, String languageCode) =>
+      _format(ayah, surahName, languageCode);
+
   static String _format(Ayah ayah, String surahName, String languageCode) {
     return 'actions.shareFormat'.tr(
       namedArgs: {

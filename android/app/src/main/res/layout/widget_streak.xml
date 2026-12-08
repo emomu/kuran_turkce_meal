@@ -1,100 +1,98 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Okuma serisi aracı.
-     Büyük rakam ve altında plan adı. Küçük boyutta bile seri sayısı
-     okunabilsin diye rakam baskın tutuldu.
-
-     Ölçüler 2x2 hücreye (~150dp) göre sıkı ayarlandı: rakam, plan adı ve
-     bugünün durumu birlikte taşıyordu ve alttaki satır kırpılıyordu. Yazı
-     tipi dolgusu kapatılarak (`includeFontPadding`) satır başına birkaç
-     piksel geri kazanıldı. -->
+<!-- Okuma serisi aracı — günün ayeti aracıyla aynı dil: ortalı büyük serif
+     rakam, ince ayraç, bugünün durumu ve altta plan adı etiketi. Gölge ve
+     geçiş yok. Ölçüler 2x2 hücreye (~110dp yükseklik) göre sıkı tutuldu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/widget_background"
+    android:gravity="center_horizontal"
     android:orientation="vertical"
-    android:gravity="center_vertical"
-    android:padding="14dp"
+    android:paddingStart="16dp"
+    android:paddingTop="12dp"
+    android:paddingEnd="16dp"
+    android:paddingBottom="12dp"
     android:theme="@style/Theme.WidgetContainer">
+        <!-- Esnek boşluk: içerik ortada, etiket altta kalır. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:gravity="center_vertical">
+        <!-- Seri sayısı ve "gün" birimi yan yana; rakam büyük, birim küçük. -->
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:baselineAligned="true"
+            android:orientation="horizontal">
+
+            <TextView
+                android:id="@+id/streak_count"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="serif"
+                android:text="0"
+                android:textColor="@color/widget_ink"
+                android:textSize="32sp"
+                android:maxLines="1"
+                android:includeFontPadding="false"
+                android:textStyle="bold" />
+
+            <TextView
+                android:id="@+id/streak_unit"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="5dp"
+                android:fontFamily="serif"
+                android:text="@string/widget_streak_days"
+                android:textColor="@color/widget_ink_muted"
+                android:textSize="13sp"
+                android:maxLines="1" />
+        </LinearLayout>
 
         <ImageView
-            android:layout_width="16dp"
-            android:layout_height="16dp"
-            android:src="@drawable/ic_widget_flame"
-            android:contentDescription="@null" />
+            android:id="@+id/rule"
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="8dp"
+            android:layout_marginBottom="8dp"
+            android:src="@color/widget_rule"
+            android:scaleType="fitXY"
+            android:importantForAccessibility="no" />
+
+        <!-- Bugünün durumu; plan yokken plan seçmeye çağıran metni taşır. -->
+        <TextView
+            android:id="@+id/today_status"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:fontFamily="serif"
+            android:gravity="center"
+            android:textColor="@color/widget_ink_muted"
+            android:textSize="12sp"
+            android:maxLines="2"
+            android:ellipsize="end"
+            android:includeFontPadding="false" />
+
+        <!-- Esnek boşluk: içerik ortada, etiket altta kalır. -->
+        <FrameLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1" />
 
         <TextView
-            android:layout_width="0dp"
+            android:id="@+id/plan_name"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:layout_marginStart="6dp"
-            android:text="@string/widget_streak_label"
-            android:textColor="@color/widget_ink_faint"
-            android:textSize="10sp"
-            android:letterSpacing="0.12"
+            android:layout_marginTop="6dp"
+            android:background="@drawable/widget_chip"
+            android:paddingStart="10dp"
+            android:paddingTop="3dp"
+            android:paddingEnd="10dp"
+            android:paddingBottom="3dp"
+            android:textColor="@color/widget_accent"
+            android:textSize="11sp"
             android:maxLines="1"
             android:ellipsize="end"
             android:textStyle="bold" />
-    </LinearLayout>
-
-    <!-- Seri sayısı ve "gün" birimi yan yana; rakam büyük, birim küçük. -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:orientation="horizontal"
-        android:baselineAligned="true">
-
-        <TextView
-            android:id="@+id/streak_count"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="0"
-            android:textColor="@color/widget_accent"
-            android:textSize="30sp"
-            android:maxLines="1"
-            android:includeFontPadding="false"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/streak_unit"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="5dp"
-            android:text="@string/widget_streak_days"
-            android:textColor="@color/widget_ink_muted"
-            android:textSize="13sp"
-            android:maxLines="1" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/plan_name"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="2dp"
-        android:text="@string/widget_streak_empty"
-        android:textColor="@color/widget_ink"
-        android:textSize="13sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:includeFontPadding="false" />
-
-    <!-- Bugünün durumu. Seriyi sürdürmek için bugün okunması gerektiğini
-         hatırlatır — asıl davranış değişikliğini yaratan satır bu. -->
-    <TextView
-        android:id="@+id/today_status"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="4dp"
-        android:textColor="@color/widget_ink_muted"
-        android:textSize="11sp"
-        android:maxLines="1"
-        android:ellipsize="end"
-        android:includeFontPadding="false" />
 </LinearLayout>

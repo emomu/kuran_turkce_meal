@@ -55,14 +55,16 @@ class ContinueReadingWidgetProvider : AppWidgetProvider() {
             )
             views.setViewVisibility(R.id.ayah_label, View.VISIBLE)
 
-            views.setProgressBar(
-                R.id.progress,
-                100,
-                (prefs.intOrNull(WidgetKeys.CONTINUE_PERCENT) ?: 0)
-                    .coerceIn(0, 100),
-                false,
+            val percent =
+                (prefs.intOrNull(WidgetKeys.CONTINUE_PERCENT) ?: 0).coerceIn(0, 100)
+            views.setProgressBar(R.id.progress, 100, percent, false)
+            views.setTextViewText(
+                R.id.percent_text,
+                context.getString(R.string.widget_continue_percent, percent),
             )
             views.setViewVisibility(R.id.progress, View.VISIBLE)
+            views.setViewVisibility(R.id.percent_text, View.VISIBLE)
+            views.setViewVisibility(R.id.rule, View.VISIBLE)
         } else {
             // Hiç okunmamış: çağrı metniyle uygulamaya davet edilir.
             views.setTextViewText(
@@ -71,6 +73,8 @@ class ContinueReadingWidgetProvider : AppWidgetProvider() {
             )
             views.setViewVisibility(R.id.ayah_label, View.GONE)
             views.setViewVisibility(R.id.progress, View.GONE)
+            views.setViewVisibility(R.id.percent_text, View.GONE)
+            views.setViewVisibility(R.id.rule, View.GONE)
         }
 
         views.setOnClickPendingIntent(

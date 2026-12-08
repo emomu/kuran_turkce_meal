@@ -9,4 +9,7 @@
     <color name="widget_divider">#2E2C27</color>
     <color name="widget_accent">#7FB394</color>
     <color name="widget_track">#33463C</color>
+    <!-- Künye etiketinin düz zemini ve ince ayraç. -->
+    <color name="widget_chip">#2A2823</color>
+    <color name="widget_rule">#3A372F</color>
 </resources>

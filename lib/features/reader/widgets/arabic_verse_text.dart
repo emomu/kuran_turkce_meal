@@ -100,8 +100,7 @@ class ArabicVerseText extends StatelessWidget {
               ),
               // Kelimeler arası boşluk ayrı bir span: vurgulanan kelimenin
               // zemini boşluğa taşmasın, vurgu kelimenin kendisinde dursun.
-              if (i != words.length - 1)
-                TextSpan(text: ' ', style: baseStyle),
+              if (i != words.length - 1) TextSpan(text: ' ', style: baseStyle),
             ],
           ],
         ),

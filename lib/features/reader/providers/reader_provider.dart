@@ -25,8 +25,10 @@ class ReaderData {
 ///
 /// Sure künyesi ve ayetler paralel çekilir; ayrı tablolardan gelirler ve
 /// birbirlerini beklemeleri gerekmez.
-final readerDataProvider =
-    FutureProvider.family<ReaderData, int>((ref, surahNumber) async {
+final readerDataProvider = FutureProvider.family<ReaderData, int>((
+  ref,
+  surahNumber,
+) async {
   final quran = ref.watch(quranRepositoryProvider);
 
   final results = await Future.wait([
@@ -68,30 +70,32 @@ class SaveProgress {
 ///
 /// Kullanıcının sıralama tercihini izler; tercih değişirse kendini yeniler.
 /// Son surede null döner ve okuma ekranı bitiş kartını gösterir.
-final nextSurahProvider =
-    FutureProvider.family<Surah?, int>((ref, surahNumber) {
+final nextSurahProvider = FutureProvider.family<Surah?, int>((
+  ref,
+  surahNumber,
+) {
   final byRevelation = ref.watch(
     preferencesProvider.select((p) => p.sortByRevelation),
   );
-  return ref.watch(quranRepositoryProvider).nextSurah(
-        surahNumber,
-        byRevelation: byRevelation,
-      );
+  return ref
+      .watch(quranRepositoryProvider)
+      .nextSurah(surahNumber, byRevelation: byRevelation);
 });
 
 /// Okuma akışında bu sureden önce gelen sure.
 ///
 /// [nextSurahProvider] ile aynı kural: sıralama tercihini izler. İlk surede
 /// null döner ve okuma ekranı geri geçiş kartını göstermez.
-final previousSurahProvider =
-    FutureProvider.family<Surah?, int>((ref, surahNumber) {
+final previousSurahProvider = FutureProvider.family<Surah?, int>((
+  ref,
+  surahNumber,
+) {
   final byRevelation = ref.watch(
     preferencesProvider.select((p) => p.sortByRevelation),
   );
-  return ref.watch(quranRepositoryProvider).previousSurah(
-        surahNumber,
-        byRevelation: byRevelation,
-      );
+  return ref
+      .watch(quranRepositoryProvider)
+      .previousSurah(surahNumber, byRevelation: byRevelation);
 });
 
 /// Bir surenin işaretlerini tutar ve değişiklikleri veritabanına yazar.
@@ -107,8 +111,9 @@ class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
   final int _surahNumber;
 
   Future<void> _load() async {
-    final marks =
-        await _ref.read(marksRepositoryProvider).marksForSurah(_surahNumber);
+    final marks = await _ref
+        .read(marksRepositoryProvider)
+        .marksForSurah(_surahNumber);
 
     // Kullanıcı okuma bitmeden geri dönmüş olabilir; veritabanı okuması
     // sürerken ekran kapanırsa sağlayıcı da kapatılır ve kapatılmış bir
@@ -118,20 +123,23 @@ class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
   }
 
   Future<void> toggleBookmark(int ayahId) async {
-    final updated =
-        await _ref.read(marksRepositoryProvider).toggleBookmark(ayahId);
+    final updated = await _ref
+        .read(marksRepositoryProvider)
+        .toggleBookmark(ayahId);
     _apply(ayahId, updated);
   }
 
   Future<void> setHighlight(int ayahId, int? color) async {
-    final updated =
-        await _ref.read(marksRepositoryProvider).setHighlight(ayahId, color);
+    final updated = await _ref
+        .read(marksRepositoryProvider)
+        .setHighlight(ayahId, color);
     _apply(ayahId, updated);
   }
 
   Future<void> setNote(int ayahId, String? note) async {
-    final updated =
-        await _ref.read(marksRepositoryProvider).setNote(ayahId, note);
+    final updated = await _ref
+        .read(marksRepositoryProvider)
+        .setNote(ayahId, note);
     _apply(ayahId, updated);
   }
 
@@ -154,7 +162,7 @@ class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
   }
 }
 
-final surahMarksProvider = StateNotifierProvider.family<SurahMarksNotifier,
-    Map<int, AyahMark>, int>(
-  (ref, surahNumber) => SurahMarksNotifier(ref, surahNumber),
-);
+final surahMarksProvider =
+    StateNotifierProvider.family<SurahMarksNotifier, Map<int, AyahMark>, int>(
+      (ref, surahNumber) => SurahMarksNotifier(ref, surahNumber),
+    );

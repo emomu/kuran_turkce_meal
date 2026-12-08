@@ -80,10 +80,16 @@ struct StreakWidgetView: View {
             switch family {
             case .accessoryCircular:
                 lockScreenCircular
+                    // iOS 17: arka plan bildirilmezse kilit ekranında uyarı çıkar.
+                    .widgetContainerBackground(.clear)
             case .accessoryRectangular:
                 lockScreenRectangular
+                    // iOS 17: arka plan bildirilmezse kilit ekranında uyarı çıkar.
+                    .widgetContainerBackground(.clear)
             case .accessoryInline:
                 Text("\(entry.current) \(entry.strings.streakDays(entry.current))")
+                    // iOS 17: arka plan bildirilmezse kilit ekranında uyarı çıkar.
+                    .widgetContainerBackground(.clear)
             default:
                 homeScreen
             }
@@ -93,64 +99,57 @@ struct StreakWidgetView: View {
         )
     }
 
+    /// Ana ekran görünümü — günün ayeti aracıyla aynı dil: ortalı büyük
+    /// serif rakam, ince ayraç, bugünün durumu ve altta plan adı etiketi.
     private var homeScreen: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 5) {
-                Image(systemName: "flame.fill")
-                    .font(.system(size: 11))
-                    .foregroundColor(WidgetTheme.accent(scheme))
+        VStack(spacing: 0) {
+            Spacer(minLength: 0)
 
-                Text(entry.strings.streakLabel)
-                    .font(.system(size: 10, weight: .bold))
-                    .kerning(1.2)
-                    .foregroundColor(WidgetTheme.inkFaint(scheme))
-                    .lineLimit(1)
-            }
-
-            Spacer(minLength: 4)
-
-            if entry.planName != nil {
-                HStack(alignment: .firstTextBaseline, spacing: 4) {
+            if let planName = entry.planName {
+                HStack(alignment: .firstTextBaseline, spacing: 5) {
                     Text("\(entry.current)")
-                        .font(.system(size: 34, weight: .bold))
-                        .foregroundColor(WidgetTheme.accent(scheme))
-
+                        .font(.system(size: 40, weight: .semibold, design: .serif))
+                        .foregroundColor(WidgetTheme.ink(scheme))
+                        .minimumScaleFactor(0.6)
                     Text(entry.strings.streakDays(entry.current))
-                        .font(.system(size: 13))
+                        .font(.system(size: 14, design: .serif))
                         .foregroundColor(WidgetTheme.inkMuted(scheme))
                 }
+                .lineLimit(1)
 
-                Text(entry.planName ?? "")
-                    .font(.system(size: 13))
-                    .foregroundColor(WidgetTheme.ink(scheme))
+                WidgetRule(scheme: scheme)
+                    .padding(.vertical, 10)
+
+                // Bugünün durumu. Seri sayısı tek başına bir şey yaptırmaz;
+                // bu satır seriyi kaybetmemek için ne gerektiğini söyler.
+                Text(entry.todayDone ? entry.strings.todayDone : entry.strings.todayPending)
+                    .font(.system(size: 12, design: .serif))
+                    .foregroundColor(
+                        entry.todayDone
+                            ? WidgetTheme.accent(scheme)
+                            : WidgetTheme.inkMuted(scheme)
+                    )
                     .lineLimit(1)
 
-                // Bugünün durumu. Seri sayısı tek başına bilgi verir ama bir
-                // şey yaptırmaz; bu satır seriyi kaybetmemek için ne
-                // yapılması gerektiğini söyler.
-                Text(
-                    entry.todayDone
-                        ? entry.strings.todayDone
-                        : entry.strings.todayPending
-                )
-                .font(.system(size: 11))
-                .foregroundColor(WidgetTheme.inkMuted(scheme))
-                .lineLimit(1)
-                .padding(.top, 4)
+                Spacer(minLength: 0)
+
+                WidgetChip(text: planName, scheme: scheme)
+                    .padding(.top, 8)
+                    .layoutPriority(1)
             } else {
                 Text(entry.strings.streakEmpty)
-                    .font(.system(size: 14))
+                    .font(.system(size: 15, design: .serif))
                     .foregroundColor(WidgetTheme.inkMuted(scheme))
-            }
+                    .multilineTextAlignment(.center)
 
-            Spacer(minLength: 0)
+                Spacer(minLength: 0)
+            }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .padding(16)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .widgetPadding(16)
         .widgetContainerBackground(WidgetTheme.background(scheme))
     }
 
-    /// Kilit ekranı halkası. Rakam ve altında alev simgesi.
     private var lockScreenCircular: some View {
         VStack(spacing: 0) {
             Text("\(entry.current)")

@@ -28,6 +28,12 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<!-- Arapça metin için mushaf hattı (uygulamadaki fontun aynısı).
+	     Sistem fontunda harekeler harfe doğru oturmuyor. -->
+	<key>UIAppFonts</key>
+	<array>
+		<string>UthmanicHafs.ttf</string>
+	</array>
 	<key>NSExtension</key>
 	<dict>
 		<key>NSExtensionPointIdentifier</key>

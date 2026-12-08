@@ -1,3 +1,6 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
+
+import '../../data/repositories/quran_repository.dart';
 import 'home_widget_keys.dart';
 
 /// Ana ekran araçlarına yazılacak verinin tamamı.
@@ -26,7 +29,9 @@ class HomeWidgetPayload {
   final String languageCode;
   final DailyAyahWidgetData? dailyAyah;
 
-  /// Aracın "yenile" düğmesiyle dolaşacağı ayetler. İlk öğe günün ayetidir.
+  /// Bugünden başlayarak art arda günlerin ayetleri; her öğe kendi gün
+  /// numarasını taşır. Araç gün dönünce kendi gününü burada bulur, "yenile"
+  /// düğmesi de bu listede ileri doğru dolaşır. İlk öğe günün ayetidir.
   final List<DailyAyahWidgetData> dailyAyahPool;
 
   final ContinueReadingWidgetData? continueReading;
@@ -44,6 +49,7 @@ class HomeWidgetPayload {
     HomeWidgetKeys.dailyAyahText: dailyAyah?.text,
     HomeWidgetKeys.dailyAyahReference: dailyAyah?.reference,
     HomeWidgetKeys.dailyAyahRoute: dailyAyah?.route,
+    HomeWidgetKeys.dailyAyahArabic: dailyAyah?.arabic,
     HomeWidgetKeys.dailyAyahDayNumber: dailyAyah?.dayNumber,
 
     HomeWidgetKeys.continueSurahName: continueReading?.surahName,
@@ -75,6 +81,8 @@ class HomeWidgetPayload {
       entries[HomeWidgetKeys.dailyAyahPoolText(i)] = item?.text;
       entries[HomeWidgetKeys.dailyAyahPoolReference(i)] = item?.reference;
       entries[HomeWidgetKeys.dailyAyahPoolRoute(i)] = item?.route;
+      entries[HomeWidgetKeys.dailyAyahPoolDay(i)] = item?.dayNumber;
+      entries[HomeWidgetKeys.dailyAyahPoolArabic(i)] = item?.arabic;
     }
 
     return entries;
@@ -88,7 +96,11 @@ class DailyAyahWidgetData {
     required this.reference,
     required this.route,
     required this.dayNumber,
+    this.arabic,
   });
+
+  /// Arapça metin. Araç üstte ortalı gösterir; içerikte yoksa null.
+  final String? arabic;
 
   /// Meal metni. Araçta kırpılır — kırpma native tarafta yapılır çünkü
   /// sığacak satır sayısı araç boyutuna göre değişir.
@@ -106,12 +118,77 @@ class DailyAyahWidgetData {
 
   /// Bir tarihin epoch gün sayısı.
   ///
-  /// `QuranRepository.ayahOfTheDay` ile aynı hesap: yerel gün başı alınır ve
-  /// gün uzunluğuna bölünür. İkisi ayrışırsa araç ile uygulama farklı ayet
-  /// gösterir, bu yüzden hesap değişirse iki yer birlikte güncellenmeli.
-  static int dayNumberOf(DateTime date) =>
-      DateTime(date.year, date.month, date.day).millisecondsSinceEpoch ~/
-      Duration.millisecondsPerDay;
+  /// `QuranRepository.dayNumberOf` ile aynı hesap (oraya yönlendirir):
+  /// ikisi ayrışırsa araç ile uygulama farklı ayet gösterirdi.
+  static int dayNumberOf(DateTime date) => QuranRepository.dayNumberOf(date);
+
+  /// Araçların gün seçimi — Kotlin ve Swift tarafının başvuru uygulaması.
+  ///
+  /// Araç bu mantığı Dart'ta çalıştıramaz; aynı kurallar
+  /// `DailyAyahWidgetProvider.kt` ve `DailyAyahWidget.swift` içinde
+  /// tekrarlanır. Burada durmasının sebebi sözleşmenin testlerle
+  /// sabitlenmesi: [stored] ortak depoya yazılan harita, [today] aracın
+  /// hesapladığı gün, [refreshOffset] yenile düğmesine kaç kez basıldığı.
+  ///
+  /// Kurallar:
+  ///  1. Takvimde bugünün gün numarasını taşıyan öğe aranır.
+  ///  2. Bulunamazsa ve eski biçimdeki tekil kayıt bugüne aitse o kullanılır
+  ///     (takvim yazılmamış eski sürümden güncelleyenler için).
+  ///  3. Hiçbiri yoksa `null`: araç "Uygulamayı açın" der.
+  ///  4. Yenile, bugünün öğesinden takvimin sonuna kadar döner; geçmiş
+  ///     günlerin ayetlerine geri sarmaz.
+  @visibleForTesting
+  static DailyAyahWidgetData? resolveForDay(
+    Map<String, Object?> stored,
+    int today, {
+    int refreshOffset = 0,
+  }) {
+    final count = (stored[HomeWidgetKeys.dailyAyahPoolCount] as int?) ?? 0;
+
+    var todayIndex = -1;
+    for (var i = 0; i < count; i++) {
+      if (stored[HomeWidgetKeys.dailyAyahPoolDay(i)] == today) {
+        todayIndex = i;
+        break;
+      }
+    }
+
+    if (todayIndex < 0) {
+      final text = stored[HomeWidgetKeys.dailyAyahText] as String?;
+      if (stored[HomeWidgetKeys.dailyAyahDayNumber] != today ||
+          text == null ||
+          text.isEmpty) {
+        return null;
+      }
+      return DailyAyahWidgetData(
+        text: text,
+        reference: (stored[HomeWidgetKeys.dailyAyahReference] as String?) ?? '',
+        route: (stored[HomeWidgetKeys.dailyAyahRoute] as String?) ?? '/',
+        dayNumber: today,
+        arabic: _nonEmpty(stored[HomeWidgetKeys.dailyAyahArabic]),
+      );
+    }
+
+    final span = count - todayIndex;
+    final index = todayIndex + (refreshOffset % span);
+    final text = stored[HomeWidgetKeys.dailyAyahPoolText(index)] as String?;
+    if (text == null || text.isEmpty) return null;
+
+    return DailyAyahWidgetData(
+      text: text,
+      reference:
+          (stored[HomeWidgetKeys.dailyAyahPoolReference(index)] as String?) ??
+          '',
+      route:
+          (stored[HomeWidgetKeys.dailyAyahPoolRoute(index)] as String?) ?? '/',
+      dayNumber: today,
+      arabic: _nonEmpty(stored[HomeWidgetKeys.dailyAyahPoolArabic(index)]),
+    );
+  }
+
+  /// iOS'ta boş değer '' olarak yazılıyor; araç onu "yok" sayar.
+  static String? _nonEmpty(Object? value) =>
+      value is String && value.isNotEmpty ? value : null;
 }
 
 /// "Devam et" aracının içeriği.

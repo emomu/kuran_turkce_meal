@@ -36,4 +36,7 @@
         <item quantity="one">day</item>
         <item quantity="other">days</item>
     </plurals>
+    <!-- Araçların altındaki düz etiket ve ilerleme yazısı. -->
+    <string name="widget_continue_chip">Where you left off</string>
+    <string name="widget_continue_percent">%1$d%% read</string>
 </resources>

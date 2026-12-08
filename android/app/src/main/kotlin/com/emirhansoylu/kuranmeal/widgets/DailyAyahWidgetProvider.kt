@@ -4,6 +4,9 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
+import android.os.Build
+import android.util.SizeF
 import android.view.View
 import android.widget.RemoteViews
 import com.emirhansoylu.kuranmeal.R
@@ -70,21 +73,29 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
     private fun advanceOffset(context: Context) {
         val prefs = context.widgetPrefs()
         val today = todayDayNumber()
-
-        val poolCount = prefs.intOrNull(WidgetKeys.DAILY_AYAH_POOL_COUNT) ?: 0
-        if (poolCount <= 1) return
-
+        val span = refreshSpan(prefs, today)
+        if (span <= 1) return
         val storedDay = prefs.longOrNull(WidgetKeys.REFRESH_OFFSET_DAY)
         val current = if (storedDay == today) {
             prefs.intOrNull(WidgetKeys.REFRESH_OFFSET) ?: 0
         } else {
             0
         }
-
         prefs.edit()
-            .putInt(WidgetKeys.REFRESH_OFFSET, (current + 1) % poolCount)
+            .putInt(WidgetKeys.REFRESH_OFFSET, (current + 1) % span)
             .putLong(WidgetKeys.REFRESH_OFFSET_DAY, today)
             .apply()
+    }
+
+    /**
+     * Yenile düğmesinin dolaşabileceği ayet sayısı: bugünün ayetinden
+     * havuzun sonuna kadar. Geçmiş günlerin ayetlerine geri sarılmaz.
+     */
+    private fun refreshSpan(prefs: SharedPreferences, today: Long): Int {
+        val index = prefs.todayPoolIndex(today)
+        if (index < 0) return 0
+        val count = prefs.intOrNull(WidgetKeys.DAILY_AYAH_POOL_COUNT) ?: 0
+        return count - index
     }
 
     private fun render(
@@ -93,44 +104,72 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
         widgetId: Int,
     ) {
         val prefs = context.widgetPrefs()
-        val views = RemoteViews(context.packageName, R.layout.widget_daily_ayah)
-
-        val isFresh =
-            prefs.longOrNull(WidgetKeys.DAILY_AYAH_DAY) == todayDayNumber()
-
-        val poolCount = prefs.intOrNull(WidgetKeys.DAILY_AYAH_POOL_COUNT) ?: 0
-        val offset = if (prefs.longOrNull(WidgetKeys.REFRESH_OFFSET_DAY)
-            == todayDayNumber()
-        ) {
+        val today = todayDayNumber()
+        val span = refreshSpan(prefs, today)
+        val offset = if (prefs.longOrNull(WidgetKeys.REFRESH_OFFSET_DAY) == today) {
             prefs.intOrNull(WidgetKeys.REFRESH_OFFSET) ?: 0
         } else {
             0
         }
 
-        // Kayma sıfırsa doğrudan günün ayeti okunur; havuz yazılmamış eski
-        // sürümlerden güncelleyen kullanıcılarda da araç çalışmaya devam eder.
-        val text: String?
-        val reference: String?
-        val route: String?
+        // Havuzda bugünün ayeti varsa uygulama bugün açılmamış olsa da
+        // gösterilir; yenile kayması bugünden ileri doğru sayılır.
+        val ayah = prefs.todayAyah(today, offset)
 
-        if (offset > 0 && offset < poolCount) {
-            text = prefs.stringOrNull(WidgetKeys.poolText(offset))
-            reference = prefs.stringOrNull(WidgetKeys.poolReference(offset))
-            route = prefs.stringOrNull(WidgetKeys.poolRoute(offset))
+        val full = buildViews(context, R.layout.widget_daily_ayah, ayah, span, widgetId)
+
+        // Android 12+ aracın boyuna göre düzen seçebiliyor: alçak araçta
+        // Arapça ile meal birlikte sığmadığı için yalnızca meal gösterilir.
+        // Eski sürümlerde tek düzen kalır; Arapça orada en fazla üç satır.
+        val views = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            val compact = buildViews(
+                context,
+                R.layout.widget_daily_ayah_compact,
+                ayah,
+                span,
+                widgetId,
+            )
+            RemoteViews(
+                mapOf(
+                    SizeF(110f, 40f) to compact,
+                    SizeF(180f, 170f) to full,
+                ),
+            )
         } else {
-            text = prefs.stringOrNull(WidgetKeys.DAILY_AYAH_TEXT)
-            reference = prefs.stringOrNull(WidgetKeys.DAILY_AYAH_REFERENCE)
-            route = prefs.stringOrNull(WidgetKeys.DAILY_AYAH_ROUTE)
+            full
         }
 
-        if (isFresh && text != null) {
-            views.setTextViewText(R.id.ayah_text, text)
-            views.setTextViewText(R.id.ayah_reference, reference ?: "")
-            views.setViewVisibility(R.id.ayah_reference, View.VISIBLE)
+        manager.updateAppWidget(widgetId, views)
+    }
+
+    private fun buildViews(
+        context: Context,
+        layout: Int,
+        ayah: TodayAyah?,
+        span: Int,
+        widgetId: Int,
+    ): RemoteViews {
+        val views = RemoteViews(context.packageName, layout)
+        val hasArabicSlot = layout == R.layout.widget_daily_ayah
+
+        if (ayah != null) {
+            views.setTextViewText(R.id.ayah_text, ayah.text)
+            views.setTextViewText(R.id.ayah_reference, ayah.reference ?: "")
+            views.setViewVisibility(
+                R.id.ayah_reference,
+                if (ayah.reference != null) View.VISIBLE else View.GONE,
+            )
+            if (hasArabicSlot) {
+                val arabicVisibility =
+                    if (ayah.arabic != null) View.VISIBLE else View.GONE
+                views.setTextViewText(R.id.ayah_arabic, ayah.arabic ?: "")
+                views.setViewVisibility(R.id.ayah_arabic, arabicVisibility)
+                views.setViewVisibility(R.id.ayah_rule, arabicVisibility)
+            }
             // Yenile yalnızca gezilecek başka ayet varken anlamlı.
             views.setViewVisibility(
                 R.id.refresh,
-                if (poolCount > 1) View.VISIBLE else View.GONE,
+                if (span > 1) View.VISIBLE else View.GONE,
             )
         } else {
             views.setTextViewText(
@@ -139,12 +178,16 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
             )
             views.setViewVisibility(R.id.ayah_reference, View.GONE)
             views.setViewVisibility(R.id.refresh, View.GONE)
+            if (hasArabicSlot) {
+                views.setViewVisibility(R.id.ayah_arabic, View.GONE)
+                views.setViewVisibility(R.id.ayah_rule, View.GONE)
+            }
         }
 
         // Araç gövdesine dokunmak ayete gider; veri yoksa uygulamayı açar.
         views.setOnClickPendingIntent(
             R.id.widget_root,
-            WidgetLaunch.openRoute(context, if (isFresh) route else "/"),
+            WidgetLaunch.openRoute(context, ayah?.route ?: "/"),
         )
 
         views.setOnClickPendingIntent(
@@ -157,7 +200,7 @@ class DailyAyahWidgetProvider : AppWidgetProvider() {
             ),
         )
 
-        manager.updateAppWidget(widgetId, views)
+        return views
     }
 
     private companion object {

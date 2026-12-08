@@ -26,6 +26,7 @@
 		EBE560BF8B06C691B916DE21 /* Pods_Runner.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = B22CE73B0F234F8882178242 /* Pods_Runner.framework */; };
 		FF41D4D69CB042B5096F4239 /* WidgetTheme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 27F6828B25BB6D85CDC98220 /* WidgetTheme.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
+		A1F0C0DE00000000000000B2 /* UthmanicHafs.ttf in Resources */ = {isa = PBXBuildFile; fileRef = A1F0C0DE00000000000000A1 /* UthmanicHafs.ttf */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -107,6 +108,7 @@
 		A919E7B918A49C4C03FD1FFE /* Pods-Runner.release.xcconfig */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.xcconfig; name = "Pods-Runner.release.xcconfig"; path = "Target Support Files/Pods-Runner/Pods-Runner.release.xcconfig"; sourceTree = "<group>"; };
 		B22CE73B0F234F8882178242 /* Pods_Runner.framework */ = {isa = PBXFileReference; explicitFileType = wrapper.framework; includeInIndex = 0; path = Pods_Runner.framework; sourceTree = BUILT_PRODUCTS_DIR; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
+		A1F0C0DE00000000000000A1 /* UthmanicHafs.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = UthmanicHafs.ttf; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -165,6 +167,7 @@
 				0334088606B0696449503B0B /* StreakWidget.swift */,
 				2B24F4C54C6CF13941042DD1 /* WidgetData.swift */,
 				27F6828B25BB6D85CDC98220 /* WidgetTheme.swift */,
+				A1F0C0DE00000000000000A1 /* UthmanicHafs.ttf */,
 				209ECA08CFD006A59A031FE2 /* Info.plist */,
 				7EB3E3A2B2976B61B10BCB19 /* KuranWidgets.entitlements */,
 			);
@@ -379,6 +382,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A1F0C0DE00000000000000B2 /* UthmanicHafs.ttf in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

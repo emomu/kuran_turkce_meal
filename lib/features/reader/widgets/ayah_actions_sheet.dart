@@ -56,7 +56,10 @@ class AyahActionsSheet extends StatelessWidget {
   /// `context` artık ağaçta değil ve tema, dil, konum bilgisi alınamaz.
   /// Çizim ise kök katmanda yapılır, o yüzden yaprağın kapanması çizimi
   /// etkilemez.
-  Future<void> _shareCard(BuildContext context) async {
+  Future<void> _shareCard(
+    BuildContext context, {
+    AyahCardFormat format = AyahCardFormat.square,
+  }) async {
     final languageCode = context.locale.languageCode;
     final isDark = Theme.of(context).brightness == Brightness.dark;
     final messenger = ScaffoldMessenger.of(context);
@@ -83,6 +86,7 @@ class AyahActionsSheet extends StatelessWidget {
       // metin kartı zenginleştiriyor.
       includeArabic: ayah.arabic != null,
       origin: origin,
+      format: format,
     );
 
     if (rendered) return;
@@ -206,6 +210,14 @@ class AyahActionsSheet extends StatelessWidget {
                 icon: Icons.image_outlined,
                 label: 'actions.shareCard'.tr(),
                 onTap: () => _shareCard(context),
+              ),
+              // Dikey hikâye kartı: Instagram hikâyesi ve WhatsApp Durum
+              // için. Kare kart hikâyede ortada küçük bir kutu olarak
+              // kalıyordu; bu kart ekranı kenardan kenara doldurur.
+              _ActionRow(
+                icon: Icons.crop_portrait_rounded,
+                label: 'actions.shareStory'.tr(),
+                onTap: () => _shareCard(context, format: AyahCardFormat.story),
               ),
               _ActionRow(
                 icon: Icons.copy_rounded,

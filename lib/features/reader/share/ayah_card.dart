@@ -47,9 +47,18 @@ class AyahCard extends StatelessWidget {
   /// kırpılır; kare her ikisinde de bütün kalır.
   static const double size = 1080;
 
-  Color get _background => isDark ? AppColors.darkSurface : AppColors.lightSurface;
+  /// Kartın altındaki logo: uygulama ikonunun küçültülmüş kopyası.
+  ///
+  /// Kart görünmez bir katmanda tek seferde çizildiği için görsel çizimden
+  /// önce önbelleğe alınmalı (bkz. `AyahShare.card`); yoksa logo henüz
+  /// çözülmeden görüntü alınır ve kartta boş bir kare kalırdı.
+  static const logo = AssetImage('assets/images/app_logo.png');
+
+  Color get _background =>
+      isDark ? AppColors.darkSurface : AppColors.lightSurfaceSunken;
   Color get _ink => isDark ? AppColors.darkInk : AppColors.lightInk;
-  Color get _inkMuted => isDark ? AppColors.darkInkMuted : AppColors.lightInkMuted;
+  Color get _inkMuted =>
+      isDark ? AppColors.darkInkMuted : AppColors.lightInkMuted;
   Color get _accent => isDark ? AppColors.accentDark : AppColors.accentLight;
   Color get _divider => isDark ? AppColors.darkDivider : AppColors.lightDivider;
 
@@ -67,99 +76,148 @@ class AyahCard extends StatelessWidget {
           // ve boş üst boşluğun amaçsız görünmesini engeller.
           Container(width: 72, height: 3, color: _accent),
 
-          const Spacer(),
+          // İçerik (Arapça, meal, ayraç, künye) kalan alanın ortasında.
+          // Blok yalnızca gerçekten sığmadığında küçülür.
+          Expanded(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Arapça ve meal tek blok. Eşikler, hiçbir ayette küçülme
+                // gerekmeyecek şekilde seçildi; FittedBox yalnızca birkaç
+                // piksellik taşmaya karşı emniyet. Kesilen alt satırlar yerine
+                // fark edilmeyecek kadar küçülme tercih edilir; punto alt sınırı
+                // testle korunur (test/ayah_card_font_floor_test.dart).
+                Flexible(
+                  child: FittedBox(
+                    fit: BoxFit.scaleDown,
+                    child: SizedBox(
+                      width: size - 192,
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (_showArabic) ...[
+                            // Arapça metin sağdan sola akar ve mealden görsel olarak
+                            // ayrılsın diye biraz daha soluk verilir.
+                            Directionality(
+                              textDirection: TextDirection.rtl,
+                              child: Text(
+                                arabic!,
+                                textAlign: TextAlign.right,
+                                maxLines: 4,
+                                overflow: TextOverflow.ellipsis,
+                                style: AppTypography.arabic(
+                                  fontSize: _arabicFontSize,
+                                  color: _inkMuted,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 36),
+                          ],
 
-          if (arabic != null) ...[
-            // Arapça metin sağdan sola akar ve mealden görsel olarak
-            // ayrılsın diye biraz daha soluk verilir.
-            Directionality(
-              textDirection: TextDirection.rtl,
-              child: Text(
-                arabic!,
-                textAlign: TextAlign.right,
-                maxLines: 4,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.arabic(
-                  fontSize: _arabicFontSize,
-                  color: _inkMuted,
-                ),
-              ),
-            ),
-            const SizedBox(height: 48),
-          ],
-
-          Text(
-            text,
-            // Uzun ayetler karta sığmaz. Kırpmak yerine punto küçültülür
-            // (bkz. _fontSize); yine de sığmayan çok uzun metinler sonda
-            // üç noktayla kesilir. Kesmek, kartı okunmaz bir punto ile
-            // doldurmaktan iyidir.
-            maxLines: _maxLines,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.reading(
-              fontSize: _fontSize,
-              color: _ink,
-              height: 1.55,
-            ),
-          ),
-
-          const SizedBox(height: 40),
-
-          Container(width: double.infinity, height: 1, color: _divider),
-
-          const SizedBox(height: 28),
-
-          Row(
-            children: [
-              Expanded(
-                child: Text(
-                  '$surahName $verseLabel',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: AppTypography.ui(
-                    fontSize: 30,
-                    color: _accent,
-                    weight: FontWeight.w600,
+                          Text(
+                            text,
+                            // Uzun ayetler karta sığmaz. Kırpmak yerine punto küçültülür
+                            // (bkz. _fontSize); yine de sığmayan çok uzun metinler sonda
+                            // üç noktayla kesilir. Kesmek, kartı okunmaz bir punto ile
+                            // doldurmaktan iyidir.
+                            maxLines: _maxLines,
+                            overflow: TextOverflow.ellipsis,
+                            style: AppTypography.reading(
+                              fontSize: _fontSize,
+                              color: _ink,
+                              height: 1.55,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
                 ),
-              ),
-              Text(
-                appName,
-                style: AppTypography.ui(
-                  fontSize: 24,
-                  color: _inkMuted,
-                  letterSpacing: 0.4,
-                ),
-              ),
-            ],
-          ),
 
-          const Spacer(),
+                const SizedBox(height: 32),
+
+                Container(width: double.infinity, height: 1, color: _divider),
+
+                const SizedBox(height: 28),
+
+                Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        '$surahName $verseLabel',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: AppTypography.ui(
+                          fontSize: 32,
+                          color: _accent,
+                          weight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 24),
+                    // Logo ve ad: paylaşılan görselin nereden geldiği bir bakışta
+                    // anlaşılsın. İkon köşeleri ana ekrandaki gibi yuvarlatılır.
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(14),
+                      child: const Image(
+                        image: logo,
+                        width: 60,
+                        height: 60,
+                        filterQuality: FilterQuality.high,
+                      ),
+                    ),
+                    const SizedBox(width: 18),
+                    Text(
+                      appName,
+                      style: AppTypography.ui(
+                        fontSize: 32,
+                        color: _ink,
+                        weight: FontWeight.w600,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
         ],
       ),
     );
   }
 
-  /// Meal metninin puntosu.
-  ///
-  /// Uzunluğa göre kademelendirilir: kısa bir ayet kartın ortasında küçücük
-  /// durmamalı, uzun bir ayet de taşmamalı. Eşikler kart genişliğine göre
-  /// deneyerek belirlendi.
+  /// Punto alt sınırı (kart pikseli). Kart tam ekranda açıldığında 1080 px
+  /// ~393 pt'ye iner (1 px ≈ 0,36 pt): 31 px ekranda ~11,3 pt eder. Hiçbir
+  /// metin 11 pt'nin altına düşmemeli; sığmayan meal küçülmez, sonda "…"
+  /// ile kesilir.
+  static const double minFontSize = 31;
+
+  /// Arapçanın gösterileceği en uzun içerik (meal + Arapça/2 karakter).
+  /// Daha uzun ayetlerde Arapça kartın yarısını kaplıyor ve meal birkaç
+  /// satırda kesiliyordu; yer meale bırakılır.
+  static const int arabicLengthLimit = 330;
+
+  int get _length => text.length + (arabic?.length ?? 0) ~/ 2;
+
+  bool get _showArabic => arabic != null && _length <= arabicLengthLimit;
+
+  /// Meal metninin puntosu: uzunluğa göre kademeli; kısa ayet ortada
+  /// küçücük durmasın, uzun ayet [minFontSize]'ın altına inmesin.
   double get _fontSize {
-    final length = text.length + (arabic?.length ?? 0) ~/ 2;
+    final length = _showArabic ? _length : text.length;
     if (length < 120) return 54;
     if (length < 240) return 46;
     if (length < 400) return 38;
-    if (length < 600) return 32;
-    return 28;
+    if (length < 600) return 34;
+    return minFontSize;
   }
 
   /// Arapça metnin puntosu. Arap hattı aynı puntoda Latin harflerden küçük
   /// göründüğü için büyütülür — okuma ekranındaki oranın aynısı.
-  double get _arabicFontSize => _fontSize * 1.15;
+  double get _arabicFontSize => _fontSize * 0.9;
 
   /// Metnin sığabileceği satır sayısı.
-  ///
-  /// Arapça metin gösteriliyorsa mealin payına düşen alan azalır.
-  int get _maxLines => arabic == null ? 12 : 7;
+  int get _maxLines => _showArabic ? 7 : 11;
 }

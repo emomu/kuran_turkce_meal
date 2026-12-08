@@ -43,4 +43,7 @@
         <item quantity="one">gün</item>
         <item quantity="other">gün</item>
     </plurals>
+    <!-- Araçların altındaki düz etiket ve ilerleme yazısı. -->
+    <string name="widget_continue_chip">Kaldığın yer</string>
+    <string name="widget_continue_percent">%%%1$d okundu</string>
 </resources>

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:sqflite/sqflite.dart';
 
 import '../db/app_database.dart';
@@ -108,16 +109,13 @@ class QuranRepository {
   /// Ayetlerin tam metnini çekmeden sıralama kurmak gerekir; plan ekranı
   /// yalnızca aralık etiketi ve gidilecek konumla ilgilenir. 6179 satırın
   /// metniyle birlikte yüklenmesi gereksiz bellek ve süre maliyeti olurdu.
-  Future<List<({int id, int surahNumber, int ayahNumber})>>
-      ayahIndex() async {
+  Future<List<({int id, int surahNumber, int ayahNumber})>> ayahIndex() async {
     final db = await _db.database;
-    final rows = await db.rawQuery(
-      '''
+    final rows = await db.rawQuery('''
       SELECT id, surah_number, ayah_number
       FROM ayahs
       ORDER BY id ASC
-      ''',
-    );
+      ''');
 
     return [
       for (final r in rows)
@@ -202,10 +200,12 @@ class QuranRepository {
     );
 
     return rows
-        .map((r) => SearchHit(
-              ayah: Ayah.fromMap(r),
-              surahName: r['surah_name']! as String,
-            ))
+        .map(
+          (r) => SearchHit(
+            ayah: Ayah.fromMap(r),
+            surahName: r['surah_name']! as String,
+          ),
+        )
         .toList();
   }
 
@@ -242,10 +242,12 @@ class QuranRepository {
     );
 
     return rows
-        .map((r) => SearchHit(
-              ayah: Ayah.fromMap(r),
-              surahName: r['surah_name']! as String,
-            ))
+        .map(
+          (r) => SearchHit(
+            ayah: Ayah.fromMap(r),
+            surahName: r['surah_name']! as String,
+          ),
+        )
         .toList();
   }
 
@@ -263,28 +265,30 @@ class QuranRepository {
     );
     if (total == null || total == 0) return null;
 
-    // Gün sayısını doğrusal olmayan bir çarpanla dağıtır; ardışık günlerde
-    // komşu ayetlerin gelmesini engeller.
-    final dayNumber = DateTime(date.year, date.month, date.day)
-            .millisecondsSinceEpoch ~/
-        Duration.millisecondsPerDay;
-    final offset = (dayNumber * 2654435761) % total;
-
+    final offset = dailyAyahOffset(dayNumberOf(date), total);
     final rows = await db.query('ayahs', limit: 1, offset: offset);
     return rows.isEmpty ? null : Ayah.fromMap(rows.first);
   }
 
-  /// Günün ayetinden başlayarak [count] adet ayet döndürür.
+  /// [date] gününden başlayarak art arda [count] günün ayeti.
   ///
-  /// Ana ekran aracının "yenile" düğmesi için: araç veritabanına erişemediği
-  /// için gösterebileceği ayetlerin önceden yazılmış olması gerekir.
+  /// Ana ekran aracı için: araç veritabanına erişemez, gösterebileceği her
+  /// şeyin önceden yazılmış olması gerekir. Önceden yalnızca bugünün ayeti
+  /// yazılıyordu ve gece yarısı geçince araç "Uygulamayı açın" durumuna
+  /// düşüyordu; artık önümüzdeki günlerin ayetleri de kendi gün
+  /// numaralarıyla yazılır, araç her gün kendi gününü bulup gösterir.
   ///
-  /// Seçim `ayahOfTheDay` ile aynı tohumdan türetilir; ilk öğe her zaman
-  /// günün ayetidir, sonrakiler onu izleyen günlerin ayetleri. Rastgele
-  /// seçmek yerine bu yöntem tercih edildi: kullanıcı araçta ileri gittikçe
-  /// aslında sonraki günlerin ayetlerini görür, yani gördüğü hiçbir ayet
-  /// "kaybolmaz", ertesi gün araçta zaten karşısına çıkar.
-  Future<List<Ayah>> ayahPoolFrom(DateTime date, {required int count}) async {
+  /// Her öğe, o günün [ayahOfTheDay] sonucuyla birebir aynıdır: uygulama
+  /// ile araç aynı gün farklı ayet göstermemeli.
+  ///
+  /// Günler takvimden ilerletilir (`DateTime(y, m, d + i)`), gün numarasına
+  /// 1 eklenerek değil: yaz saatine geçilen yerlerde (ör. Londra) yerel gün
+  /// başının epoch gün numarası bir atlayabiliyor; numaraya ekleme yapmak o
+  /// günlerde uygulamadan farklı bir ayet seçtirirdi.
+  Future<List<DailyAyah>> dailyAyahsFrom(
+    DateTime date, {
+    required int count,
+  }) async {
     if (count <= 0) return const [];
 
     final db = await _db.database;
@@ -294,18 +298,35 @@ class QuranRepository {
     );
     if (total == null || total == 0) return const [];
 
-    final startDay = DateTime(date.year, date.month, date.day)
-            .millisecondsSinceEpoch ~/
-        Duration.millisecondsPerDay;
-
-    final ayahs = <Ayah>[];
+    final result = <DailyAyah>[];
     for (var step = 0; step < count; step++) {
-      final offset = ((startDay + step) * 2654435761) % total;
+      final day = DateTime(date.year, date.month, date.day + step);
+      final dayNumber = dayNumberOf(day);
+      final offset = dailyAyahOffset(dayNumber, total);
       final rows = await db.query('ayahs', limit: 1, offset: offset);
-      if (rows.isNotEmpty) ayahs.add(Ayah.fromMap(rows.first));
+      if (rows.isEmpty) continue;
+      result.add(
+        DailyAyah(dayNumber: dayNumber, ayah: Ayah.fromMap(rows.first)),
+      );
     }
-    return ayahs;
+    return result;
   }
+
+  /// Bir tarihin epoch gün sayısı: yerel gün başı, gün uzunluğuna bölünür.
+  ///
+  /// Araçlar (Kotlin/Swift) aynı hesabı yapıp kendi günlerini bulur; hesap
+  /// değişirse native taraf da değişmeli.
+  static int dayNumberOf(DateTime date) =>
+      DateTime(date.year, date.month, date.day).millisecondsSinceEpoch ~/
+      Duration.millisecondsPerDay;
+
+  /// Gün numarasından ayet sırasına.
+  ///
+  /// Gün sayısını doğrusal olmayan bir çarpanla dağıtır; ardışık günlerde
+  /// komşu ayetlerin gelmesini engeller.
+  @visibleForTesting
+  static int dailyAyahOffset(int dayNumber, int total) =>
+      (dayNumber * 2654435761) % total;
 
   /// Toplam ayet sayısı — ilerleme yüzdeleri için.
   Future<int> totalAyahCount() async {
@@ -322,4 +343,11 @@ class SearchHit {
   const SearchHit({required this.ayah, required this.surahName});
   final Ayah ayah;
   final String surahName;
+}
+
+/// Belirli bir günün ayeti ve o günün epoch gün numarası.
+class DailyAyah {
+  const DailyAyah({required this.dayNumber, required this.ayah});
+  final int dayNumber;
+  final Ayah ayah;
 }

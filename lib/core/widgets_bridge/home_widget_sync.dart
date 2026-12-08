@@ -1,8 +1,10 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/foundation.dart' show visibleForTesting;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../data/models/plan_schedule.dart';
 import '../../data/models/reading_plan.dart';
+import '../../data/repositories/quran_repository.dart';
 import '../providers/app_providers.dart';
 import 'home_widget_data.dart';
 import 'home_widget_keys.dart';
@@ -67,58 +69,36 @@ class HomeWidgetSync {
     ]);
 
     final pool = results[0] as List<DailyAyahWidgetData>;
+    final today = DailyAyahWidgetData.dayNumberOf(DateTime.now());
 
     return HomeWidgetPayload(
       languageCode: languageCode,
-      dailyAyah: pool.isEmpty ? null : pool.first,
+      // Tekil kayıt yalnızca bugünün ayetiyse yazılır; takvimin ilk günü
+      // atlandıysa yarının ayeti "bugün" diye damgalanmamalı.
+      dailyAyah: pool.isNotEmpty && pool.first.dayNumber == today
+          ? pool.first
+          : null,
       dailyAyahPool: pool,
       continueReading: results[1] as ContinueReadingWidgetData?,
       streak: results[2] as StreakWidgetData?,
     );
   }
 
-  /// Günün ayeti ve onu izleyen birkaç ayet.
+  /// Bugünden başlayarak önümüzdeki günlerin ayetleri.
   ///
-  /// İlk öğe günün ayetidir; araç normalde onu gösterir, "yenile"
-  /// düğmesiyle sonrakilere geçer.
-  Future<List<DailyAyahWidgetData>> _dailyAyahPool(
-    String languageCode,
-  ) async {
+  /// İlk öğe günün ayetidir. Her öğe kendi gününün numarasını taşır; araç
+  /// gece yarısından sonra uygulama açılmadan da o günün ayetini bulur.
+  Future<List<DailyAyahWidgetData>> _dailyAyahPool(String languageCode) async {
     final quran = _ref.read(quranRepositoryProvider);
-    final now = DateTime.now();
-    final dayNumber = DailyAyahWidgetData.dayNumberOf(now);
-
-    final ayahs = await quran.ayahPoolFrom(
-      now,
-      count: HomeWidgetKeys.dailyAyahPoolSize,
+    return buildDailyAyahPool(
+      days: await quran.dailyAyahsFrom(
+        DateTime.now(),
+        count: HomeWidgetKeys.dailyAyahPoolSize,
+      ),
+      surahName: (number) async =>
+          (await quran.surah(number))?.nameFor(languageCode),
+      languageCode: languageCode,
     );
-    if (ayahs.isEmpty) return const [];
-
-    // Sure künyeleri tekrar tekrar sorgulanmasın diye önbelleğe alınır;
-    // havuzdaki ayetler aynı sureden gelebiliyor.
-    final surahCache = <int, String?>{};
-
-    final pool = <DailyAyahWidgetData>[];
-    for (final ayah in ayahs) {
-      final name = surahCache.containsKey(ayah.surahNumber)
-          ? surahCache[ayah.surahNumber]
-          : surahCache[ayah.surahNumber] =
-              (await quran.surah(ayah.surahNumber))?.nameFor(languageCode);
-      if (name == null) continue;
-
-      pool.add(
-        DailyAyahWidgetData(
-          text: ayah.translationFor(languageCode),
-          reference: '$name ${ayah.numberLabel}',
-          route: '/sure/${ayah.surahNumber}?ayet=${ayah.ayahNumber}',
-          // Havuzun tamamı aynı güne ait sayılır: araç bayatlık kontrolünü
-          // gösterilen ayete göre değil, verinin yazıldığı güne göre yapar.
-          dayNumber: dayNumber,
-        ),
-      );
-    }
-
-    return pool;
   }
 
   Future<ContinueReadingWidgetData?> _continueReading(
@@ -132,8 +112,7 @@ class HomeWidgetSync {
         .surah(progress.surahNumber);
     if (surah == null) return null;
 
-    final fraction =
-        (progress.ayahNumber / surah.ayahCount).clamp(0.0, 1.0);
+    final fraction = (progress.ayahNumber / surah.ayahCount).clamp(0.0, 1.0);
 
     return ContinueReadingWidgetData(
       surahName: surah.nameFor(languageCode),
@@ -143,8 +122,7 @@ class HomeWidgetSync {
       ayahLabel: languageCode == 'en'
           ? 'Verse ${progress.ayahNumber}'
           : '${progress.ayahNumber}. ayet',
-      route:
-          '/sure/${progress.surahNumber}?ayet=${progress.ayahNumber}',
+      route: '/sure/${progress.surahNumber}?ayet=${progress.ayahNumber}',
       percent: (fraction * 100).round(),
     );
   }
@@ -160,10 +138,9 @@ class HomeWidgetSync {
 
     final now = DateTime.now();
     final completions = await progress.completionDates(planId);
-    final streak = calculateStreak(
-      [for (final row in completions) row.completedAt],
-      today: now,
-    );
+    final streak = calculateStreak([
+      for (final row in completions) row.completedAt,
+    ], today: now);
 
     return StreakWidgetData(
       // Plan adı uygulamada çeviri anahtarı olarak tutulur; araç çeviri
@@ -181,3 +158,39 @@ class HomeWidgetSync {
 final homeWidgetSyncProvider = Provider<HomeWidgetSync>(
   (ref) => HomeWidgetSync(ref),
 );
+
+/// Günlük ayetleri araç verisine çevirir.
+///
+/// Eşitleyiciden ayrı tutuldu ki veritabanı olmadan sınanabilsin.
+/// Sure adı bulunamayan gün atlanır; o gün araç "Uygulamayı açın" der,
+/// yanlış künyeli bir ayet göstermez.
+@visibleForTesting
+Future<List<DailyAyahWidgetData>> buildDailyAyahPool({
+  required List<DailyAyah> days,
+  required Future<String?> Function(int surahNumber) surahName,
+  required String languageCode,
+}) async {
+  // Sure adları tekrar tekrar sorgulanmasın diye önbelleğe alınır; takvimdeki
+  // ayetler aynı sureden gelebiliyor.
+  final surahCache = <int, String?>{};
+
+  final pool = <DailyAyahWidgetData>[];
+  for (final day in days) {
+    final ayah = day.ayah;
+    final name = surahCache.containsKey(ayah.surahNumber)
+        ? surahCache[ayah.surahNumber]
+        : surahCache[ayah.surahNumber] = await surahName(ayah.surahNumber);
+    if (name == null) continue;
+
+    pool.add(
+      DailyAyahWidgetData(
+        text: ayah.translationFor(languageCode),
+        reference: '$name ${ayah.numberLabel}',
+        route: '/sure/${ayah.surahNumber}?ayet=${ayah.ayahNumber}',
+        dayNumber: day.dayNumber,
+        arabic: ayah.arabic,
+      ),
+    );
+  }
+  return pool;
+}

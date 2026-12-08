@@ -4,7 +4,9 @@
      araç ana ekranda uygulamanın bir parçası gibi görünmeli. Palet
      değişirse iki dosya birlikte güncellenmeli. -->
 <resources>
-    <color name="widget_background">#FFFEFB</color>
+    <!-- Zemin: uygulamanın kâğıt tonu (lightSurfaceSunken). Kartların
+         beyazı (#FFFEFB) ana ekranda parlak bir leke gibi duruyordu. -->
+    <color name="widget_background">#F1EFEA</color>
     <color name="widget_background_sunken">#F1EFEA</color>
     <color name="widget_ink">#1C1B18</color>
     <color name="widget_ink_muted">#6B6862</color>
@@ -13,4 +15,7 @@
     <color name="widget_accent">#3F6B54</color>
     <!-- İlerleme çubuğunun boş kısmı. Vurgu renginin çok soluk hali. -->
     <color name="widget_track">#DFE7E1</color>
+    <!-- Künye etiketinin düz zemini ve ince ayraç. -->
+    <color name="widget_chip">#E6E3DC</color>
+    <color name="widget_rule">#DCD8CF</color>
 </resources>

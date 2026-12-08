@@ -273,8 +273,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             _lastAutoScrolledAyah = null;
             final audio = ref.read(audioProvider);
             if (audio.surahNumber != _surahNumber) return;
-            final ayahs =
-                ref.read(readerDataProvider(_surahNumber)).valueOrNull?.ayahs;
+            final ayahs = ref
+                .read(readerDataProvider(_surahNumber))
+                .valueOrNull
+                ?.ayahs;
             if (ayahs == null) return;
             _followPlayingAyah(ayahs, audio.currentAyahNumber);
           });
@@ -473,8 +475,9 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final marks = ref.watch(surahMarksProvider(_surahNumber));
     final prefs = ref.watch(preferencesProvider);
     final nextSurah = ref.watch(nextSurahProvider(_surahNumber)).valueOrNull;
-    final previousSurah =
-        ref.watch(previousSurahProvider(_surahNumber)).valueOrNull;
+    final previousSurah = ref
+        .watch(previousSurahProvider(_surahNumber))
+        .valueOrNull;
     final audio = ref.watch(audioProvider);
 
     // Çalan ayet değiştikçe liste onu takip eder.
@@ -485,14 +488,19 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     // durumda `ScrollablePositionedList` iki liste birden canlı tutar ve
     // tur anahtarı (`_firstAyahKey`) aynı anda iki karede görünüp
     // "Multiple widgets used the same GlobalKey" hatası verir.
-    ref.listen(audioProvider.select((a) => (a.surahNumber, a.currentAyahNumber)),
-        (previous, next) {
-      final (surahNumber, ayahNumber) = next;
-      if (surahNumber != _surahNumber) return;
-      final ayahs = ref.read(readerDataProvider(_surahNumber)).valueOrNull?.ayahs;
-      if (ayahs == null) return;
-      _followPlayingAyah(ayahs, ayahNumber);
-    });
+    ref.listen(
+      audioProvider.select((a) => (a.surahNumber, a.currentAyahNumber)),
+      (previous, next) {
+        final (surahNumber, ayahNumber) = next;
+        if (surahNumber != _surahNumber) return;
+        final ayahs = ref
+            .read(readerDataProvider(_surahNumber))
+            .valueOrNull
+            ?.ayahs;
+        if (ayahs == null) return;
+        _followPlayingAyah(ayahs, ayahNumber);
+      },
+    );
 
     // Araçtan/bildirimden doğrudan açıldığında geride yığın olmaz; sistem
     // geri jesti uygulamayı kapatmak yerine ana sayfaya dönsün (bkz.
@@ -588,8 +596,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                                 surah: data.surah,
                                 previousSurah: previousSurah,
                                 showRevelationOrder: prefs.sortByRevelation,
-                                pullProgress:
-                                    _overscrollTop / _pullThreshold,
+                                pullProgress: _overscrollTop / _pullThreshold,
                                 onPrevious: _returnToPreviousSurah,
                               );
                             }
@@ -617,8 +624,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                               ayah: ayah,
                               prefs: prefs,
                               mark: marks[ayah.id],
-                              isFocused:
-                                  _focusedAyahNumber == ayah.ayahNumber,
+                              isFocused: _focusedAyahNumber == ayah.ayahNumber,
                               isPlaying: audio.isBlockActive(
                                 ayah,
                                 _surahNumber,
@@ -819,8 +825,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
           onSetHighlight: (color) => notifier.setHighlight(ayah.id, color),
           onEditNote: () => _openNoteEditor(context, ayah, surahName),
           onAnalyseRoots: () => _openWordPicker(context, ayah, surahName),
-          onListenFromHere: () =>
-              _startAudio(surah, fromAyah: ayah.ayahNumber),
+          onListenFromHere: () => _startAudio(surah, fromAyah: ayah.ayahNumber),
         ),
       ),
     );
@@ -1000,10 +1005,9 @@ class _AyahRow extends ConsumerWidget {
       final playing = ref.watch(playingWordProvider).valueOrNull;
       // Birleşik bloklarda bir öğe birden çok ayeti kapsar ve blok çalarken
       // okunan ayet değişir; kelime sırası o an okunan ayete aittir.
-      highlightedWord =
-          playing != null && playing.ayahNumber == ayah.ayahNumber
-              ? playing.wordIndex
-              : null;
+      highlightedWord = playing != null && playing.ayahNumber == ayah.ayahNumber
+          ? playing.wordIndex
+          : null;
     } else {
       highlightedWord = null;
     }

@@ -124,6 +124,7 @@
     "deleteNoteConfirm": "Bu ayetteki not kalıcı olarak silinecek.",
     "share": "Paylaş",
     "shareCard": "Kart olarak paylaş",
+    "shareStory": "Hikâye olarak paylaş",
     "shareCardFailed": "Kart oluşturulamadı, ayet metin olarak paylaşıldı",
     "copy": "Kopyala",
     "copied": "Ayet kopyalandı",

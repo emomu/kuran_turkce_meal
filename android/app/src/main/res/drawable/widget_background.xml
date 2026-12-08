@@ -1,8 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Araç zemini. Köşe yarıçapı Android 12+ araç şekliyle uyumlu tutuldu;
-     daha köşeli bir zemin sistemin kırptığı alanın içinde boşluk bırakır. -->
+<!-- Araç zemini: düz renk, gölge ve geçiş yok. Köşe yarıçapı bilinçli
+     olarak küçük; 24dp ana ekranda fazla yuvarlak ve "oyuncak" gibi
+     duruyordu. -->
 <shape xmlns:android="http://schemas.android.com/apk/res/android"
     android:shape="rectangle">
-    <corners android:radius="24dp" />
+    <corners android:radius="12dp" />
     <solid android:color="@color/widget_background" />
 </shape>

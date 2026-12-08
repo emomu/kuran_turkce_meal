@@ -65,6 +65,8 @@ class StreakWidgetProvider : AppWidgetProvider() {
             views.setViewVisibility(R.id.streak_count, View.VISIBLE)
             views.setViewVisibility(R.id.streak_unit, View.VISIBLE)
             views.setTextViewText(R.id.plan_name, planName)
+            views.setViewVisibility(R.id.plan_name, View.VISIBLE)
+            views.setViewVisibility(R.id.rule, View.VISIBLE)
 
             views.setTextViewText(
                 R.id.today_status,
@@ -81,11 +83,14 @@ class StreakWidgetProvider : AppWidgetProvider() {
             // Henüz plan yok: rakam göstermek yerine plan seçmeye çağırılır.
             views.setViewVisibility(R.id.streak_count, View.GONE)
             views.setViewVisibility(R.id.streak_unit, View.GONE)
+            // Plan adı etiketi ve ayraç gizlenir; çağrı metni ortada durur.
+            views.setViewVisibility(R.id.plan_name, View.GONE)
+            views.setViewVisibility(R.id.rule, View.GONE)
             views.setTextViewText(
-                R.id.plan_name,
+                R.id.today_status,
                 context.getString(R.string.widget_streak_empty),
             )
-            views.setViewVisibility(R.id.today_status, View.GONE)
+            views.setViewVisibility(R.id.today_status, View.VISIBLE)
         }
 
         views.setOnClickPendingIntent(

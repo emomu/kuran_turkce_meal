@@ -64,6 +64,28 @@ internal object WidgetKeys {
     fun poolReference(index: Int) = "daily_ayah_pool_${index}_ref"
 
     fun poolRoute(index: Int) = "daily_ayah_pool_${index}_route"
+    fun poolDay(index: Int) = "daily_ayah_pool_${index}_day"
+    fun poolArabic(index: Int) = "daily_ayah_pool_${index}_arabic"
+    const val DAILY_AYAH_ARABIC = "daily_ayah_arabic"
+}
+
+/**
+ * Bugünün ayetinin havuzdaki yeri.
+ *
+ * Uygulama önümüzdeki günlerin ayetlerini, her birini kendi gün numarasıyla
+ * yazar. Araç gece yarısından sonra uygulama açılmadan da o günün ayetini
+ * burada bulur. Önceden yalnızca bugünün ayeti yazılıyordu ve gün dönünce
+ * araç "Uygulamayı açın" durumuna düşüyordu.
+ *
+ * Bulunamazsa -1. Kurallar HomeWidgetPayload / DailyAyahWidgetData
+ * .resolveForDay ile aynı; o tarafta testlerle sabitlendi.
+ */
+internal fun SharedPreferences.todayPoolIndex(today: Long): Int {
+    val count = intOrNull(WidgetKeys.DAILY_AYAH_POOL_COUNT) ?: 0
+    for (i in 0 until count) {
+        if (longOrNull(WidgetKeys.poolDay(i)) == today) return i
+    }
+    return -1
 }
 
 internal fun Context.widgetPrefs(): SharedPreferences =
@@ -128,3 +150,42 @@ internal fun todayDayNumber(): Long {
 }
 
 private const val MILLIS_PER_DAY = 24L * 60L * 60L * 1000L
+
+/** Bugünün ayeti: araç ve hızlı ayar kutucuğu aynı yerden okur. */
+internal data class TodayAyah(
+    val arabic: String?,
+    val text: String,
+    val reference: String?,
+    val route: String?,
+)
+
+/**
+ * Bugünün ayeti; yoksa null ("Uygulamayı açın" durumu).
+ *
+ * [offset] yenile düğmesinin kayması: bugünün ayetinden havuzun sonuna
+ * kadar döner, geçmiş günlere geri sarmaz.
+ */
+internal fun SharedPreferences.todayAyah(today: Long, offset: Int = 0): TodayAyah? {
+    val todayIndex = todayPoolIndex(today)
+    if (todayIndex >= 0) {
+        val count = intOrNull(WidgetKeys.DAILY_AYAH_POOL_COUNT) ?: 0
+        val span = count - todayIndex
+        val index = todayIndex + if (span > 0) Math.floorMod(offset, span) else 0
+        val text = stringOrNull(WidgetKeys.poolText(index)) ?: return null
+        return TodayAyah(
+            stringOrNull(WidgetKeys.poolArabic(index)),
+            text,
+            stringOrNull(WidgetKeys.poolReference(index)),
+            stringOrNull(WidgetKeys.poolRoute(index)),
+        )
+    }
+    // Havuzda gün numarası olmayan eski sürümden güncelleyenler.
+    if (longOrNull(WidgetKeys.DAILY_AYAH_DAY) != today) return null
+    val text = stringOrNull(WidgetKeys.DAILY_AYAH_TEXT) ?: return null
+    return TodayAyah(
+        stringOrNull(WidgetKeys.DAILY_AYAH_ARABIC),
+        text,
+        stringOrNull(WidgetKeys.DAILY_AYAH_REFERENCE),
+        stringOrNull(WidgetKeys.DAILY_AYAH_ROUTE),
+    )
+}

@@ -23,8 +23,8 @@ import 'package:flutter/rendering.dart';
 /// Ekran dışına taşımak her iki sorunu da çözer — kart gerçekten boyanır,
 /// kullanıcı hiçbir şey görmez.
 abstract final class AyahCardRenderer {
-
-  /// [card] widget'ını [size]×[size] boyutunda PNG'ye çevirir.
+  /// [card] widget'ını [size] genişliğinde, [height] yüksekliğinde PNG'ye
+  /// çevirir. [height] verilmezse kare çizilir.
   ///
   /// Başarısızlıkta `null` döner: kart paylaşımı ikincil bir özellik,
   /// hata vermesi okuma akışını bozmamalı — çağıran taraf metin
@@ -33,8 +33,11 @@ abstract final class AyahCardRenderer {
     required Widget card,
     required double size,
     required BuildContext context,
+    double? height,
   }) async {
-    final overlay = Overlay.maybeOf(context, rootOverlay: true);
+    final overlay = overlayFor(context);
+    final canvasHeight = height ?? size;
+    final offscreen = (size > canvasHeight ? size : canvasHeight) * 2;
     if (overlay == null) return null;
 
     final boundaryKey = GlobalKey();
@@ -44,8 +47,8 @@ abstract final class AyahCardRenderer {
       builder: (_) => Positioned(
         // Kartın kenar uzunluğu kadar sola ve yukarı taşınır; ekranda hiçbir
         // pikseli görünmez. `IgnorePointer` ile de dokunuşları yutmaz.
-        left: -size * 2,
-        top: -size * 2,
+        left: -offscreen,
+        top: -offscreen,
         child: IgnorePointer(
           child: Directionality(
             textDirection: direction,
@@ -58,8 +61,14 @@ abstract final class AyahCardRenderer {
                 key: boundaryKey,
                 child: SizedBox(
                   width: size,
-                  height: size,
-                  child: card,
+                  height: canvasHeight,
+                  // Kök katman sayfaların dışında; üstünde Scaffold ya da
+                  // Material yok. Material olmadan Flutter metinleri hata
+                  // stiliyle (sarı çift alt çizgi) çiziyor ve bu çizgiler
+                  // paylaşılan görsele giriyordu. Şeffaf Material yalnızca
+                  // varsayılan metin stilini sağlar, kartın görünümüne
+                  // dokunmaz.
+                  child: Material(type: MaterialType.transparency, child: card),
                 ),
               ),
             ),
@@ -90,10 +99,9 @@ abstract final class AyahCardRenderer {
       // tamamlanmaz. Zaman aşımı olmadan paylaş düğmesi kullanıcıyı sonsuz
       // bir bekleyişte bırakırdı; süre dolduğunda `null` dönülür ve çağıran
       // taraf metin paylaşımına düşer.
-      final bytes = await _capture(boundary).timeout(
-        _renderTimeout,
-        onTimeout: () => null,
-      );
+      final bytes = await _capture(
+        boundary,
+      ).timeout(_renderTimeout, onTimeout: () => null);
 
       return bytes;
     } catch (error, stack) {
@@ -102,6 +110,23 @@ abstract final class AyahCardRenderer {
     } finally {
       entry.remove();
     }
+  }
+
+  /// Kartın çizileceği kök katman.
+  ///
+  /// Önce bağlamın üstündeki en dıştaki `Overlay` aranır. Bulunamazsa ve
+  /// bağlam bir `Navigator`'ın kendisiyse onun katmanı kullanılır.
+  ///
+  /// İkinci yol şart: paylaşım yaprağı kapanmadan önce kök Navigator'ın
+  /// bağlamı (`Navigator.of(context, rootNavigator: true).context`) alınıp
+  /// buraya veriliyor. O bağlam Navigator'ın KENDİSİ; Navigator'ın katmanı
+  /// ise onun altında, üstünde değil. Yalnızca yukarı bakan arama `null`
+  /// döndürüyordu ve kart hiç çizilmeden metin paylaşımına düşülüyordu —
+  /// kullanıcı "resimli paylaş" dediğinde karşıya düz metin gidiyordu.
+  @visibleForTesting
+  static OverlayState? overlayFor(BuildContext context) {
+    return Overlay.maybeOf(context, rootOverlay: true) ??
+        Navigator.maybeOf(context, rootNavigator: true)?.overlay;
   }
 
   /// Katmanı PNG baytlarına çevirir.

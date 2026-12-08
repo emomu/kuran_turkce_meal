@@ -89,10 +89,7 @@ class HomeWidgetService {
     }
   }
 
-  Future<void> _refresh({
-    required String android,
-    required String ios,
-  }) async {
+  Future<void> _refresh({required String android, required String ios}) async {
     try {
       await HomeWidget.updateWidget(
         androidName: android,
