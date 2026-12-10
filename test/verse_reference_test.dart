@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuran_turkce_meal/features/search/data/verse_reference.dart';
+import 'package:kuran_turkce_meal/data/models/verse_reference.dart';
 
 /// Test için sabit bir ad→numara eşlemesi.
 ///

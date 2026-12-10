@@ -19,8 +19,12 @@ class AyahSegments {
   int get wordCount => _starts.length;
 
   /// [wordIndex]. kelimenin başladığı an (milisaniye); sınır dışıysa null.
-  int? startOf(int wordIndex) =>
-      wordIndex >= 0 && wordIndex < _starts.length ? _starts[wordIndex] : null;
+  ///
+  /// İlk kelime her zaman ayetin başından (0) başlar, bkz. [wordAt].
+  int? startOf(int wordIndex) {
+    if (wordIndex < 0 || wordIndex >= _starts.length) return null;
+    return wordIndex == 0 ? 0 : _starts[wordIndex];
+  }
 
   /// Verilen ana denk gelen kelimenin sırası; hiçbiri değilse null.
   ///
@@ -32,7 +36,12 @@ class AyahSegments {
   /// uzun ayetlerde doğrusal tarama ölçülebilir iş çıkarırdı.
   int? wordAt(int positionMs) {
     if (_starts.isEmpty) return null;
-    if (positionMs < _starts[0]) return null;
+    // İlk kelimeden önceki an da ilk kelimeye sayılır. Hizalama verisi
+    // ayetin uzatmayla açıldığı yerlerde ilk kelimeyi geç başlatıyor
+    // (Saffât 1'de Alafasy "vessâââffât"ın ilk 4 saniyesini kelimeye
+    // saymıyor); öyle olunca "ve" vurgusuz geçer, kelimeye dokununca da
+    // atlanırdı. Gerçek baştaki sessizlikte erken yanan vurgu zararsız.
+    if (positionMs < _starts[0]) return 0;
 
     var low = 0;
     var high = _starts.length - 1;

@@ -115,7 +115,7 @@ class _SplashScreenState extends State<SplashScreen>
   /// Dosya açık tema rengiyle üretildi; koyu temada aynı yeşil zeminde
   /// söner. Renkleri burada geçersiz kılmak, iki ayrı JSON tutmaktan hem
   /// daha küçük hem de paletin tek kaynaktan (AppColors) gelmesini sağlıyor.
-  List<ValueDelegate> _tintDelegates(Color accent) {
+  List<ValueDelegate<Object?>> _tintDelegates(Color accent) {
     return [
       ValueDelegate.color(const ['**', 'Fill'], value: accent),
       ValueDelegate.color(const ['**', 'Stroke'], value: accent),

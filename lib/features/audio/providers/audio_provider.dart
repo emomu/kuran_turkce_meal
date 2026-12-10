@@ -11,8 +11,7 @@ import '../../../data/models/ayah.dart';
 import '../../../data/models/reciter.dart';
 import '../../../data/models/surah.dart';
 import '../../../data/repositories/audio_repository.dart';
-import '../../settings/providers/preferences_provider.dart';
-import '../../reader/providers/reader_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
 import '../data/media_artwork.dart';
 
 /// Tilavet oynatıcısının durumu.
@@ -174,14 +173,13 @@ class AudioNotifier extends StateNotifier<AudioState> {
   /// hazır olduğu varsayılır — çağıran taraf indirmeyi önceden tamamlar.
   Future<void> playSurah({
     required Surah surah,
-    required List<Ayah> ayahs,
     int? fromAyah,
     Duration startAt = Duration.zero,
     // Kilit ekranı ve bildirimde görünen sure adı arayüz dilinde olsun.
     // Sağlayıcının bağlamı yok; dili çağıran ekran verir.
     String languageCode = 'tr',
   }) {
-    if (ayahs.isEmpty) return Future.value();
+    if (surah.ayahCount == 0) return Future.value();
 
     // Kuyruk blok listesi üzerinden değil ayet numaraları üzerinden kurulur:
     // birleşik meal bloklarında (örn. Alak 9-10) her ayetin ayrı bir ses
@@ -590,12 +588,14 @@ class PlaySurah {
     Duration startAt = Duration.zero,
     String languageCode = 'tr',
   }) async {
-    final data = await _ref.read(readerDataProvider(surahNumber).future);
+    // Sure künyesi doğrudan veritabanından okunur; okuma ekranının
+    // verisine dayanılsaydı ses özelliği okuma ekranına bağımlı kalırdı.
+    final surah = await _ref.read(quranRepositoryProvider).surah(surahNumber);
+    if (surah == null) return;
     await _ref
         .read(audioProvider.notifier)
         .playSurah(
-          surah: data.surah,
-          ayahs: data.ayahs,
+          surah: surah,
           fromAyah: fromAyah,
           startAt: startAt,
           languageCode: languageCode,

@@ -5,8 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_card.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_story_card.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_card.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_story_card.dart';
 
 /// Paylaşılan kartlarda yazı hiçbir ayette 11 pt'nin altına inmemeli.
 ///

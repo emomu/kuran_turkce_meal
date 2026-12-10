@@ -6,8 +6,8 @@ import '../../../core/providers/app_providers.dart';
 import '../../../data/models/prophet.dart';
 import '../../../data/models/surah.dart';
 import '../../../data/repositories/quran_repository.dart';
-import '../../home/providers/home_provider.dart';
-import '../data/verse_reference.dart';
+import '../../../core/providers/quran_providers.dart';
+import '../../../data/models/verse_reference.dart';
 
 /// Arama sorgusu ve sonuçları.
 ///

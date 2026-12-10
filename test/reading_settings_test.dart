@@ -5,7 +5,7 @@ import 'package:kuran_turkce_meal/core/providers/app_providers.dart';
 import 'package:kuran_turkce_meal/core/theme/app_typography.dart';
 import 'package:kuran_turkce_meal/features/settings/view/settings_screen.dart';
 import 'package:kuran_turkce_meal/data/models/reader_preferences.dart';
-import 'package:kuran_turkce_meal/features/settings/providers/preferences_provider.dart';
+import 'package:kuran_turkce_meal/core/providers/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/localized_app.dart';

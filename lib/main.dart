@@ -19,7 +19,7 @@ import 'core/widgets_bridge/home_widget_sync.dart';
 import 'features/donate/providers/donation_provider.dart';
 import 'features/donate/providers/donation_reminder.dart';
 import 'features/review/providers/review_provider.dart';
-import 'features/settings/providers/preferences_provider.dart';
+import 'core/providers/preferences_provider.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();

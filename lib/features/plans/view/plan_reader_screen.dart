@@ -6,6 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:scrollable_positioned_list/scrollable_positioned_list.dart';
 
+import '../../../data/models/reader_preferences.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/models/ayah.dart';
@@ -15,14 +16,11 @@ import '../../audio/providers/audio_provider.dart';
 import '../../audio/providers/download_provider.dart';
 import '../../audio/widgets/audio_player_bar.dart';
 import '../../audio/widgets/day_download_sheet.dart';
-import '../../reader/widgets/ayah_actions_sheet.dart';
-import '../../reader/widgets/ayah_tile.dart';
-import '../../reader/widgets/note_editor_sheet.dart';
-import '../../reader/widgets/reader_settings_sheet.dart';
+import '../../reader/session/audio_follow.dart';
+import '../../reader/session/ayah_sheets.dart';
+import '../../reader/widgets/playing_ayah_tile.dart';
 import '../../review/providers/review_prompt.dart';
-import '../../roots/view/root_detail_screen.dart';
-import '../../roots/widgets/word_picker_sheet.dart';
-import '../../settings/providers/preferences_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
 import '../providers/plan_reader_provider.dart';
 import '../providers/plans_provider.dart';
 import '../widgets/plan_day_end_card.dart';
@@ -50,7 +48,8 @@ class PlanReaderScreen extends ConsumerStatefulWidget {
   ConsumerState<PlanReaderScreen> createState() => _PlanReaderScreenState();
 }
 
-class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
+class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen>
+    with AudioFollowMixin<PlanReaderScreen> {
   final _itemScrollController = ItemScrollController();
   final _positionsListener = ItemPositionsListener.create();
 
@@ -86,6 +85,34 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
   void dispose() {
     _positionsListener.itemPositions.removeListener(_onPositionsChanged);
     super.dispose();
+  }
+
+  @override
+  ItemScrollController get followController => _itemScrollController;
+
+  @override
+  ItemPositionsListener get followPositions => _positionsListener;
+
+  PlanDayReading? get _reading =>
+      ref.read(planDayReadingProvider((widget.planId, _dayIndex))).valueOrNull;
+
+  @override
+  int? get followItemCount {
+    final reading = _reading;
+    // 0 = gün başlığı, 1..n = ayetler, son = gün sonu kartı.
+    return reading == null ? null : reading.ayahs.length + 2;
+  }
+
+  /// Gün birden çok sureye yayıldığı için tek bir sure numarasıyla
+  /// karşılaştırılamaz; çalan ayeti kapsayan blok aranır.
+  @override
+  int? playingItemIndex(AudioState audio) {
+    final reading = _reading;
+    if (reading == null) return null;
+    final index = reading.ayahs.indexWhere(
+      (a) => audio.isBlockActive(a, a.surahNumber),
+    );
+    return index < 0 ? null : index + 1;
   }
 
   /// Gün sonuna inildiğinde günü tamamlandı olarak işaretler.
@@ -130,7 +157,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
       _overscroll = 0;
     });
 
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
 
     if (_itemScrollController.isAttached) {
       await _itemScrollController.scrollTo(
@@ -150,6 +177,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
   /// Sure okuma ekranındaki taşma ölçümünün aynısı.
   bool _onScrollNotification(ScrollNotification notification) {
     if (_isAdvancing) return false;
+    handleFollowScroll(notification);
 
     double overscrollOf(ScrollMetrics m) =>
         (m.pixels - m.maxScrollExtent).clamp(0.0, double.infinity);
@@ -189,6 +217,9 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
     );
     final prefs = ref.watch(preferencesProvider);
 
+    // Çalan ayet değiştikçe liste onu takip eder (bkz. [AudioFollowMixin]).
+    listenToPlayback();
+
     return Scaffold(
       body: asyncReading.when(
         loading: () => const Center(
@@ -225,7 +256,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
               children: [
                 _PlanReaderAppBar(
                   reading: reading,
-                  onSettings: () => _openReaderSettings(context),
+                  onSettings: () => showReaderSettings(context),
                   onListen: () => _startDayAudio(reading),
                   isAudioActive: _isDayPlaying(reading),
                 ),
@@ -237,7 +268,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
                 ),
                 // Tilavet çubuğu. Sure numarası verilmez: gün birden çok
                 // sureye yayılır ve çalan sure akış boyunca değişir.
-                AudioPlayerBar(onShowPlaying: () => _showPlayingAyah(reading)),
+                AudioPlayerBar(onShowPlaying: showPlayingAyah),
               ],
             ),
           );
@@ -246,29 +277,10 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
     );
   }
 
-  /// Tilavet çubuğuna dokunulunca, okunan ayet bu günün içindeyse listeyi
-  /// oraya kaydırır. Değilse false döner ve çubuk sureyi açar.
-  bool _showPlayingAyah(PlanDayReading reading) {
-    final audio = ref.read(audioProvider);
-    final index = reading.ayahs.indexWhere(
-      (a) => audio.isBlockActive(a, a.surahNumber),
-    );
-    if (index < 0) return false;
-    if (_itemScrollController.isAttached) {
-      _itemScrollController.scrollTo(
-        index: index + 1, // 0 = gün başlığı
-        duration: Motion.slow,
-        curve: Motion.standard,
-        alignment: 0.25,
-      );
-    }
-    return true;
-  }
-
   Widget _buildList(
     BuildContext context,
     PlanDayReading reading,
-    dynamic prefs,
+    ReaderPreferences prefs,
   ) {
     final ayahs = reading.ayahs;
     final marks = ref.watch(planDayMarksProvider((widget.planId, _dayIndex)));
@@ -327,14 +339,28 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             if (showSurahHeader) _InlineSurahHeader(name: surahName),
-            AyahTile(
+            PlayingAyahTile(
               ayah: ayah,
               isPlaying: audio.isBlockActive(ayah, ayah.surahNumber),
               prefs: prefs,
               mark: marks[ayah.id],
-              onTap: () {},
               onLongPress: () =>
                   _openActions(context, ayah, surahName, reading),
+              // Sure ekranındaki gibi: kelimeye dokunup atlamak yalnızca
+              // tilavet açıkken çalışır.
+              onWordTap: audio.isActive
+                  ? (ayahNumber, word) => jumpToWord(
+                      surahNumber: ayah.surahNumber,
+                      ayahNumber: ayahNumber,
+                      word: word,
+                      restart: (startAt) => _startDayAudio(
+                        reading,
+                        fromSurah: ayah.surahNumber,
+                        fromAyah: ayahNumber,
+                        startAt: startAt,
+                      ),
+                    )
+                  : null,
             ),
           ],
         );
@@ -348,30 +374,18 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
     String surahName,
     PlanDayReading reading,
   ) {
-    final notifier = ref.read(
-      planDayMarksProvider((widget.planId, _dayIndex)).notifier,
-    );
-
-    showModalBottomSheet<void>(
+    final marks = planDayMarksProvider((widget.planId, _dayIndex));
+    showAyahActions(
       context: context,
-      isScrollControlled: true,
-      builder: (sheetContext) => Consumer(
-        builder: (context, sheetRef, _) => AyahActionsSheet(
-          ayah: ayah,
-          surahName: surahName,
-          mark: sheetRef.watch(
-            planDayMarksProvider((widget.planId, _dayIndex)),
-          )[ayah.id],
-          onToggleBookmark: () => notifier.toggleBookmark(ayah.id),
-          onSetHighlight: (color) => notifier.setHighlight(ayah.id, color),
-          onEditNote: () => _openNoteEditor(context, ayah, surahName),
-          onAnalyseRoots: () => _openWordPicker(context, ayah, surahName),
-          onListenFromHere: () => _startDayAudio(
-            reading,
-            fromSurah: ayah.surahNumber,
-            fromAyah: ayah.ayahNumber,
-          ),
-        ),
+      ref: ref,
+      ayah: ayah,
+      surahName: surahName,
+      marks: marks,
+      editor: ref.read(marks.notifier),
+      onListenFromHere: () => _startDayAudio(
+        reading,
+        fromSurah: ayah.surahNumber,
+        fromAyah: ayah.ayahNumber,
       ),
     );
   }
@@ -431,10 +445,14 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
   /// Ses gün boyunca akar ve sure sınırında durmaz: plan günü on altı sureye
   /// yayılabilir ve kullanıcı o günü bir bütün olarak dinlemek ister. Gün
   /// bitince ses durur, tıpkı sure sonundaki gibi.
+  ///
+  /// [startAt] ilk ayetin içinde başlanacak an (kelimeye dokunarak
+  /// başlatılan dinleme).
   Future<void> _startDayAudio(
     PlanDayReading reading, {
     int? fromSurah,
     int? fromAyah,
+    Duration startAt = Duration.zero,
   }) async {
     final entries = _queueFor(
       reading,
@@ -471,59 +489,10 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen> {
       if (downloaded != true || !mounted) return;
     }
 
-    await ref.read(audioProvider.notifier).playAyahs(entries: entries);
-  }
-
-  void _openNoteEditor(BuildContext context, Ayah ayah, String surahName) {
-    final notifier = ref.read(
-      planDayMarksProvider((widget.planId, _dayIndex)).notifier,
-    );
-    final existing = ref
-        .read(planDayMarksProvider((widget.planId, _dayIndex)))[ayah.id]
-        ?.note;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => NoteEditorSheet(
-        ayah: ayah,
-        surahName: surahName,
-        initialNote: existing,
-        onSave: (note) => notifier.setNote(ayah.id, note),
-      ),
-    );
-  }
-
-  /// Kelime seçimi. Gezingen yaprak açılmadan önce alınır; yaprak kapandıktan
-  /// sonra kendi context'i ağaçta olmaz.
-  void _openWordPicker(BuildContext context, Ayah ayah, String surahName) {
-    final navigator = Navigator.of(context);
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => WordPickerSheet(
-        ayah: ayah,
-        surahName: surahName,
-        onSelect: (word) => navigator.push(
-          MaterialPageRoute<void>(
-            builder: (_) => RootDetailScreen(
-              rootArabic: word.root,
-              focusSurah: word.surahNumber,
-              focusAyah: word.ayahNumber,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openReaderSettings(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const ReaderSettingsSheet(),
-    );
+    resetFollow();
+    await ref
+        .read(audioProvider.notifier)
+        .playAyahs(entries: entries, startAt: startAt);
   }
 }
 

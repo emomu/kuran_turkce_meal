@@ -62,13 +62,27 @@ void main() {
     }
   });
 
-  test('ayet başlamadan önce vurgu yok', () {
+  test('ayetin ilk anından itibaren ilk kelime vurgulanır', () {
     final segments = repo.segmentsFor(
       reciterId: 'alafasy',
       surahNumber: 1,
       ayahNumber: 1,
     )!;
-    expect(segments.wordAt(0), isNull);
+    expect(segments.wordAt(0), 0);
+    expect(segments.startOf(0), 0);
+  });
+
+  test('uzatmayla açılan ayette ilk kelime baştan vurgulanır', () {
+    // Saffât 1: hizalama "وَالصَّٓافَّاتِ"i ~3.9 sn'den başlatıyor, oysa
+    // kari ilk andan okumaya başlıyor (ses dosyasında baş sessizliği yok).
+    final segments = repo.segmentsFor(
+      reciterId: 'alafasy',
+      surahNumber: 37,
+      ayahNumber: 1,
+    )!;
+    expect(segments.wordAt(500), 0);
+    expect(segments.startOf(0), 0);
+    expect(segments.startOf(1), greaterThan(3000));
   });
 
   test('ayet bittikten sonra vurgu kalkar', () {

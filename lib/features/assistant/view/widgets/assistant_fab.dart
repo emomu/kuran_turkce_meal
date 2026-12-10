@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../../../core/theme/app_typography.dart';
-import '../../../onboarding/providers/tour_provider.dart';
+import '../../../../shared/tour/tour_provider.dart';
 
 /// Asistanı açan yüzen düğme.
 ///

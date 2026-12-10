@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import '../../../core/providers/app_providers.dart';
+import '../../core/providers/app_providers.dart';
 
 /// Uygulamada tanıtılabilecek turlar.
 ///

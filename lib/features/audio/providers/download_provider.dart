@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/providers/app_providers.dart';
 import '../../../data/models/audio_download.dart';
 import '../../../data/models/reciter.dart';
-import '../../settings/providers/preferences_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
 
 /// Seçili kari. Tercih değişirse kendini yeniler.
 final selectedReciterProvider = Provider<Reciter>((ref) {

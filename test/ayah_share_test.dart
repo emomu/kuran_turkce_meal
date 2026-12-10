@@ -5,10 +5,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:kuran_turkce_meal/data/models/ayah.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_card.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_card_renderer.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_share.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_story_card.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_card.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_card_renderer.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_share.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_story_card.dart';
 import 'package:kuran_turkce_meal/features/reader/widgets/ayah_actions_sheet.dart';
 
 import 'helpers/localized_app.dart';

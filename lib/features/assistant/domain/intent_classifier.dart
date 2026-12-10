@@ -17,7 +17,7 @@ library;
 import '../../../data/db/search_normalizer.dart';
 import '../../../data/models/prophet.dart';
 import '../../../data/models/surah.dart';
-import '../../search/data/verse_reference.dart';
+import '../../../data/models/verse_reference.dart';
 import '../data/assistant_intent.dart';
 import '../data/topic_lexicon.dart';
 import 'fuzzy_match.dart';

@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_card.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_card.dart';
 
 import 'helpers/localized_app.dart';
 

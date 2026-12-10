@@ -7,7 +7,7 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:share_plus/share_plus.dart';
 
-import '../../../data/models/ayah.dart';
+import '../../data/models/ayah.dart';
 import 'ayah_card.dart';
 import 'ayah_card_renderer.dart';
 import 'ayah_story_card.dart';

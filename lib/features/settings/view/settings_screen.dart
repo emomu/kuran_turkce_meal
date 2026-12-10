@@ -15,8 +15,8 @@ import '../../donate/data/donation_links.dart';
 import '../../donate/widgets/support_banner.dart';
 import '../../review/widgets/rate_banner.dart';
 import '../../../shared/widgets/pressable.dart';
-import '../providers/preferences_provider.dart';
-import '../../onboarding/providers/tour_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
+import '../../../shared/tour/tour_provider.dart';
 import '../../../shared/widgets/tab_bar_inset.dart';
 import '../../../shared/widgets/responsive_layout.dart';
 

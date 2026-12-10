@@ -7,6 +7,7 @@ import '../../../data/models/surah.dart';
 import '../../../data/models/user_marks.dart';
 import '../../bookmarks/providers/bookmarks_provider.dart';
 import 'plans_provider.dart';
+import '../../reader/session/ayah_marks_editor.dart';
 
 /// Bir plan gününün okunacak metni.
 ///
@@ -94,7 +95,8 @@ final planDayReadingProvider =
 /// Sure okuma ekranındaki [surahMarksProvider]'ın plan karşılığı: orada
 /// anahtar sure numarasıdır, burada gün aralığı. Gün sure sınırını aşabildiği
 /// için sure başına sorgu atmak yerine kimlik aralığı sorgulanır.
-class PlanDayMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
+class PlanDayMarksNotifier extends StateNotifier<Map<int, AyahMark>>
+    implements AyahMarksEditor {
   PlanDayMarksNotifier(this._ref, this._planId, this._dayIndex)
       : super(const {}) {
     _load();
@@ -114,18 +116,21 @@ class PlanDayMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
         .marksForIds(day.ayahIds);
   }
 
+  @override
   Future<void> toggleBookmark(int ayahId) async {
     final updated =
         await _ref.read(marksRepositoryProvider).toggleBookmark(ayahId);
     _apply(ayahId, updated);
   }
 
+  @override
   Future<void> setHighlight(int ayahId, int? color) async {
     final updated =
         await _ref.read(marksRepositoryProvider).setHighlight(ayahId, color);
     _apply(ayahId, updated);
   }
 
+  @override
   Future<void> setNote(int ayahId, String? note) async {
     final updated =
         await _ref.read(marksRepositoryProvider).setNote(ayahId, note);

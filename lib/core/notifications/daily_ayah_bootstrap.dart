@@ -1,7 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../features/settings/providers/preferences_provider.dart';
+import '../providers/preferences_provider.dart';
 import '../providers/app_providers.dart';
 import 'daily_ayah_notifications.dart';
 

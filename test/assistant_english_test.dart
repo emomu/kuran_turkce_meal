@@ -6,7 +6,7 @@ import 'package:kuran_turkce_meal/features/assistant/data/assistant_intent.dart'
 import 'package:kuran_turkce_meal/features/assistant/data/topic_lexicon.dart';
 import 'package:kuran_turkce_meal/features/assistant/domain/answer_composer.dart';
 import 'package:kuran_turkce_meal/features/assistant/domain/intent_classifier.dart';
-import 'package:kuran_turkce_meal/features/search/data/verse_reference.dart';
+import 'package:kuran_turkce_meal/data/models/verse_reference.dart';
 
 /// Asistanın İngilizce tarafı.
 ///

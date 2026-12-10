@@ -4,9 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:integration_test/integration_test.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_card.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_card_renderer.dart';
-import 'package:kuran_turkce_meal/features/reader/share/ayah_story_card.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_card.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_card_renderer.dart';
+import 'package:kuran_turkce_meal/features/share/ayah_story_card.dart';
 
 /// Ayet kartının görsele çevrilmesi.
 ///

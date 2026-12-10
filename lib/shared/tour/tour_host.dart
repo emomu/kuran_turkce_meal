@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../providers/tour_provider.dart';
+import 'tour_provider.dart';
 import 'coach_mark.dart';
 
 /// Bir ekranı tanıtım katmanıyla sarmalar.

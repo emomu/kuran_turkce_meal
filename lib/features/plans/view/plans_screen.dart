@@ -9,9 +9,9 @@ import '../../../shared/widgets/pressable.dart';
 import '../providers/plans_provider.dart';
 import '../../../shared/widgets/tab_bar_inset.dart';
 import '../../../shared/widgets/responsive_layout.dart';
-import '../../onboarding/providers/tour_provider.dart';
-import '../../onboarding/widgets/coach_mark.dart';
-import '../../onboarding/widgets/tour_host.dart';
+import '../../../shared/tour/tour_provider.dart';
+import '../../../shared/tour/coach_mark.dart';
+import '../../../shared/tour/tour_host.dart';
 
 /// Planlar turunun işaret ettiği öğeler.
 ///

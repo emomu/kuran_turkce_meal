@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -78,7 +80,7 @@ void main() {
       final router = buildRouter(initialLocation: '/');
       await pump(tester, router);
 
-      router.push('/sure/2?ayet=255');
+      unawaited(router.push('/sure/2?ayet=255'));
       await tester.pumpAndSettle();
       expect(find.text('sure 2'), findsOneWidget);
 

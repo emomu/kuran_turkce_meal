@@ -11,28 +11,22 @@ import '../../../core/theme/app_typography.dart';
 import '../../assistant/view/widgets/assistant_fab.dart';
 import '../../../shared/widgets/responsive_layout.dart';
 import '../../../data/models/ayah.dart';
-import '../../../data/models/reader_preferences.dart';
-import '../../../data/models/user_marks.dart';
 import '../../../data/models/surah.dart';
 import '../../audio/providers/audio_provider.dart';
 import '../../audio/providers/download_provider.dart';
 import '../../audio/widgets/audio_download_sheet.dart';
 import '../../audio/widgets/audio_player_bar.dart';
 import '../../review/providers/review_prompt.dart';
-import '../../roots/view/root_detail_screen.dart';
-import '../../roots/widgets/word_picker_sheet.dart';
-import '../../settings/providers/preferences_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
 import '../providers/reader_provider.dart';
-import '../widgets/ayah_actions_sheet.dart';
-import '../widgets/arabic_verse_text.dart';
-import '../widgets/ayah_tile.dart';
-import '../widgets/note_editor_sheet.dart';
-import '../widgets/reader_settings_sheet.dart';
+import '../session/audio_follow.dart';
+import '../session/ayah_sheets.dart';
+import '../widgets/playing_ayah_tile.dart';
 import '../widgets/surah_end_card.dart';
 import '../widgets/surah_start_card.dart';
-import '../../onboarding/providers/tour_provider.dart';
-import '../../onboarding/widgets/coach_mark.dart';
-import '../../onboarding/widgets/tour_host.dart';
+import '../../../shared/tour/tour_provider.dart';
+import '../../../shared/tour/coach_mark.dart';
+import '../../../shared/tour/tour_host.dart';
 
 /// Bir surenin okuma ekranı.
 ///
@@ -54,7 +48,8 @@ class ReaderScreen extends ConsumerStatefulWidget {
 /// satırları düğmenin altında kalıyor ve okunamıyordu.
 const double _fabClearance = 72;
 
-class _ReaderScreenState extends ConsumerState<ReaderScreen> {
+class _ReaderScreenState extends ConsumerState<ReaderScreen>
+    with AudioFollowMixin<ReaderScreen> {
   final _itemScrollController = ItemScrollController();
   final _positionsListener = ItemPositionsListener.create();
 
@@ -103,28 +98,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   /// Geçiş sırasında tekrar tetiklenmeyi engeller.
   bool _isAdvancing = false;
 
-  /// Ses çalarken kullanıcı listeyi kendisi kaydırdı mı.
-  ///
-  /// Kaydırdıysa otomatik takip geçici olarak durur: kullanıcı başka bir ayete
-  /// bakmak istemiştir ve liste onu zorla çalan ayete geri çekmemelidir.
-  /// Takip, kullanıcı çubuktan yeni bir ayete geçtiğinde ya da çalan ayet
-  /// yeniden görünür olduğunda kendiliğinden geri gelir.
-  bool _userScrolledDuringAudio = false;
-
-  /// Otomatik olarak kaydırılan son ayet. Aynı ayet için tekrar kaydırma
-  /// isteği gönderilmesin diye tutulur.
-  int? _lastAutoScrolledAyah;
-
-  /// Şu an takip için kaydırma yapılıyor.
-  ///
-  /// `scrollTo` da sürükleme bildirimi üretir; bu bayrak olmasaydı otomatik
-  /// kaydırma "kullanıcı kaydırdı" sayılır ve takip kendini ilk ayette
-  /// kapatırdı.
-  bool _isAutoScrolling = false;
-
-  /// Kullanıcı kaydırmasından sonra takibi geri açan zamanlayıcı.
-  Timer? _resumeFollowTimer;
-
   /// Tanıtım turunun işaret ettiği öğeler.
   ///
   /// İlk ayet karesi ve ayar düğmesi; turun delikleri bunların ekrandaki
@@ -154,8 +127,32 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     _positionsListener.itemPositions.removeListener(_onScroll);
     _focusTimer?.cancel();
     _progressDebounce?.cancel();
-    _resumeFollowTimer?.cancel();
     super.dispose();
+  }
+
+  @override
+  ItemScrollController get followController => _itemScrollController;
+
+  @override
+  ItemPositionsListener get followPositions => _positionsListener;
+
+  List<Ayah>? get _ayahs =>
+      ref.read(readerDataProvider(_surahNumber)).valueOrNull?.ayahs;
+
+  @override
+  int? get followItemCount {
+    final ayahs = _ayahs;
+    return ayahs == null ? null : ayahs.length + 2; // başlık + ayetler + son
+  }
+
+  @override
+  int? playingItemIndex(AudioState audio) {
+    final playing = audio.currentAyahNumber;
+    final ayahs = _ayahs;
+    if (audio.surahNumber != _surahNumber || playing == null || ayahs == null) {
+      return null;
+    }
+    return _indexOfAyah(ayahs, playing);
   }
 
   /// Okunan yeri kaydeder.
@@ -219,26 +216,13 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     double overscrollTopOf(ScrollMetrics m) =>
         (m.minScrollExtent - m.pixels).clamp(0.0, double.infinity);
 
+    handleFollowScroll(notification);
+
     switch (notification) {
       case ScrollStartNotification(:final dragDetails):
         // Sürükleme ayrıntısı varsa hareketi parmak başlattı; yoksa bu
         // atalet (fling) kaydırmasıdır.
         _isDragging = dragDetails != null;
-
-        // Kullanıcı ses çalarken kendisi kaydırdıysa otomatik takip durur:
-        // başka bir ayete bakmak istemiştir ve liste onu zorla çalan ayete
-        // geri çekmemelidir.
-        //
-        // Takip kalıcı olarak kapanmaz — kullanıcı biraz sonra dinlemeye
-        // döndüğünde metnin yine kendiliğinden akmasını bekler. Bu yüzden
-        // parmak kaldırıldıktan bir süre sonra takip geri açılır
-        // (bkz. [_resumeFollowTimer]).
-        if (dragDetails != null &&
-            !_isAutoScrolling &&
-            ref.read(audioProvider).isActive) {
-          _userScrolledDuringAudio = true;
-          _resumeFollowTimer?.cancel();
-        }
 
       // Taşma yalnızca parmak ekrandayken sayılır: hızlı kaydırmanın ataleti
       // de sınırı aşar ve sayılsaydı kullanıcı istemeden sure atlardı.
@@ -261,27 +245,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         final shouldGoBack = _isDragging && _overscrollTop >= _pullThreshold;
         _isDragging = false;
 
-        // Kullanıcı kaydırmayı bıraktı: takip bir süre sonra geri gelir.
-        // Süre, "baktım ve döndüm" ile "burayı okuyorum" arasını ayıracak
-        // kadar uzun, kullanıcıyı bekletmeyecek kadar kısa seçildi.
-        if (_userScrolledDuringAudio) {
-          _resumeFollowTimer?.cancel();
-          _resumeFollowTimer = Timer(const Duration(seconds: 6), () {
-            if (!mounted) return;
-            _userScrolledDuringAudio = false;
-            // Takip yeniden açıldığında çalan ayete dönülür; aksi halde
-            // kullanıcı sıradaki ayet gelene kadar eski yerde kalırdı.
-            _lastAutoScrolledAyah = null;
-            final audio = ref.read(audioProvider);
-            if (audio.surahNumber != _surahNumber) return;
-            final ayahs = ref
-                .read(readerDataProvider(_surahNumber))
-                .valueOrNull
-                ?.ayahs;
-            if (ayahs == null) return;
-            _followPlayingAyah(ayahs, audio.currentAyahNumber);
-          });
-        }
         if (shouldAdvance) {
           _advanceToNextSurah();
         } else if (shouldGoBack) {
@@ -313,7 +276,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
     // Geçiş hissedilir olsun; kullanıcı ekrana bakmadan da sure değiştiğini
     // anlar.
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
 
     // Sureyi sonuna kadar okuyup çıkıldı: ilerleme tam sayılır. Kaydırma
     // ölçümüne bırakılsaydı son ayet ekranın altında kalabileceği için
@@ -369,7 +332,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     final previous = await ref.read(previousSurahProvider(_surahNumber).future);
     if (previous == null || !mounted) return;
 
-    HapticFeedback.mediumImpact();
+    unawaited(HapticFeedback.mediumImpact());
 
     // Bekleyen ilerleme yazımı iptal edilir. Zamanlayıcı sure değiştikten
     // sonra ateşlerse okunan ayeti yeni sureye yazardı: kullanıcı geri
@@ -481,27 +444,18 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
         .valueOrNull;
     final audio = ref.watch(audioProvider);
 
-    // Çalan ayet değiştikçe liste onu takip eder.
-    //
-    // Dinleme `build` içinden değil buradan kurulur: takip listeyi
-    // kaydırmak için `setState`e yakın bir iş yapar ve çizim sırasında
-    // tetiklenirse aynı kare içinde ikinci bir düzen geçişi başlar. O
-    // durumda `ScrollablePositionedList` iki liste birden canlı tutar ve
-    // tur anahtarı (`_firstAyahKey`) aynı anda iki karede görünüp
-    // "Multiple widgets used the same GlobalKey" hatası verir.
-    ref.listen(
-      audioProvider.select((a) => (a.surahNumber, a.currentAyahNumber)),
-      (previous, next) {
-        final (surahNumber, ayahNumber) = next;
-        if (surahNumber != _surahNumber) return;
-        final ayahs = ref
-            .read(readerDataProvider(_surahNumber))
-            .valueOrNull
-            ?.ayahs;
-        if (ayahs == null) return;
-        _followPlayingAyah(ayahs, ayahNumber);
-      },
-    );
+    // Çalan ayet değiştikçe liste onu takip eder (bkz. [AudioFollowMixin]).
+    listenToPlayback();
+
+    // İlk ayetin tur anahtarı yalnızca tur gösterilecekken ya da açıkken
+    // takılır. Liste uzak bir ayete kayarken bir süre iki liste birden
+    // çizer; ilk ayet ikisinde de çizilince aynı GlobalKey iki yerde
+    // görünür ve "Multiple widgets used the same GlobalKey" hatası ekranı
+    // kırmızıya boyar. Tilavet takibi her ayette kaydırdığı için bu, tur
+    // bittikten sonra anahtarı taşımaya devam etmeyi göze alınamaz kılıyor.
+    final needsTourKey =
+        !ref.watch(tourProvider).contains(TourId.reader) ||
+        ref.watch(isTourActiveProvider(TourId.reader));
 
     // Araçtan/bildirimden doğrudan açıldığında geride yığın olmaz; sistem
     // geri jesti uygulamayı kapatmak yerine ana sayfaya dönsün (bkz.
@@ -550,7 +504,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                       surah: data.surah,
                       settingsKey: _settingsButtonKey,
                       listenKey: _listenButtonKey,
-                      onSettings: () => _openReaderSettings(context),
+                      onSettings: () => showReaderSettings(context),
                       isAudioActive: audio.surahNumber == _surahNumber,
                       onListen: () => _startAudio(data.surah),
                     ),
@@ -616,12 +570,12 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                             final ayah = data.ayahs[index - 1];
 
                             // Kelime vurgusu yalnızca çalan ayette dinlenir;
-                            // ayrıntı için bkz. [_AyahRow]. Tip her ayette
+                            // ayrıntı için bkz. [PlayingAyahTile]. Tip her ayette
                             // aynı tutulur: çalan ayet için başka bir widget
                             // kullanılsaydı ses ilk ayete geldiğinde tur
                             // anahtarı iki ağaçta birden görünür ve
                             // "Duplicate GlobalKey" hatası verirdi.
-                            final tile = _AyahRow(
+                            final tile = PlayingAyahTile(
                               ayah: ayah,
                               prefs: prefs,
                               mark: marks[ayah.id],
@@ -637,10 +591,15 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                               // istemeden ses başlatmasın. Başlatmak için
                               // uzun basıp "Buradan dinle".
                               onWordTap: audio.isActive
-                                  ? (ayahNumber, word) => _jumpToWord(
-                                      data.surah,
-                                      ayahNumber,
-                                      word,
+                                  ? (ayahNumber, word) => jumpToWord(
+                                      surahNumber: data.surah.number,
+                                      ayahNumber: ayahNumber,
+                                      word: word,
+                                      restart: (startAt) => _startAudio(
+                                        data.surah,
+                                        fromAyah: ayahNumber,
+                                        startAt: startAt,
+                                      ),
                                     )
                                   : null,
                             );
@@ -651,7 +610,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                             // dönüştürüp yeniden konumlandırdığı için ölçüm
                             // yanlış kareye denk gelir. Ölçüm için ayrı bir
                             // sarmalayıcı kullanılır.
-                            if (index != 1) return tile;
+                            if (index != 1 || !needsTourKey) return tile;
                             return KeyedSubtree(
                               key: _firstAyahKey,
                               child: tile,
@@ -666,7 +625,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     // görebilsin.
                     AudioPlayerBar(
                       surahNumber: _surahNumber,
-                      onShowPlaying: _showPlayingAyah,
+                      onShowPlaying: showPlayingAyah,
                     ),
                   ],
                 ),
@@ -716,96 +675,6 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     ];
   }
 
-  /// Çalan ayeti ekranda tutar.
-  ///
-  /// Holy Bible tarzı takibin özü bu: kullanıcı hiçbir şeye dokunmadan
-  /// okuduğu satır ekranda kalır.
-  ///
-  /// Kaydırma her ayette değil, çalan ayet ekranın rahat okuma alanından
-  /// çıkmak üzereyken yapılır. Her ayette kaydırılsaydı metin sürekli
-  /// kımıldar ve göz satırı takip edemezdi; hiç kaydırılmasaydı ses ekranın
-  /// dışına taşardı.
-  void _followPlayingAyah(List<Ayah> ayahs, int? playingAyah) {
-    if (playingAyah == null) return;
-    if (!ref.read(preferencesProvider).autoScrollWithAudio) return;
-    if (_userScrolledDuringAudio) return;
-    if (_lastAutoScrolledAyah == playingAyah) return;
-
-    final index = _indexOfAyah(ayahs, playingAyah);
-    if (index == null) return;
-
-    _lastAutoScrolledAyah = playingAyah;
-
-    // Ayet, ekranın rahat okuma kuşağında duruyorsa liste kımıldamaz.
-    //
-    // Kuşak üstten %10, alttan %65 ile sınırlı: ayet bu aralıktayken göz onu
-    // zaten görüyor. Alt sınır ekranın dibi değil, çünkü ayet oraya
-    // vardığında kaydırma başlamalı — dibe değene kadar beklenirse tilavet
-    // görünmeyen bir satırdan devam eder.
-    final positions = _positionsListener.itemPositions.value;
-    final comfortable = positions.any(
-      (p) =>
-          p.index == index &&
-          p.itemLeadingEdge >= 0.10 &&
-          p.itemLeadingEdge <= 0.65,
-    );
-    if (comfortable) return;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (!mounted || !_itemScrollController.isAttached) return;
-
-      // Kaydırma başlarken kullanıcı kaydırma tespiti geçici olarak
-      // susturulur: `scrollTo` da kaydırma bildirimi üretir ve o bildirim
-      // kullanıcı hareketi sayılsaydı takip ilk ayette kendini kapatırdı.
-      _isAutoScrolling = true;
-
-      _itemScrollController
-          .scrollTo(
-            index: index,
-            duration: Motion.slow,
-            curve: Motion.standard,
-            // Ayet ekranın üst üçte birine oturur: altında okunacak metin
-            // kalır, kullanıcı sıradakini önceden görür.
-            alignment: 0.25,
-          )
-          .whenComplete(() {
-            if (mounted) _isAutoScrolling = false;
-          });
-    });
-  }
-
-  /// Tilavet çubuğuna dokunulunca okunan ayete kayar.
-  ///
-  /// Otomatik takipten farkı: kullanıcı açıkça istediği için ayet rahat
-  /// okuma kuşağında olsa da, takip tercihi kapalı olsa da kaydırılır ve
-  /// kullanıcı kaydırmasıyla durmuş takip yeniden açılır.
-  bool _showPlayingAyah() {
-    final audio = ref.read(audioProvider);
-    final playing = audio.currentAyahNumber;
-    if (audio.surahNumber != _surahNumber || playing == null) return false;
-    final ayahs = ref.read(readerDataProvider(_surahNumber)).valueOrNull?.ayahs;
-    if (ayahs == null) return false;
-    final index = _indexOfAyah(ayahs, playing);
-    if (index == null) return false;
-    if (!_itemScrollController.isAttached) return true;
-
-    _resumeFollowTimer?.cancel();
-    _userScrolledDuringAudio = false;
-    _lastAutoScrolledAyah = playing;
-    _isAutoScrolling = true;
-    _itemScrollController
-        .scrollTo(
-          index: index,
-          duration: Motion.slow,
-          curve: Motion.standard,
-          alignment: 0.25,
-        )
-        .whenComplete(() {
-          if (mounted) _isAutoScrolling = false;
-        });
-    return true;
-  }
-
   /// Sureyi baştan ya da belirli bir ayetten dinlemeye başlar.
   ///
   /// Ses dosyaları cihazda yoksa önce indirme onayı istenir. Sessizce
@@ -842,12 +711,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
 
     if (!mounted) return;
 
-    // Yeni bir dinleme başlıyor: takip durumu sıfırlanır, aksi halde önceki
-    // dinlemede kullanıcının yaptığı kaydırma takibi kapalı bırakırdı.
-    setState(() {
-      _userScrolledDuringAudio = false;
-      _lastAutoScrolledAyah = null;
-    });
+    resetFollow();
 
     if (!context.mounted) return;
     await ref.read(playSurahProvider)(
@@ -858,104 +722,16 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     );
   }
 
-  /// Tilavet sırasında dokunulan kelimeye atlar.
-  ///
-  /// Ayet çalan kuyrukta yoksa (kuyruk daha ileriden başlamış ya da başka
-  /// bir sure çalıyor) dinleme o ayetin o kelimesinden yeniden başlar.
-  Future<void> _jumpToWord(Surah surah, int ayahNumber, int word) async {
-    final audio = ref.read(audioProvider.notifier);
-    final jumped = await audio.seekToWord(
-      surahNumber: surah.number,
-      ayahNumber: ayahNumber,
-      displayWord: word,
-    );
-    if (jumped || !mounted) return;
-    await _startAudio(
-      surah,
-      fromAyah: ayahNumber,
-      startAt: audio.wordStart(
-        surahNumber: surah.number,
-        ayahNumber: ayahNumber,
-        displayWord: word,
-      ),
-    );
-  }
-
   void _openActions(BuildContext context, Ayah ayah, Surah surah) {
-    final notifier = ref.read(surahMarksProvider(_surahNumber).notifier);
-    // Paylaşım kartı, not başlığı ve kök seçicide arayüz dilindeki ad.
-    final surahName = surah.nameFor(context.locale.languageCode);
-
-    showModalBottomSheet<void>(
+    showAyahActions(
       context: context,
-      isScrollControlled: true,
-      // Yaprak, işaretleri canlı izler: içeriden yapılan bir değişiklik
-      // (örn. yer imi) yaprak kapanmadan da görünür hale gelir.
-      builder: (sheetContext) => Consumer(
-        builder: (context, sheetRef, _) => AyahActionsSheet(
-          ayah: ayah,
-          surahName: surahName,
-          mark: sheetRef.watch(surahMarksProvider(_surahNumber))[ayah.id],
-          onToggleBookmark: () => notifier.toggleBookmark(ayah.id),
-          onSetHighlight: (color) => notifier.setHighlight(ayah.id, color),
-          onEditNote: () => _openNoteEditor(context, ayah, surahName),
-          onAnalyseRoots: () => _openWordPicker(context, ayah, surahName),
-          onListenFromHere: () => _startAudio(surah, fromAyah: ayah.ayahNumber),
-        ),
-      ),
-    );
-  }
-
-  /// Ayetin kelimelerini gösterir; seçilen kelimenin kök detayına götürür.
-  ///
-  /// Gezinme, yaprağın değil bu ekranın gezinginiyle yapılır: kelime
-  /// seçildiğinde yaprak önce kapanır, kapanmış bir yaprağın context'i ise
-  /// artık ağaçta değildir ve `Navigator.of` üzerinden gezinme başarısız
-  /// olurdu.
-  void _openWordPicker(BuildContext context, Ayah ayah, String surahName) {
-    final navigator = Navigator.of(context);
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => WordPickerSheet(
-        ayah: ayah,
-        surahName: surahName,
-        onSelect: (word) => navigator.push(
-          MaterialPageRoute<void>(
-            builder: (_) => RootDetailScreen(
-              rootArabic: word.root,
-              // Kullanıcı kendi ayetini listede bulabilsin.
-              focusSurah: word.surahNumber,
-              focusAyah: word.ayahNumber,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-
-  void _openNoteEditor(BuildContext context, Ayah ayah, String surahName) {
-    final notifier = ref.read(surahMarksProvider(_surahNumber).notifier);
-    final existing = ref.read(surahMarksProvider(_surahNumber))[ayah.id]?.note;
-
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => NoteEditorSheet(
-        ayah: ayah,
-        surahName: surahName,
-        initialNote: existing,
-        onSave: (note) => notifier.setNote(ayah.id, note),
-      ),
-    );
-  }
-
-  void _openReaderSettings(BuildContext context) {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      builder: (_) => const ReaderSettingsSheet(),
+      ref: ref,
+      ayah: ayah,
+      // Paylaşım kartı, not başlığı ve kök seçicide arayüz dilindeki ad.
+      surahName: surah.nameFor(context.locale.languageCode),
+      marks: surahMarksProvider(_surahNumber),
+      editor: ref.read(surahMarksProvider(_surahNumber).notifier),
+      onListenFromHere: () => _startAudio(surah, fromAyah: ayah.ayahNumber),
     );
   }
 }
@@ -1042,79 +818,6 @@ class _ReaderAppBar extends StatelessWidget {
 }
 
 /// Listenin başındaki sure künyesi.
-/// Listedeki bir ayet.
-///
-/// [AyahTile]'ı doğrudan çizer; tek işi kelime vurgusunu yalnızca çalan
-/// ayette dinlemek. Vurgu bilgisi okunan kelimeyle birlikte saniyede
-/// onlarca kez değişir ve bunu liste öğelerinin tamamı dinleseydi tilavet
-/// boyunca ekrandaki her ayet o sıklıkta yeniden çizilirdi.
-///
-/// Çalan ve çalmayan ayet için ayrı widget tipleri kullanılmaz: liste
-/// öğesinin tipi ses ilerledikçe değişseydi, tur anahtarını taşıyan ilk
-/// ayet yeniden kurulur ve aynı [GlobalKey] bir kare boyunca iki ağaçta
-/// birden görünürdü.
-class _AyahRow extends ConsumerWidget {
-  const _AyahRow({
-    required this.ayah,
-    required this.prefs,
-    required this.mark,
-    required this.isFocused,
-    required this.isPlaying,
-    required this.onLongPress,
-    this.onWordTap,
-  });
-
-  final Ayah ayah;
-  final ReaderPreferences prefs;
-  final AyahMark? mark;
-  final bool isFocused;
-  final bool isPlaying;
-  final VoidCallback onLongPress;
-
-  /// Tilavet açıkken dokunulan kelimeye atlamak için; ses kapalıyken null.
-  final void Function(int ayahNumber, int word)? onWordTap;
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    // Çalmayan ayetler sağlayıcıyı hiç izlemez: `watch` koşullu çağrılamaz
-    // ama bu widget çalan ayet dışında sağlayıcıya hiç dokunmadığı için
-    // yeniden çizim de istemez.
-    ({int first, int last})? highlightedWords;
-    if (isPlaying) {
-      final playing = ref.watch(playingWordProvider).valueOrNull;
-      // Birleşik bloklarda (örn. Yâsîn 5-6) bir öğe birden çok ayeti kapsar
-      // ve blok çalarken okunan ayet değişir. Kelime sırası o an okunan
-      // ayete göredir; bloğun metninde o ayet kendi satırındadır, önceki
-      // satırların kelimeleri kadar kaydırılır.
-      final line = playing == null ? -1 : playing.ayahNumber - ayah.ayahNumber;
-      if (playing != null &&
-          line >= 0 &&
-          playing.ayahNumber <= ayah.endAyahNumber) {
-        final offset = ArabicVerseText.wordOffsetOfLine(
-          ayah.arabic ?? '',
-          line,
-        );
-        highlightedWords = (
-          first: playing.firstWord + offset,
-          last: playing.lastWord + offset,
-        );
-      }
-    }
-
-    return AyahTile(
-      ayah: ayah,
-      prefs: prefs,
-      mark: mark,
-      isFocused: isFocused,
-      isPlaying: isPlaying,
-      highlightedWords: highlightedWords,
-      onWordTap: onWordTap,
-      onTap: () {},
-      onLongPress: onLongPress,
-    );
-  }
-}
-
 class _SurahHeader extends StatelessWidget {
   const _SurahHeader({
     required this.surah,

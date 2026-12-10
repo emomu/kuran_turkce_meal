@@ -7,7 +7,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/empty_state.dart';
 import '../../donate/providers/donation_provider.dart';
 import '../../donate/widgets/donation_card.dart';
-import '../../settings/providers/preferences_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
 import '../providers/home_provider.dart';
 import '../widgets/home_cards.dart';
 import '../widgets/surah_row.dart';
@@ -15,9 +15,10 @@ import '../widgets/surah_search_field.dart';
 import '../widgets/tool_row.dart';
 import '../../../shared/widgets/tab_bar_inset.dart';
 import '../../../shared/widgets/responsive_layout.dart';
-import '../../onboarding/providers/tour_provider.dart';
-import '../../onboarding/widgets/coach_mark.dart';
-import '../../onboarding/widgets/tour_host.dart';
+import '../../../shared/tour/tour_provider.dart';
+import '../../../shared/tour/coach_mark.dart';
+import '../../../shared/tour/tour_host.dart';
+import '../../../core/providers/quran_providers.dart';
 
 /// Uygulamanın ana ekranı: kaldığı yer, günün ayeti ve sure listesi.
 ///

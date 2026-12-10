@@ -13,7 +13,7 @@ import 'package:kuran_turkce_meal/data/models/ayah.dart';
 import 'package:kuran_turkce_meal/data/models/reader_preferences.dart';
 import 'package:kuran_turkce_meal/data/models/user_marks.dart';
 import 'package:kuran_turkce_meal/features/bookmarks/providers/bookmarks_provider.dart';
-import 'package:kuran_turkce_meal/features/home/providers/home_provider.dart';
+import 'package:kuran_turkce_meal/core/providers/quran_providers.dart';
 import 'package:kuran_turkce_meal/features/reader/providers/reader_provider.dart';
 import 'package:kuran_turkce_meal/features/reader/widgets/ayah_tile.dart';
 import 'package:path/path.dart' as p;

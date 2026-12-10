@@ -2,7 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/notifications/daily_ayah_notifications.dart';
-import '../../settings/providers/preferences_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
 import '../data/donation_links.dart';
 import 'donation_provider.dart';
 

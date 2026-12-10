@@ -5,6 +5,7 @@ import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../providers/home_provider.dart';
 import 'tool_row.dart';
+import '../../../core/providers/quran_providers.dart';
 
 /// "Kaldığın yerden devam et" kartı.
 ///

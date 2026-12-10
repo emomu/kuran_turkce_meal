@@ -6,7 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../theme/app_typography.dart';
 import '../../features/assistant/view/widgets/assistant_fab.dart';
-import '../../features/onboarding/providers/tour_provider.dart';
+import '../../shared/tour/tour_provider.dart';
 import '../../features/audio/widgets/audio_player_bar.dart';
 import '../../shared/widgets/responsive_layout.dart';
 

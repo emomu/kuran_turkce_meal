@@ -5,8 +5,9 @@ import '../../../data/models/ayah.dart';
 import '../../../data/models/surah.dart';
 import '../../../data/models/user_marks.dart';
 import '../../bookmarks/providers/bookmarks_provider.dart';
-import '../../home/providers/home_provider.dart';
-import '../../settings/providers/preferences_provider.dart';
+import '../../../core/providers/quran_providers.dart';
+import '../../../core/providers/preferences_provider.dart';
+import '../session/ayah_marks_editor.dart';
 
 /// Okuma ekranının metin verisi: sure künyesi ve ayetler.
 ///
@@ -102,7 +103,8 @@ final previousSurahProvider = FutureProvider.family<Surah?, int>((
 ///
 /// Okuma ekranı bunu dinler; yer imi veya vurgu değiştiğinde tüm sure yeniden
 /// yüklenmez, yalnızca ilgili ayet yeniden çizilir.
-class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
+class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>>
+    implements AyahMarksEditor {
   SurahMarksNotifier(this._ref, this._surahNumber) : super(const {}) {
     _load();
   }
@@ -122,6 +124,7 @@ class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
     state = marks;
   }
 
+  @override
   Future<void> toggleBookmark(int ayahId) async {
     final updated = await _ref
         .read(marksRepositoryProvider)
@@ -129,6 +132,7 @@ class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
     _apply(ayahId, updated);
   }
 
+  @override
   Future<void> setHighlight(int ayahId, int? color) async {
     final updated = await _ref
         .read(marksRepositoryProvider)
@@ -136,6 +140,7 @@ class SurahMarksNotifier extends StateNotifier<Map<int, AyahMark>> {
     _apply(ayahId, updated);
   }
 
+  @override
   Future<void> setNote(int ayahId, String? note) async {
     final updated = await _ref
         .read(marksRepositoryProvider)

@@ -3,7 +3,7 @@ import 'package:kuran_turkce_meal/data/models/prophet.dart';
 import 'package:kuran_turkce_meal/data/models/surah.dart';
 import 'package:kuran_turkce_meal/features/assistant/data/assistant_intent.dart';
 import 'package:kuran_turkce_meal/features/assistant/domain/intent_classifier.dart';
-import 'package:kuran_turkce_meal/features/search/data/verse_reference.dart';
+import 'package:kuran_turkce_meal/data/models/verse_reference.dart';
 
 /// Sınıflandırıcı saf bir fonksiyondur: veritabanı, ağ ya da widget ağacı
 /// gerektirmez. Bu yüzden asistanın davranışı burada baştan sona

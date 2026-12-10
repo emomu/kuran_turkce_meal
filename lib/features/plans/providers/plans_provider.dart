@@ -62,7 +62,9 @@ List<PlanDay> _buildDays(
   // Sonuç: kullanıcı Alak'a dokunduğunda Âdiyât açılıyordu.
   final sequence = <(int ayahId, Surah surah, int ayahNumber)>[];
   for (final surah in surahs) {
-    for (final row in bySurah[surah.number] ?? const []) {
+    for (final row
+        in bySurah[surah.number] ??
+            const <({int id, int surahNumber, int ayahNumber})>[]) {
       sequence.add((row.id, surah, row.ayahNumber));
     }
   }

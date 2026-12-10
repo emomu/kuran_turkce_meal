@@ -3,9 +3,9 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuran_turkce_meal/core/providers/app_providers.dart';
 import 'package:kuran_turkce_meal/core/theme/app_theme.dart';
-import 'package:kuran_turkce_meal/features/onboarding/providers/tour_provider.dart';
-import 'package:kuran_turkce_meal/features/onboarding/widgets/coach_mark.dart';
-import 'package:kuran_turkce_meal/features/onboarding/widgets/tour_host.dart';
+import 'package:kuran_turkce_meal/shared/tour/tour_provider.dart';
+import 'package:kuran_turkce_meal/shared/tour/coach_mark.dart';
+import 'package:kuran_turkce_meal/shared/tour/tour_host.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/localized_app.dart';

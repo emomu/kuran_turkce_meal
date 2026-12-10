@@ -4,7 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/theme/app_typography.dart';
 import '../../../shared/widgets/responsive_layout.dart';
-import '../../settings/providers/preferences_provider.dart';
+import '../../../core/providers/preferences_provider.dart';
 
 /// Okuma sırasında açılan hızlı ayarlar: punto, satır aralığı, Arapça metin
 /// ve tema.

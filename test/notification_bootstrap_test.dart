@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuran_turkce_meal/core/notifications/daily_ayah_bootstrap.dart';
 import 'package:kuran_turkce_meal/core/providers/app_providers.dart';
-import 'package:kuran_turkce_meal/features/settings/providers/preferences_provider.dart';
+import 'package:kuran_turkce_meal/core/providers/preferences_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/localized_app.dart';

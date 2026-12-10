@@ -4,7 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuran_turkce_meal/data/models/ayah.dart';
 import 'package:kuran_turkce_meal/data/repositories/topic_repository.dart';
-import 'package:kuran_turkce_meal/features/search/data/verse_reference.dart';
+import 'package:kuran_turkce_meal/data/models/verse_reference.dart';
 
 import 'helpers/localized_app.dart';
 

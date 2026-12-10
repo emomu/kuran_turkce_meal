@@ -8,7 +8,7 @@ import '../../../shared/widgets/responsive_layout.dart';
 import '../../../data/models/ayah.dart';
 import '../../../data/models/user_marks.dart';
 import '../../../shared/widgets/pressable.dart';
-import '../share/ayah_share.dart';
+import '../../share/ayah_share.dart';
 
 /// Bir ayete uzun basıldığında açılan eylem yaprağı.
 ///

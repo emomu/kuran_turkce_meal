@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:kuran_turkce_meal/core/theme/app_theme.dart';
 import 'package:kuran_turkce_meal/data/models/surah.dart';
-import 'package:kuran_turkce_meal/features/home/providers/home_provider.dart';
+import 'package:kuran_turkce_meal/core/providers/quran_providers.dart';
 import 'package:kuran_turkce_meal/features/home/widgets/home_cards.dart';
 
 import 'helpers/localized_app.dart';
