@@ -109,6 +109,26 @@ void main() {
     expect(segments.wordAt(gap), 0);
   });
 
+  test('hizalayıcıyla kelime bölmesi farklı ayetler de vurgulanır', () {
+    // Yûnus 1: hurûf-ı mukattaa (الٓر) hizalayıcıda birden çok parça.
+    // Bakara 181: hizalayıcı "بَعۡدَ مَا"yı tek kelime sayıyor.
+    // Yâsîn 22: hizalayıcı "وَمَالِيَ"yi iki kelime sayıyor.
+    // Kelime sayıları ekrandaki metinle (Medine kelime sırası) birebir.
+    const expected = {(10, 1): 5, (2, 181): 14, (36, 22): 7, (15, 7): 7};
+    for (final reciter in ['alafasy', 'husary', 'sudais']) {
+      for (final MapEntry(key: (surah, ayah), value: words)
+          in expected.entries) {
+        final segments = repo.segmentsFor(
+          reciterId: reciter,
+          surahNumber: surah,
+          ayahNumber: ayah,
+        );
+        expect(segments, isNotNull, reason: '$reciter $surah:$ayah');
+        expect(segments!.wordCount, words, reason: '$reciter $surah:$ayah');
+      }
+    }
+  });
+
   test('bilinmeyen kari ve ayet null döner', () {
     expect(
       repo.segmentsFor(

@@ -1,17 +1,17 @@
 # Graph Report - kuran_turkce_meal  (2026-12-10)
 
 ## Corpus Check
-- 340 files · ~5,340,785 words
+- 341 files · ~5,342,279 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 78 file(s) not represented in the graph (top: .xml 35, (none) 9, .ttf 7)
 
 ## Summary
-- 4243 nodes · 6674 edges · 212 communities (192 shown, 20 thin omitted)
+- 4269 nodes · 6706 edges · 228 communities (203 shown, 25 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 111 edges (avg confidence: 0.87)
 - Token cost: 136,580 input · 15,176 output
 
 ## Graph Freshness
-- Built from commit: `e7e81e06`
+- Built from commit: `334f14af`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -31,7 +31,7 @@
 - reader_settings_sheet.dart
 - AppDelegate
 - reader_provider.dart
-- ayah_tile.dart
+- StatelessWidget
 - settings_screen.dart
 - quran_repository.dart
 - prophet_ayahs_screen.dart
@@ -57,7 +57,7 @@
 - audio_provider.dart
 - assistant_intent.dart
 - download_provider.dart
-- assistant_smart_intent_test.dart
+- audio_ui_test.dart
 - audio_download_sheet.dart
 - ipad_layout_test.dart
 - segment_repository.dart
@@ -85,10 +85,10 @@
 - build_roots.py
 - reading_plan.dart
 - plan_schedule.dart
-- build_privacy_html.dart
+- reader_follow_regression_test.dart
 - Konu promptları
 - main.dart
-- search_result_parts.dart
+- playing_ayah_tile_test.dart
 - arabic_verse_text.dart
 - assistant_thinking_indicator.dart
 - donation_provider.dart
@@ -100,7 +100,7 @@
 - qibla_screen.dart
 - static const
 - App.jsx
-- reader_tour_test.dart
+- package:shared_preferences/shared_preferences.dart
 - sys
 - package.json
 - CLAUDE.md
@@ -110,15 +110,15 @@
 - daily_ayah_notifications.dart
 - build_prophets.py
 - home_widget_sync.dart
-- reader_follow_regression_test.dart
-- state_sync_test.dart
+- dart:io
+- package:kuran_turkce_meal/data/models/ayah.dart
 - note_editor_test.dart
 - StreakEntry
 - assistant_provider.dart
 - ContinueEntry
-- package:kuran_turkce_meal/features/search/data/verse_reference.dart
+- preferencesProvider
 - WidgetMidnightRefresh.kt
-- package:flutter/material.dart
+- package:flutter_riverpod/flutter_riverpod.dart
 - assistant_history.dart
 - qibla_provider.dart
 - topic_repository.dart
@@ -130,7 +130,7 @@
 - bookmarks_screen.dart
 - qibla_math.dart
 - playing_ayah_tile.dart
-- searchProvider
+- ConsumerState
 - assistant_stats.dart
 - assistant_screen.dart
 - review_provider.dart
@@ -140,14 +140,14 @@
 - center_on_item.dart
 - bool get
 - ayah_card.dart
-- package:flutter/services.dart
+- qibla_screen_test.dart
 - surah.dart
 - audio_follow.dart
 - ayah_card_render_test.dart
-- package:shared_preferences/shared_preferences.dart
+- daily_ayah_bootstrap.dart
 - answer_composer.dart
 - Kur'an Meal — tanıtım sitesi
-- surah_end_card.dart
+- static const
 - app_update_service.dart
 - generate.py
 - .oxlintrc.json
@@ -156,45 +156,42 @@
 - App Store Connect — Türkçe metinler
 - surah_search_field.dart
 - ayah_sheets.dart
-- ../../../data/models/surah.dart
-- media_artwork.dart
-- ayah.dart
+- VoidCallback
+- static const
+- lib/core (theme, router, providers)
 - Icons.jsx
 - voice_input_provider.dart
-- package:flutter_test/flutter_test.dart
+- home_widget_schedule_test.dart
 - assistant_message_bubble.dart
 - topic_lexicon.dart
 - prophet.dart
-- ../../../shared/widgets/pressable.dart
+- ayah_share_test.dart
 - assistant_ayah_card.dart
 - reciter.dart
 - discover_screen.dart
-- arabic_font_coverage_test.dart
+- return
 - build_topics.py
-- assistant_answer_test.dart
+- package:kuran_turkce_meal/data/models/ayah.dart
 - ayah_card_renderer.dart
 - os
 - reader_advance_test.dart
 - import_diyanet_arabic.py
-- query_cleaner.dart
+- theme_test.dart
 - StateNotifier
-- assistant_intent_test.dart
+- assistant_english_test.dart
 - review_prompt.dart
 - @visibleForTesting
 - ../../../core/theme/app_typography.dart
 - fuzzy_match.dart
-- dart:io
+- build_privacy_html.dart
 - segment_repository_test.dart
 - notification_bootstrap_test.dart
 - ConsumerWidget
 - app_theme.dart
 - prophet_repository.dart
-- surah_start_card.dart
+- surah_end_card.dart
 - DailyAyahTileService.kt
 - audio_repository_test.dart
-- preferencesProvider
-- ConsumerState
-- localized_app.dart
 - ayah_share_test.dart
 - first_senses
 - Ref
@@ -204,21 +201,40 @@
 - _QuranAppState
 - WidgetStrings
 - App Store görselleri: Figma rehberi
-- DailyAyahWidgetView
-- ayah_share.dart
+- DailyAyahEntry
+- home_cards.dart
 - ReaderScreen.jsx
 - flutter
 - pubspec.yaml
 - analysis_options.yaml
-- topic_data_test.dart
+- package:flutter/services.dart
 - build
 - dev_dependencies
 - server.js
 - flutter
 - flutter_localizations
 - StatusBar
-- qibla_screen_test.dart
+- package:kuran_turkce_meal/core/providers/app_providers.dart
+- root_highlight.dart
+- Test Paketi (flutter test, 57 test)
+- tool/import_meal.dart (Meal Import Tool)
+- ../../../core/providers/preferences_provider.dart
+- screens_preview.dart
 - CustomPainter
+- ConsumerState
+- Repository Sorgu Katmanı
+- ayah.dart
+- AppDatabase
+- query_cleaner.dart
+- arabic_font_coverage_test.dart
+- DailyAyahWidgetView
+- PlanDetailScreen
+- tour_test.dart
+- assistant_answer_test.dart
+- rate_banner.dart
+- center_on_item_test.dart
+- _RenderSizeReporter
+- _SizeReporter
 
 ## God Nodes (most connected - your core abstractions)
 1. `_` - 45 edges
@@ -233,15 +249,15 @@
 10. `Surah` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
+- `kuran_turkce_meal (pubspec package)` --conceptually_related_to--> `Kur'an — Türkçe Meal (Flutter App)`  [INFERRED]
+  pubspec.yaml → README.md
+- `publish_to: none (Private Package)` --conceptually_related_to--> `Meal Telif Politikası`  [INFERRED]
+  pubspec.yaml → README.md
+- `Tamamen Çevrimdışı, Hesapsız Çalışma` --semantically_similar_to--> `publish_to: none (Private Package)`  [INFERRED] [semantically similar]
+  README.md → pubspec.yaml
 - `iOS Launch Screen Assets` --conceptually_related_to--> `kuran_turkce_meal (pubspec package)`  [INFERRED]
   ios/Runner/Assets.xcassets/LaunchImage.imageset/README.md → pubspec.yaml
 - `Türkçe Arama Normalleştiricisi` --semantically_similar_to--> `easy_localization ^3.0.8`  [INFERRED] [semantically similar]
-  README.md → pubspec.yaml
-- `Tamamen Çevrimdışı, Hesapsız Çalışma` --semantically_similar_to--> `publish_to: none (Private Package)`  [INFERRED] [semantically similar]
-  README.md → pubspec.yaml
-- `SharedPreferences Tercih Deposu` --references--> `shared_preferences ^2.5.5`  [INFERRED]
-  README.md → pubspec.yaml
-- `SQLite Veritabanı (Ayet + Kullanıcı Verisi)` --conceptually_related_to--> `path_provider ^2.1.6`  [INFERRED]
   README.md → pubspec.yaml
 
 ## Import Cycles
@@ -257,11 +273,11 @@
 - **All App Icons Render the Same Default Flutter Logo Artwork** — ios_runner_assets_xcassets_appiconset_icon_app_1024x1024_1x_flutter_logo_marketing_icon, ios_runner_assets_xcassets_appiconset_icon_app_60x60_3x_iphone_home_screen_icon, ios_runner_assets_xcassets_appiconset_icon_app_76x76_2x_ipad_home_screen_icon, ios_runner_assets_xcassets_appiconset_icon_app_83_5x83_5_2x_ipad_pro_home_screen_icon, ios_runner_assets_xcassets_appiconset_icon_app_1024x1024_1x_default_flutter_branding [INFERRED 0.95]
 - **iOS LaunchImage Scale-Variant Asset Set** — ios_runner_assets_xcassets_launchimage_imageset_launchimage_1x, ios_runner_assets_xcassets_launchimage_imageset_launchimage_2x, ios_runner_assets_xcassets_launchimage_imageset_launchimage_3x, ios_runner_assets_xcassets_launchimage_imageset_launchimage_scale_variant_set [INFERRED 0.95]
 
-## Communities (212 total, 20 thin omitted)
+## Communities (228 total, 25 thin omitted)
 
 ### Community 0 - "lib/features (home, reader, search, plans, bookmarks, settings)"
-Cohesion: 0.05
-Nodes (38): Dart Analyzer Yapılandırması, iOS Launch Screen Assets, Flutter Asset Bildirimi (assets/data, assets/translations), easy_localization ^3.0.8, flutter_lints ^6.0.0 (dev), flutter_riverpod ^2.6.1, go_router ^17.5.0, google_fonts ^8.2.1 (+30 more)
+Cohesion: 0.20
+Nodes (11): path_provider ^2.1.6, scrollable_positioned_list ^0.3.8, share_plus ^13.3.0, sqflite ^2.4.2+1, Ayet Etkileşimleri (Highlight, Bookmark, Note, Share), SQLite FTS5 Tam Metin Arama, Kur'an — Türkçe Meal (Flutter App), lib/features (home, reader, search, plans, bookmarks, settings) (+3 more)
 
 ### Community 1 - "app_colors.dart"
 Cohesion: 0.07
@@ -297,15 +313,15 @@ Nodes (25): AppTypography, _arabic, _arabicScale, emphasized, fast, Insets, lg, 
 
 ### Community 9 - "_"
 Cohesion: 0.06
-Nodes (43): _, _buildDays, bySurah, calculateStreak, completed, completions, days, end (+35 more)
+Nodes (31): _, _buildDays, bySurah, calculateStreak, completed, completions, days, end (+23 more)
 
 ### Community 10 - "ayah_actions_sheet.dart"
-Cohesion: 0.06
-Nodes (25): _ActionRow, ayah, AyahActionsSheet, build, color, _ColorDot, _HighlightPicker, icon (+17 more)
+Cohesion: 0.08
+Nodes (23): _ActionRow, ayah, AyahActionsSheet, build, color, _ColorDot, _HighlightPicker, icon (+15 more)
 
 ### Community 11 - "package:flutter_test/flutter_test.dart"
-Cohesion: 0.06
-Nodes (19): ensureInitialized, main, pumpShell, main, isComfortable, main, main, hitsInteractiveAt (+11 more)
+Cohesion: 0.08
+Nodes (11): main, isComfortable, main, hitsInteractiveAt, main, main, db, factory (+3 more)
 
 ### Community 12 - "reader_settings_sheet.dart"
 Cohesion: 0.09
@@ -316,20 +332,20 @@ Cohesion: 0.10
 Nodes (7): Flutter, AppDelegate, SceneDelegate, RunnerTests, UIKit, UserNotifications, XCTest
 
 ### Community 14 - "reader_provider.dart"
-Cohesion: 0.08
-Nodes (29): AssistantFab, playSurahProvider, _apply, ayahs, byRevelation, call, _load, nextSurahProvider (+21 more)
+Cohesion: 0.07
+Nodes (31): main, openAssistant, build, playSurahProvider, _apply, ayahs, byRevelation, call (+23 more)
 
-### Community 15 - "ayah_tile.dart"
-Cohesion: 0.12
-Nodes (15): ayah, _AyahHeader, AyahTile, build, highlightColor, isFocused, isPlaying, mark (+7 more)
+### Community 15 - "StatelessWidget"
+Cohesion: 0.04
+Nodes (48): build, icon, labelKey, route, _Tool, _ToolButton, ToolCard, ToolRow (+40 more)
 
 ### Community 16 - "settings_screen.dart"
 Cohesion: 0.05
-Nodes (34): _ActionTile, children, _confirmReset, createState, displayValue, divisions, initState, label (+26 more)
+Nodes (36): _ActionTile, children, _confirmReset, createState, displayValue, divisions, initState, label (+28 more)
 
 ### Community 17 - "quran_repository.dart"
-Cohesion: 0.08
-Nodes (20): ayah, ayahById, ayahOfTheDay, ayahRange, ayahsByIds, ayahsOfSurah, DailyAyah, dailyAyahsFrom (+12 more)
+Cohesion: 0.09
+Nodes (19): ayah, ayahById, ayahOfTheDay, ayahRange, ayahsByIds, ayahsOfSurah, DailyAyah, dailyAyahsFrom (+11 more)
 
 ### Community 18 - "prophet_ayahs_screen.dart"
 Cohesion: 0.08
@@ -352,12 +368,12 @@ Cohesion: 0.06
 Nodes (31): androidContinueProvider, androidDailyAyahProvider, androidStreakProvider, continueAyahLabel, continuePercent, continueRoute, continueSurahName, dailyAyahArabic (+23 more)
 
 ### Community 24 - "plan_detail_screen.dart"
-Cohesion: 0.07
-Nodes (24): PlanDay, color, completedDays, completions, day, _DayRow, _Dot, onOpen (+16 more)
+Cohesion: 0.05
+Nodes (31): ReadingStreak, PlanDay, build, title, TopicAppBar, color, completedDays, completions (+23 more)
 
 ### Community 25 - "topic_ayahs_screen.dart"
-Cohesion: 0.05
-Nodes (41): ayah, _AyahEntry, _AyahItem, ayahs, _Body, build, _buildItems, byId (+33 more)
+Cohesion: 0.06
+Nodes (37): ayah, _AyahEntry, _AyahItem, ayahs, _Body, build, _buildItems, byId (+29 more)
 
 ### Community 26 - "app_router.dart"
 Cohesion: 0.06
@@ -372,16 +388,16 @@ Cohesion: 0.10
 Nodes (19): ayah, build, _confirmDelete, _controller, createState, dispose, enabled, _focusNode (+11 more)
 
 ### Community 29 - "app_providers.dart"
-Cohesion: 0.09
-Nodes (14): databaseProvider, ensureLoaded, hasContentProvider, load, marksRepositoryProvider, progressRepositoryProvider, prophetRepositoryProvider, quranRepositoryProvider (+6 more)
+Cohesion: 0.08
+Nodes (15): databaseProvider, ensureLoaded, hasContentProvider, load, marksRepositoryProvider, progressRepositoryProvider, prophetRepositoryProvider, quranRepositoryProvider (+7 more)
 
 ### Community 30 - "audio_repository.dart"
 Cohesion: 0.08
 Nodes (22): AudioRepository, bismillahPath, _client, _concurrency, deleteAll, deleteSurah, dispose, _doneMarker (+14 more)
 
 ### Community 31 - "marks_repository.dart"
-Cohesion: 0.11
-Nodes (14): AppDatabase, bookmarks, _db, highlights, mark, marksForIds, marksForSurah, MarksRepository (+6 more)
+Cohesion: 0.12
+Nodes (12): bookmarks, _db, highlights, mark, marksForIds, marksForSurah, MarksRepository, notes (+4 more)
 
 ### Community 32 - "responsive_layout.dart"
 Cohesion: 0.07
@@ -409,7 +425,7 @@ Nodes (16): barHeight, build, _buildTab, _controller, createState, destination, 
 
 ### Community 38 - "audio_provider.dart"
 Cohesion: 0.04
-Nodes (45): _attachPlayer, audio, ayahNumber, _bismillahAyah, call, currentAyahNumber, dispose, _ensureSession (+37 more)
+Nodes (50): _attachPlayer, audio, ayahNumber, _bismillahAyah, call, currentAyahNumber, dispose, _ensureSession (+42 more)
 
 ### Community 39 - "assistant_intent.dart"
 Cohesion: 0.08
@@ -419,17 +435,17 @@ Nodes (24): ayah, ayahNumber, facet, index, intent, IntentResult, isFromLexicon,
 Cohesion: 0.10
 Nodes (24): audioRepositoryProvider, ayahSetDownloadProvider, byId, cancel, _cancelled, delete, download, ensureLoaded (+16 more)
 
-### Community 41 - "assistant_smart_intent_test.dart"
-Cohesion: 0.20
-Nodes (9): OpenResultIntent, ProphetIntent, bakara, classifier, classify, composer, kehf, main (+1 more)
+### Community 41 - "audio_ui_test.dart"
+Cohesion: 0.10
+Nodes (13): ensureInitialized, main, pumpShell, _ayah, container, ensureInitialized, main, noSuchMethod (+5 more)
 
 ### Community 42 - "audio_download_sheet.dart"
-Cohesion: 0.05
-Nodes (44): download, _Failure, formatBytes, label, mb, message, _MobileDataNotice, onCancel (+36 more)
+Cohesion: 0.06
+Nodes (31): download, _Failure, formatBytes, label, mb, message, _MobileDataNotice, onCancel (+23 more)
 
 ### Community 43 - "ipad_layout_test.dart"
 Cohesion: 0.05
-Nodes (30): ensureInitialized, iPadLandscape, iPadPortrait, main, pumpAt, landscape, main, paddingFor (+22 more)
+Nodes (31): ensureInitialized, iPadLandscape, iPadPortrait, main, pumpAt, landscape, main, paddingFor (+23 more)
 
 ### Community 44 - "segment_repository.dart"
 Cohesion: 0.06
@@ -444,12 +460,12 @@ Cohesion: 0.09
 Nodes (16): RootRepository, ensureInitialized, main, repo, buildTrigger, ensureInitialized, fatihaAyah, repo (+8 more)
 
 ### Community 47 - "donate_screen.dart"
-Cohesion: 0.07
-Nodes (25): donationProvider, delay, fireAt, maybeScheduleDonationReminder, notificationsOn, notifier, build, channel (+17 more)
+Cohesion: 0.10
+Nodes (20): donationProvider, build, channel, _ChannelTile, _confirmDonated, _confirmNever, _DonateHeader, DonateScreen (+12 more)
 
 ### Community 48 - "root_detail_screen.dart"
 Cohesion: 0.04
-Nodes (58): surahListProvider, _openResults, _openDay, rootDetailProvider, analysis, arabic, arabicLine, ayah (+50 more)
+Nodes (54): surahListProvider, rootDetailProvider, analysis, arabic, arabicLine, ayah, ayahNumber, build (+46 more)
 
 ### Community 49 - "coach_mark.dart"
 Cohesion: 0.05
@@ -457,15 +473,15 @@ Nodes (36): body, _boxOf, build, _controller, createState, dispose, _fade, _fini
 
 ### Community 50 - "root_search_screen.dart"
 Cohesion: 0.05
-Nodes (42): ArabicLetter, body, _bodyStyle, build, _inline, LegalDocumentScreen, _render, title (+34 more)
+Nodes (36): ArabicLetter, build, FilterChips, labels, onSelected, selectedIndex, AnalysedWord, verseWordsProvider (+28 more)
 
 ### Community 51 - "plan_reader_screen.dart"
 Cohesion: 0.05
 Nodes (34): marks, planDayMarksProvider, planDayReadingProvider, _advanceToNextDay, build, _buildList, createState, dayIndex (+26 more)
 
 ### Community 52 - "build_segments.py"
-Cohesion: 0.21
-Nodes (6): block_segments(), load_alignment(), main(), read_entries(), to_ticks(), write_binary()
+Cohesion: 0.16
+Nodes (8): block_segments(), _letters(), load_alignment(), main(), read_entries(), reconcile(), to_ticks(), write_binary()
 
 ### Community 53 - "App Store Marketing Icon (1024x1024, Flutter Logo)"
 Cohesion: 0.50
@@ -517,15 +533,15 @@ Nodes (14): align(), skel(), canonical_lemma(), clean_gloss(), lemma_meaning(), 
 
 ### Community 71 - "reading_plan.dart"
 Cohesion: 0.10
-Nodes (20): all, ayahCount, ayahIds, ayahsPerDay, byId, copyWith, dayCount, descriptionKey (+12 more)
+Nodes (19): all, ayahCount, ayahIds, ayahsPerDay, byId, copyWith, dayCount, descriptionKey (+11 more)
 
 ### Community 72 - "plan_schedule.dart"
 Cohesion: 0.09
 Nodes (21): a, b, calculateStreak, calendarDaysBetween, completedDays, current, currentDay, dayCount (+13 more)
 
-### Community 73 - "build_privacy_html.dart"
-Cohesion: 0.13
-Nodes (12): buffer, charset, escaped, html, _inline, lang, main, name (+4 more)
+### Community 73 - "reader_follow_regression_test.dart"
+Cohesion: 0.06
+Nodes (25): ensureInitialized, main, _surah, _alak, ensureInitialized, _kalem, main, _pump (+17 more)
 
 ### Community 74 - "Konu promptları"
 Cohesion: 0.10
@@ -535,13 +551,13 @@ Nodes (20): Ahiret — #6B4F6B, Ahlak — #7C6545, Bölüm renkleri, Denetim, Do
 Cohesion: 0.07
 Nodes (19): createState, didChangeAppLifecycleState, dispose, ensureInitialized, false, homeWidgets, init, initState (+11 more)
 
-### Community 76 - "search_result_parts.dart"
+### Community 76 - "playing_ayah_tile_test.dart"
 Cohesion: 0.12
-Nodes (14): SearchHit, ReferenceHit, build, HighlightedText, hit, maxLines, onTap, prophet (+6 more)
+Nodes (8): _head, main, at, main, total, _ayah, main, _pump
 
 ### Community 77 - "arabic_verse_text.dart"
-Cohesion: 0.08
-Nodes (23): ArabicVerseText, _ArabicVerseTextState, build, createState, dispose, fontSize, _isHighlighted, _recognizer (+15 more)
+Cohesion: 0.13
+Nodes (15): ArabicVerseText, _ArabicVerseTextState, build, createState, dispose, fontSize, _isHighlighted, _recognizer (+7 more)
 
 ### Community 78 - "assistant_thinking_indicator.dart"
 Cohesion: 0.10
@@ -556,16 +572,16 @@ Cohesion: 0.07
 Nodes (26): androidPackage, arabic, ayahLabel, continueReading, ContinueReadingWidgetData, current, dailyAyah, dailyAyahPool (+18 more)
 
 ### Community 81 - "Color"
-Cohesion: 0.19
-Nodes (11): .homeScreen, .progressBar, .homeScreen, .homeScreen, Color, View, WidgetChip, .body (+3 more)
+Cohesion: 0.18
+Nodes (10): .progressBar, .homeScreen, .homeScreen, Color, View, WidgetChip, .body, WidgetRule (+2 more)
 
 ### Community 82 - "verse_reference.dart"
 Cohesion: 0.11
 Nodes (18): ayahNumber, buffer, _build, byName, folding, foldSurahName, hashCode, isExplicitAyah (+10 more)
 
 ### Community 83 - "search_suggestion_marquee.dart"
-Cohesion: 0.07
-Nodes (25): build, _controller, createRenderObject, createState, dispose, duration, items, label (+17 more)
+Cohesion: 0.08
+Nodes (23): build, _controller, createRenderObject, createState, dispose, duration, items, label (+15 more)
 
 ### Community 84 - "topic.dart"
 Cohesion: 0.12
@@ -573,7 +589,7 @@ Nodes (15): ayahCount, ayahIds, categoryId, core, coreCount, fromMap, hasScanned
 
 ### Community 85 - "qibla_screen.dart"
 Cohesion: 0.06
-Nodes (33): aligned, _alignedHaptic, _AlignmentLabel, bearing, _CalibrationNotice, color, _Compass, _CompassState (+25 more)
+Nodes (33): compassProvider, aligned, _alignedHaptic, _AlignmentLabel, bearing, build, _CalibrationNotice, color (+25 more)
 
 ### Community 86 - "static const"
 Cohesion: 0.20
@@ -583,12 +599,12 @@ Nodes (9): _diacriticFolding, normalize, _normalizeChar, _normalizeMapped, Searc
 Cohesion: 0.15
 Nodes (19): react, App(), featureIcons, IconApple(), IconGithub(), IconLock(), IconPlayStore(), IconPlus() (+11 more)
 
-### Community 88 - "reader_tour_test.dart"
+### Community 88 - "package:shared_preferences/shared_preferences.dart"
 Cohesion: 0.06
-Nodes (21): ask, main, openAssistant, main, main, build, ReaderScreen, main (+13 more)
+Nodes (17): main, prefs, build, main, ensureInitialized, main, pump, ensureInitialized (+9 more)
 
 ### Community 89 - "sys"
-Cohesion: 0.29
+Cohesion: 0.27
 Nodes (4): dagger_alef_on_top(), main(), raise_marks(), rename()
 
 ### Community 90 - "package.json"
@@ -596,8 +612,8 @@ Cohesion: 0.08
 Nodes (31): express, oxlint, react-dom, @types/react, @types/react-dom, vite, @vitejs/plugin-react, zustand (+23 more)
 
 ### Community 92 - "State"
-Cohesion: 0.18
-Nodes (16): _NavItem, _NavItemState, _MicButton, _MicButtonState, AssistantThinkingIndicator, _AssistantThinkingIndicatorState, _MarqueeRow, _MarqueeRowState (+8 more)
+Cohesion: 0.20
+Nodes (14): _NavItem, _NavItemState, _MicButton, _MicButtonState, AssistantThinkingIndicator, _AssistantThinkingIndicatorState, _Dial, _DialState (+6 more)
 
 ### Community 93 - "AppDemo.jsx"
 Cohesion: 0.17
@@ -605,7 +621,7 @@ Nodes (19): IconChevron(), AppDemo(), Tab(), PhoneFrame(), PLANS, PlansScreen(),
 
 ### Community 94 - "ContinueReadingWidget"
 Cohesion: 0.11
-Nodes (12): ContinueReadingWidget, .supportedFamilies, DailyAyahWidget, .body, .supportedFamilies, KuranWidgetsBundle, .body, StreakWidget (+4 more)
+Nodes (12): ContinueReadingWidget, .body, .supportedFamilies, DailyAyahWidget, .body, .supportedFamilies, KuranWidgetsBundle, .body (+4 more)
 
 ### Community 95 - "daily_ayah_notifications.dart"
 Cohesion: 0.09
@@ -619,37 +635,37 @@ Nodes (6): build_regex(), load(), main(), validate_bounds(), convert(), main()
 Cohesion: 0.13
 Nodes (11): _collect, _continueReading, _dailyAyahPool, HomeWidgetSync, _inFlight, pool, _ref, _run (+3 more)
 
-### Community 98 - "reader_follow_regression_test.dart"
-Cohesion: 0.10
-Nodes (14): ensureInitialized, main, _surah, ayah, ayahs, dispose, ensureInitialized, main (+6 more)
+### Community 98 - "dart:io"
+Cohesion: 0.15
+Nodes (6): main, roots, ensureInitialized, main, pumpSplash, _splashDuration
 
-### Community 99 - "state_sync_test.dart"
-Cohesion: 0.04
-Nodes (40): _ayah, ensureInitialized, main, _pump, ayah, ensureInitialized, main, pumpBubble (+32 more)
+### Community 99 - "package:kuran_turkce_meal/data/models/ayah.dart"
+Cohesion: 0.06
+Nodes (24): bottomInsetFor, _ayah, ensureInitialized, main, _pump, main, show, stop (+16 more)
 
 ### Community 100 - "note_editor_test.dart"
-Cohesion: 0.07
-Nodes (15): ayah, main, pumpCard, translationSpan, main, show, stop, ayah (+7 more)
+Cohesion: 0.13
+Nodes (8): ayah, ensureInitialized, main, pumpEditor, day, ensureInitialized, main, nextDay
 
 ### Community 101 - "StreakEntry"
-Cohesion: 0.19
-Nodes (6): StreakEntry, StreakProvider, StreakWidgetView, .body, .lockScreenCircular, .lockScreenRectangular
+Cohesion: 0.16
+Nodes (7): StreakEntry, StreakProvider, .body, StreakWidgetView, .body, .lockScreenCircular, .lockScreenRectangular
 
 ### Community 102 - "assistant_provider.dart"
 Cohesion: 0.03
 Nodes (57): _answerFor, _append, ask, AssistantNotifier, AssistantState, assistantStatsProvider, assistantSuggestionsFor, ayahs (+49 more)
 
 ### Community 103 - "ContinueEntry"
-Cohesion: 0.18
-Nodes (6): ContinueEntry, ContinueProvider, .body, ContinueWidgetView, .body, .lockScreenRectangular
+Cohesion: 0.21
+Nodes (6): ContinueEntry, ContinueProvider, ContinueWidgetView, .body, .homeScreen, .lockScreenRectangular
 
-### Community 104 - "package:kuran_turkce_meal/features/search/data/verse_reference.dart"
-Cohesion: 0.33
-Nodes (4): main, names, parse, _resolve
+### Community 104 - "preferencesProvider"
+Cohesion: 0.20
+Nodes (14): refreshDailyAyahNotification, sharedPreferencesProvider, preferencesProvider, lastReadProvider, surahProgressProvider, showDonationCardProvider, ayahOfTheDayProvider, filteredSurahListProvider (+6 more)
 
-### Community 106 - "package:flutter/material.dart"
-Cohesion: 0.05
-Nodes (28): ReadingStreak, PlanOrder, bottomOffset, hideDuringTour, _Body, prophets, _buildBody, createState (+20 more)
+### Community 106 - "package:flutter_riverpod/flutter_riverpod.dart"
+Cohesion: 0.04
+Nodes (35): prophetDataProvider, PlanOrder, ReadingPlan, AssistantFab, bottomOffset, hideDuringTour, _emptyFor, entry (+27 more)
 
 ### Community 107 - "assistant_history.dart"
 Cohesion: 0.08
@@ -673,11 +689,11 @@ Nodes (11): build, _controller, createState, dispose, _goNext, _holdTimer, initS
 
 ### Community 114 - "assistant_smart_intent_test.dart"
 Cohesion: 0.17
-Nodes (14): AssistantIntent, GreetingIntent, MultiTopicIntent, ReferenceIntent, SameSurahIntent, SaveAyahIntent, ShareAyahIntent, SurahInfoIntent (+6 more)
+Nodes (15): AssistantIntent, HelpIntent, MultiTopicIntent, ProphetIntent, ReferenceIntent, SameSurahIntent, SaveAyahIntent, ShareAyahIntent (+7 more)
 
 ### Community 115 - "bookmarks_screen.dart"
-Cohesion: 0.14
-Nodes (15): ayah, ayahById, ayahs, mark, marksRepo, quran, savedEntriesProvider, SavedEntry (+7 more)
+Cohesion: 0.13
+Nodes (16): AyahMark, ayah, ayahById, ayahs, mark, marksRepo, quran, savedEntriesProvider (+8 more)
 
 ### Community 116 - "qibla_math.dart"
 Cohesion: 0.11
@@ -687,9 +703,9 @@ Nodes (16): alignmentExitDegrees, alignmentToleranceDegrees, bearing, continuous
 Cohesion: 0.13
 Nodes (11): PreferencesNotifier, ReaderPreferences, playingWordProvider, ayah, build, isFocused, isPlaying, mark (+3 more)
 
-### Community 122 - "searchProvider"
-Cohesion: 0.12
-Nodes (16): prophetDataProvider, rootDataProvider, topicDataProvider, _Body, build, _clear, DiscoverScreen, _DiscoverScreenState (+8 more)
+### Community 122 - "ConsumerState"
+Cohesion: 0.13
+Nodes (15): topicDataProvider, _Body, build, _clear, DiscoverScreen, _DiscoverScreenState, onQueryChanged, _resultSlivers (+7 more)
 
 ### Community 123 - "assistant_stats.dart"
 Cohesion: 0.12
@@ -697,7 +713,7 @@ Nodes (15): AssistantStats, clear, count, fromJson, _key, kind, load, maxEntries
 
 ### Community 124 - "assistant_screen.dart"
 Cohesion: 0.07
-Nodes (26): assistantProvider, voiceInputProvider, build, _Composer, _composerKey, _controller, createState, didUpdateWidget (+18 more)
+Nodes (28): assistantProvider, voiceInputProvider, AssistantScreen, _AssistantScreenState, build, _Composer, _composerKey, _controller (+20 more)
 
 ### Community 125 - "review_provider.dart"
 Cohesion: 0.08
@@ -712,12 +728,12 @@ Cohesion: 0.17
 Nodes (10): ActiveToursNotifier, hasSeen, hide, markSeen, _prefs, _read, resetAll, show (+2 more)
 
 ### Community 128 - "user_marks.dart"
-Cohesion: 0.14
-Nodes (12): ayahId, AyahMark, copyWith, fromMap, hasNote, highlightColor, isBookmarked, isEmpty (+4 more)
+Cohesion: 0.15
+Nodes (11): ayahId, copyWith, fromMap, hasNote, highlightColor, isBookmarked, isEmpty, isHighlighted (+3 more)
 
 ### Community 129 - "center_on_item.dart"
-Cohesion: 0.10
-Nodes (15): centered, centeredAfter, _centeredAlignment, centerOnItem, current, _leadingEdge, null, _reachable (+7 more)
+Cohesion: 0.09
+Nodes (22): centered, centeredAfter, centeredAlignment, _centeredAlignment, centerOnItem, clear, createRenderObject, current (+14 more)
 
 ### Community 130 - "bool get"
 Cohesion: 0.17
@@ -727,25 +743,25 @@ Nodes (10): AudioDownloadStatus, completedAyahs, copyWith, errorMessage, hasFail
 Cohesion: 0.09
 Nodes (20): _accent, appName, arabic, _arabicFontSize, arabicLengthLimit, _background, build, _divider (+12 more)
 
-### Community 132 - "package:flutter/services.dart"
-Cohesion: 0.14
-Nodes (9): main, ayahCountByNumber, ensureInitialized, main, revelationByNumber, bySurah, ensureInitialized, indexOfAyah (+1 more)
+### Community 132 - "qibla_screen_test.dart"
+Cohesion: 0.22
+Nodes (6): ensureInitialized, locate, main, openLocationSettings, openSettings, pumpWith
 
 ### Community 133 - "surah.dart"
 Cohesion: 0.12
 Nodes (14): ayahCount, fromMap, labelKey, meaning, meaningEn, meaningFor, medine, name (+6 more)
 
 ### Community 134 - "audio_follow.dart"
-Cohesion: 0.08
-Nodes (25): refreshDailyAyahNotification, sharedPreferencesProvider, preferencesProvider, audioProvider, AudioPlayerBar, _isDayPlaying, AudioFollowMixin, _centerOn (+17 more)
+Cohesion: 0.09
+Nodes (19): audioProvider, AudioPlayerBar, _isDayPlaying, AudioFollowMixin, _centerOn, dispose, followController, followExtents (+11 more)
 
 ### Community 135 - "ayah_card_render_test.dart"
 Cohesion: 0.13
 Nodes (11): context, done, fromRootNavigator, future, main, pageContext, pumpWidget, _render (+3 more)
 
-### Community 136 - "package:shared_preferences/shared_preferences.dart"
-Cohesion: 0.09
-Nodes (10): main, prefs, build, main, ensureInitialized, main, pump, main (+2 more)
+### Community 136 - "daily_ayah_bootstrap.dart"
+Cohesion: 0.18
+Nodes (7): granted, _kPermissionAsked, notifications, prefs, prefsStore, schedule, time
 
 ### Community 137 - "answer_composer.dart"
 Cohesion: 0.05
@@ -755,13 +771,13 @@ Nodes (36): actions, AnswerComposer, ayahs, ComposedAnswer, continuation, _count
 Cohesion: 0.17
 Nodes (11): Bağlantılar, Diğer statik barındırıcılar, Durum yönetimi, Ekran mockup'ları, Kur'an Meal — tanıtım sitesi, Railway, Tasarım kaynağı, Veriyi yenileme (+3 more)
 
-### Community 139 - "surah_end_card.dart"
-Cohesion: 0.13
-Nodes (14): build, _CompletionNote, current, isReady, lang, next, nextSurah, _NextSurahTile (+6 more)
+### Community 139 - "static const"
+Cohesion: 0.18
+Nodes (6): appName, AyahCardFormat, AyahShare, card, _format, text
 
 ### Community 140 - "app_update_service.dart"
-Cohesion: 0.06
-Nodes (23): granted, _kPermissionAsked, notifications, prefs, prefsStore, schedule, time, AppUpdateService (+15 more)
+Cohesion: 0.12
+Nodes (13): AppUpdateService, check, _cooldown, dispose, install, isSupported, _kPromptedAt, _kPromptedVersion (+5 more)
 
 ### Community 141 - "generate.py"
 Cohesion: 0.27
@@ -791,17 +807,17 @@ Nodes (9): surahQueryProvider, build, _clear, _controller, createState, dispose,
 Cohesion: 0.15
 Nodes (5): navigator, showAyahActions, showNoteEditor, showReaderSettings, showWordPicker
 
-### Community 148 - "../../../data/models/surah.dart"
-Cohesion: 0.05
-Nodes (33): ayahNumber, fraction, LastRead, progress, ref, sortByRevelation, surah, Surah (+25 more)
+### Community 148 - "VoidCallback"
+Cohesion: 0.06
+Nodes (25): SearchHit, build, count, DiscoverEntryCard, hint, icon, onTap, title (+17 more)
 
-### Community 149 - "media_artwork.dart"
+### Community 149 - "static const"
 Cohesion: 0.13
 Nodes (10): _matchCeiling, rank, ResultRanker, _score, _shortTextThreshold, _asset, _fileName, MediaArtwork (+2 more)
 
-### Community 150 - "ayah.dart"
-Cohesion: 0.14
-Nodes (13): arabic, ayahNumber, endAyahNumber, fromMap, id, isRange, numberLabel, reference (+5 more)
+### Community 150 - "lib/core (theme, router, providers)"
+Cohesion: 0.15
+Nodes (10): flutter_riverpod ^2.6.1, go_router ^17.5.0, google_fonts ^8.2.1, shared_preferences ^2.5.5, İsteğe Bağlı Arapça Metin, lib/core (theme, router, providers), Okuma Ayarları (Punto ve Satır Aralığı), Riverpod Durum Yönetimi (+2 more)
 
 ### Community 151 - "Icons.jsx"
 Cohesion: 0.22
@@ -811,25 +827,25 @@ Nodes (22): base, IconAudio(), IconBank(), IconBook(), IconBookmark(), IconCalen
 Cohesion: 0.12
 Nodes (16): cancel, copyWith, dispose, _ensureReady, _initialized, isListening, soundLevel, _speech (+8 more)
 
-### Community 153 - "package:flutter_test/flutter_test.dart"
-Cohesion: 0.05
-Nodes (28): _dataHashByVersion, _fnv1a, hash, main, toRadixString, async, _db, main (+20 more)
+### Community 153 - "home_widget_schedule_test.dart"
+Cohesion: 0.11
+Nodes (13): _dataHashByVersion, _fnv1a, hash, main, toRadixString, async, _db, main (+5 more)
 
 ### Community 154 - "assistant_message_bubble.dart"
 Cohesion: 0.12
 Nodes (13): AssistantAction, AssistantMessage, AnswerSection, action, _ActionChip, AssistantMessageBubble, build, _handle (+5 more)
 
 ### Community 155 - "topic_lexicon.dart"
-Cohesion: 0.12
+Cohesion: 0.11
 Nodes (16): all, byId, concepts, id, isSituational, label, labelEn, labelFor (+8 more)
 
 ### Community 156 - "prophet.dart"
 Cohesion: 0.15
 Nodes (11): ayahCount, ayahIds, fromMap, hasSeparateMentions, id, mentionCount, mentionIds, name (+3 more)
 
-### Community 157 - "../../../shared/widgets/pressable.dart"
+### Community 157 - "ayah_share_test.dart"
 Cohesion: 0.11
-Nodes (14): _emptyFor, entry, onChanged, onTap, _SavedRow, selected, showNote, _TabBar (+6 more)
+Nodes (12): AyahCard, AyahStoryCard, _ayah, ensureInitialized, main, _pump, ayah, ensureInitialized (+4 more)
 
 ### Community 158 - "assistant_ayah_card.dart"
 Cohesion: 0.09
@@ -843,20 +859,20 @@ Nodes (11): all, approximateBytesPerAyah, baseUrl, byId, estimatedBytesFor, fall
 Cohesion: 0.06
 Nodes (30): _applySuggestion, _browseSlivers, _categoryIndex, _controller, count, createState, dispose, _fieldKey (+22 more)
 
-### Community 161 - "arabic_font_coverage_test.dart"
-Cohesion: 0.12
-Nodes (13): chars, cmapOffset, data, _fontCharacters, loadAyahs, main, subtableCount, tableCount (+5 more)
+### Community 161 - "return"
+Cohesion: 0.33
+Nodes (4): _block, entries, main, started
 
 ### Community 162 - "build_topics.py"
 Cohesion: 0.19
 Nodes (5): build_regex(), load(), main(), mutual_related(), validate()
 
-### Community 163 - "assistant_answer_test.dart"
-Cohesion: 0.17
-Nodes (5): bakara, kehf, main, entry, main
+### Community 163 - "package:kuran_turkce_meal/data/models/ayah.dart"
+Cohesion: 0.07
+Nodes (17): ayah, main, pumpCard, translationSpan, entry, main, ayah, ensureInitialized (+9 more)
 
 ### Community 164 - "ayah_card_renderer.dart"
-Cohesion: 0.22
+Cohesion: 0.25
 Nodes (5): AyahCardRenderer, _capture, _paintedBoundary, _renderTimeout, toPng
 
 ### Community 166 - "reader_advance_test.dart"
@@ -864,20 +880,20 @@ Cohesion: 0.14
 Nodes (11): advanceCount, _AdvanceDecider, controller, decider, handle, isDragging, main, overscroll (+3 more)
 
 ### Community 167 - "import_diyanet_arabic.py"
-Cohesion: 0.31
+Cohesion: 0.33
 Nodes (3): align(), main(), skeleton()
 
-### Community 168 - "query_cleaner.dart"
-Cohesion: 0.17
-Nodes (10): clean, CleanedQuery, isEmpty, isStopWord, original, query, QueryCleaner, _stopWords (+2 more)
+### Community 168 - "theme_test.dart"
+Cohesion: 0.25
+Nodes (7): _contrastRatio, darker, l1, l2, lighter, luminance, main
 
 ### Community 169 - "StateNotifier"
 Cohesion: 0.43
 Nodes (7): AudioDownload, AudioNotifier, AudioState, AyahSetDownloadNotifier, SurahDownloadNotifier, _FakeAudioNotifier, _FakeAudio
 
-### Community 170 - "assistant_intent_test.dart"
-Cohesion: 0.22
-Nodes (8): HelpIntent, MoreResultsIntent, OutOfScopeIntent, classifier, classify, main, prophets, surahs
+### Community 170 - "assistant_english_test.dart"
+Cohesion: 0.13
+Nodes (16): GreetingIntent, MoreResultsIntent, OpenResultIntent, OutOfScopeIntent, bakara, classifier, classify, composer (+8 more)
 
 ### Community 171 - "review_prompt.dart"
 Cohesion: 0.18
@@ -888,28 +904,28 @@ Cohesion: 0.25
 Nodes (7): resolveForDay, routeFromUri, buildDailyAyahPool, dailyAyahOffset, debugOverrideChannels, overlayFor, format
 
 ### Community 173 - "../../../core/theme/app_typography.dart"
-Cohesion: 0.08
-Nodes (21): build, count, DiscoverEntryCard, hint, icon, onTap, title, accent (+13 more)
+Cohesion: 0.11
+Nodes (14): accent, AccentBanner, body, build, icon, onTap, title, action (+6 more)
 
 ### Community 174 - "fuzzy_match.dart"
 Cohesion: 0.29
 Nodes (6): distance, FuzzyMatch, isNear, matchesWithSuffix, _min3, toleranceFor
 
-### Community 175 - "dart:io"
-Cohesion: 0.11
-Nodes (8): _head, main, main, roots, ensureInitialized, main, pumpSplash, _splashDuration
+### Community 175 - "build_privacy_html.dart"
+Cohesion: 0.13
+Nodes (12): buffer, charset, escaped, html, _inline, lang, main, name (+4 more)
 
 ### Community 176 - "segment_repository_test.dart"
-Cohesion: 0.12
-Nodes (13): SegmentRepository, bundle, counts, _displayWordCounts, _FileBundle, load, main, _medinaWordCounts (+5 more)
+Cohesion: 0.11
+Nodes (14): SegmentRepository, main, bundle, counts, _displayWordCounts, _FileBundle, load, main (+6 more)
 
 ### Community 177 - "notification_bootstrap_test.dart"
-Cohesion: 0.10
-Nodes (14): build, createState, done, ensureInitialized, initState, main, pump, _pumpAndRun (+6 more)
+Cohesion: 0.11
+Nodes (13): build, createState, done, ensureInitialized, initState, main, pump, _pumpAndRun (+5 more)
 
 ### Community 178 - "ConsumerWidget"
-Cohesion: 0.28
-Nodes (8): AppShell, PlansScreen, compassProvider, qiblaLocationProvider, build, _LocationError, _PermissionPrompt, QiblaScreen
+Cohesion: 0.38
+Nodes (6): AppShell, PlansScreen, qiblaLocationProvider, _LocationError, _PermissionPrompt, QiblaScreen
 
 ### Community 179 - "app_theme.dart"
 Cohesion: 0.22
@@ -919,29 +935,17 @@ Nodes (4): AppTheme, _build, dark, light
 Cohesion: 0.15
 Nodes (10): all, _assetPath, byId, byName, ensureLoaded, isLoaded, _load, _loading (+2 more)
 
-### Community 181 - "surah_start_card.dart"
-Cohesion: 0.15
-Nodes (12): build, isReady, lang, onTap, previous, previousSurah, _PreviousSurahTile, progress (+4 more)
+### Community 181 - "surah_end_card.dart"
+Cohesion: 0.06
+Nodes (29): ayahNumber, fraction, LastRead, progress, ref, sortByRevelation, surah, Surah (+21 more)
 
 ### Community 183 - "audio_repository_test.dart"
-Cohesion: 0.15
+Cohesion: 0.17
 Nodes (5): AudioDownloadException, main, _reciter, repositoryServing, tempDir
 
-### Community 184 - "preferencesProvider"
-Cohesion: 0.48
-Nodes (7): lastReadProvider, surahProgressProvider, showDonationCardProvider, ayahOfTheDayProvider, filteredSurahListProvider, build, HomeScreen
-
-### Community 185 - "ConsumerState"
-Cohesion: 0.32
-Nodes (6): AssistantScreen, _AssistantScreenState, VerseSearchScreen, _VerseSearchScreenState, _Runner, _RunnerState
-
-### Community 186 - "localized_app.dart"
-Cohesion: 0.22
-Nodes (7): ensureInitialized, _instance, pump, reset, TestApp, wrap, wrapRouter
-
 ### Community 187 - "ayah_share_test.dart"
-Cohesion: 0.08
-Nodes (16): AyahCard, AyahStoryCard, ayahs, _font, load, loader, main, _minCanvasPx (+8 more)
+Cohesion: 0.12
+Nodes (11): ayahs, _font, load, loader, main, _minCanvasPx, ensureInitialized, main (+3 more)
 
 ### Community 188 - "first_senses"
 Cohesion: 0.67
@@ -960,8 +964,8 @@ Cohesion: 0.21
 Nodes (8): intOrNull(), longOrNull(), stringOrNull(), TodayAyah, todayAyah(), todayPoolIndex(), WidgetKeys, widgetPrefs()
 
 ### Community 192 - "prophet_data_test.dart"
-Cohesion: 0.13
-Nodes (11): Ayah, ayahsById, ensureInitialized, main, prophets, surahs, ensureInitialized, main (+3 more)
+Cohesion: 0.14
+Nodes (10): Ayah, ayahsById, ensureInitialized, main, prophets, surahs, main, names (+2 more)
 
 ### Community 193 - "_QuranAppState"
 Cohesion: 0.29
@@ -975,13 +979,9 @@ Nodes (11): WidgetStrings, .continueChip, .continueEmpty, .continueLabel, .daily
 Cohesion: 0.20
 Nodes (9): 1. Figma'ya aktarma, 2. Ekran görüntülerini yerleştirme, 3. Illüstrasyonları Figma AI ile üretme, 4. Dışa aktarma, App Store görselleri: Figma rehberi, Başlık görseli (Header), Dosyalar, Ekran görüntüleri (+1 more)
 
-### Community 196 - "DailyAyahWidgetView"
-Cohesion: 0.15
-Nodes (9): DailyAyahEntry, DailyAyahProvider, DailyAyahWidgetView, .arabicLines, .arabicSize, .body, .lockScreenRectangular, .mealSize (+1 more)
-
-### Community 197 - "ayah_share.dart"
-Cohesion: 0.17
-Nodes (6): appName, AyahCardFormat, AyahShare, card, _format, text
+### Community 197 - "home_cards.dart"
+Cohesion: 0.09
+Nodes (16): ayah, AyahWithSurah, query, quran, surah, surahs, whenData, AyahOfTheDayCard (+8 more)
 
 ### Community 198 - "ReaderScreen.jsx"
 Cohesion: 0.38
@@ -999,9 +999,9 @@ Nodes (6): description, environment, sdk, name, publish_to, version
 Cohesion: 0.20
 Nodes (9): analyzer, exclude, language, include, strict-casts, strict-inference, strict-raw-types, linter (+1 more)
 
-### Community 202 - "topic_data_test.dart"
-Cohesion: 0.14
-Nodes (11): TopicRepository, PlanDayMarksNotifier, SurahMarksNotifier, AyahMarksEditor, setHighlight, setNote, toggleBookmark, ayahsById (+3 more)
+### Community 202 - "package:flutter/services.dart"
+Cohesion: 0.08
+Nodes (20): TopicRepository, PlanDayMarksNotifier, SurahMarksNotifier, AyahMarksEditor, setHighlight, setNote, toggleBookmark, main (+12 more)
 
 ### Community 203 - "build"
 Cohesion: 0.29
@@ -1019,13 +1019,73 @@ Nodes (3): app, __dirname, dist
 Cohesion: 0.70
 Nodes (4): Battery(), Signal(), StatusBar(), Wifi()
 
-### Community 209 - "qibla_screen_test.dart"
+### Community 209 - "package:kuran_turkce_meal/core/providers/app_providers.dart"
+Cohesion: 0.14
+Nodes (5): ask, main, main, ReaderScreen, main
+
+### Community 211 - "root_highlight.dart"
+Cohesion: 0.20
+Nodes (8): build, fontSize, HighlightedArabic, highlightIndexes, _roundTanween, splitWords, _tanweenTail, text
+
+### Community 212 - "Test Paketi (flutter test, 57 test)"
 Cohesion: 0.22
-Nodes (6): ensureInitialized, locate, main, openLocationSettings, openSettings, pumpWith
+Nodes (6): Dart Analyzer Yapılandırması, iOS Launch Screen Assets, flutter_lints ^6.0.0 (dev), kuran_turkce_meal (pubspec package), sqflite_common_ffi ^2.4.0+3 (dev), Test Paketi (flutter test, 57 test)
+
+### Community 213 - "tool/import_meal.dart (Meal Import Tool)"
+Cohesion: 0.25
+Nodes (7): Flutter Asset Bildirimi (assets/data, assets/translations), assets/data/ayahs.json, Diyanet İşleri Başkanlığı, Elmalılı Hamdi Yazır (1935 orijinal meal), tool/import_meal.dart (Meal Import Tool), Quran JSON Girdi Biçimi (chapter/verse/text), Tefsir Görüntüleme
+
+### Community 214 - "../../../core/providers/preferences_provider.dart"
+Cohesion: 0.20
+Nodes (5): delay, fireAt, maybeScheduleDonationReminder, notificationsOn, notifier
+
+### Community 215 - "screens_preview.dart"
+Cohesion: 0.25
+Nodes (7): build, createState, main, _mode, prefs, _Preview, _PreviewState
 
 ### Community 216 - "CustomPainter"
 Cohesion: 0.50
 Nodes (3): _DialPainter, _NeedlePainter, _SpotlightPainter
+
+### Community 218 - "ConsumerState"
+Cohesion: 0.20
+Nodes (10): rootDataProvider, _openResults, _EntryCards, _openDay, rootSearchProvider, _openSearch, build, RootSearchScreen (+2 more)
+
+### Community 219 - "Repository Sorgu Katmanı"
+Cohesion: 0.50
+Nodes (4): easy_localization ^3.0.8, Veri Modelleri (Surah, Ayah, AyahMark, ReadingPlan), lib/data (models, db, repositories), Repository Sorgu Katmanı
+
+### Community 221 - "ayah.dart"
+Cohesion: 0.14
+Nodes (13): arabic, ayahNumber, endAyahNumber, fromMap, id, isRange, numberLabel, reference (+5 more)
+
+### Community 225 - "query_cleaner.dart"
+Cohesion: 0.17
+Nodes (10): clean, CleanedQuery, isEmpty, isStopWord, original, query, QueryCleaner, _stopWords (+2 more)
+
+### Community 226 - "arabic_font_coverage_test.dart"
+Cohesion: 0.18
+Nodes (9): chars, cmapOffset, data, _fontCharacters, loadAyahs, main, subtableCount, tableCount (+1 more)
+
+### Community 230 - "DailyAyahWidgetView"
+Cohesion: 0.20
+Nodes (7): DailyAyahWidgetView, .arabicLines, .arabicSize, .body, .lockScreenRectangular, .mealSize, .routePath
+
+### Community 233 - "PlanDetailScreen"
+Cohesion: 0.23
+Nodes (12): planActionsProvider, planCompletionsProvider, planDaysProvider, planProgressProvider, planScheduleProvider, planStreakProvider, build, _confirmRestart (+4 more)
+
+### Community 234 - "tour_test.dart"
+Cohesion: 0.15
+Nodes (6): ensureInitialized, main, pumpScreen, ensureInitialized, main, pumpTour
+
+### Community 235 - "assistant_answer_test.dart"
+Cohesion: 0.29
+Nodes (3): bakara, kehf, main
+
+### Community 237 - "center_on_item_test.dart"
+Cohesion: 0.33
+Nodes (3): centerOf, main, positionOf
 
 ## Ambiguous Edges - Review These
 - `iOS Launch Screen Assets` → `Sıcak Kırık Ton Renk Paleti`  [AMBIGUOUS]
@@ -1034,23 +1094,23 @@ Nodes (3): _DialPainter, _NeedlePainter, _SpotlightPainter
   android/app/src/main/res/mipmap-xhdpi/ic_launcher.png · relation: rationale_for
 
 ## Knowledge Gaps
-- **2395 isolated node(s):** `fromRootNavigator`, `width`, `pageContext`, `router`, `context` (+2390 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2890 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **20 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+- **2414 isolated node(s):** `PlayingWord`, `PlaySurah`, `surahNumber`, `currentAyahNumber`, `isPlaying` (+2409 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 2909 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **25 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `DailyAyahWidgetView` connect `DailyAyahWidgetView` to `Color`, `ContinueReadingWidget`?**
-  _High betweenness centrality (0.083) - this node is a cross-community bridge._
-- **What connects `fromRootNavigator`, `width`, `pageContext` to the rest of the system?**
-  _2395 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `lib/features (home, reader, search, plans, bookmarks, settings)` be split into smaller, more focused modules?**
-  _Cohesion score 0.05254901960784314 - nodes in this community are weakly interconnected._
-- **Why does `DailyAyahEntry` connect `DailyAyahWidgetView` to `WidgetStrings`, `ContinueReadingWidget`, `ContinueEntry`?**
-  _High betweenness centrality (0.074) - this node is a cross-community bridge._
+- **Why does `DailyAyahWidgetView` connect `DailyAyahWidgetView` to `Color`, `DailyAyahEntry`, `ContinueReadingWidget`?**
+  _High betweenness centrality (0.064) - this node is a cross-community bridge._
+- **What connects `PlayingWord`, `PlaySurah`, `surahNumber` to the rest of the system?**
+  _2414 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `app_colors.dart` be split into smaller, more focused modules?**
   _Cohesion score 0.06896551724137931 - nodes in this community are weakly interconnected._
+- **Why does `DailyAyahEntry` connect `DailyAyahEntry` to `WidgetStrings`, `StreakEntry`, `ContinueReadingWidget`, `DailyAyahWidgetView`?**
+  _High betweenness centrality (0.055) - this node is a cross-community bridge._
+- **Should `search_provider.dart` be split into smaller, more focused modules?**
+  _Cohesion score 0.07407407407407407 - nodes in this community are weakly interconnected._
 
 ### Low-confidence Hints
 _AMBIGUOUS edges — the extractor was unsure. Verify before acting on these._

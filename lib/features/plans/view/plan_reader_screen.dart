@@ -170,6 +170,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen>
     if (!mounted) return;
     setState(() {
       _dayIndex = next.index;
+      followExtents.clear();
       _isAdvancing = false;
     });
   }
@@ -306,7 +307,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen>
         top: Insets.xs,
         bottom: MediaQuery.paddingOf(context).bottom + Insets.xl,
       ),
-      itemBuilder: (context, index) {
+      itemBuilder: followExtents.wrap((context, index) {
         if (index == 0) {
           return _PlanDayHeader(reading: reading);
         }
@@ -364,7 +365,7 @@ class _PlanReaderScreenState extends ConsumerState<PlanReaderScreen>
             ),
           ],
         );
-      },
+      }),
     );
   }
 

@@ -139,4 +139,52 @@ void main() {
     expect(centerOf(positions, 5), closeTo(0.5, 0.02));
     expect(p.itemTrailingEdge, lessThanOrEqualTo(1));
   });
+
+  testWidgets('ekranın hemen altındaki ayete tek hamlede, durmadan kayar', (
+    tester,
+  ) async {
+    final controller = ItemScrollController();
+    final positions = ItemPositionsListener.create();
+    final extents = ItemExtents();
+    await tester.pumpWidget(
+      MaterialApp(
+        home: SizedBox(
+          height: 600,
+          child: ScrollablePositionedList.builder(
+            itemScrollController: controller,
+            itemPositionsListener: positions,
+            itemCount: 50,
+            itemBuilder: extents.wrap(
+              (_, i) => SizedBox(height: i.isEven ? 120 : 200),
+            ),
+          ),
+        ),
+      ),
+    );
+    // 0–4 ekranda; 6 ekranın altında (henüz konumlar listesinde yok).
+    expect(positions.itemPositions.value.any((p) => p.index == 6), isFalse);
+
+    final future = centerOnItem(
+      controller: controller,
+      positions: positions,
+      index: 6,
+      itemCount: 50,
+      extents: extents,
+    );
+    // Kayma boyunca 6'nın üst kenarı hep yukarı gitmeli; ara bir durakta
+    // durup sonra ters yöne düzeltme yapılmamalı.
+    final edges = <double>[];
+    for (var i = 0; i < 120; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      final p = positions.itemPositions.value.where((p) => p.index == 6);
+      if (p.isNotEmpty) edges.add(p.first.itemLeadingEdge);
+    }
+    await tester.pumpAndSettle();
+    await future;
+
+    for (var i = 1; i < edges.length; i++) {
+      expect(edges[i], lessThanOrEqualTo(edges[i - 1] + 1e-6));
+    }
+    expect(centerOf(positions, 6), closeTo(0.5, 0.02));
+  });
 }

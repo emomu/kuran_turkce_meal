@@ -218,13 +218,78 @@ def block_segments(ayah, align):
         if seq is None:
             skipped += 1
             continue
-        # Kelime sayısı tutmuyorsa vurgu kayar; o ayet atlanır ve uygulama
-        # o ayette ayet düzeyinde vurguya düşer.
-        if len(seq) != len(split_words(line)):
+        words = split_words(line)
+        if len(seq) != len(words):
+            seq = reconcile(seq, words)
+        # Uzlaştırılamadıysa vurgu kayar; o ayet atlanır ve uygulama o ayette
+        # ayet düzeyinde vurguya düşer. Yanlış vurgu, vurgusuzluktan kötüdür.
+        if seq is None or len(seq) != len(words):
             skipped += 1
             continue
         out[num] = seq
     return out, skipped
+
+
+def _letters(word):
+    """Kelimenin yalnızca harfleri (hareke, işaret ve tatvil atılır)."""
+    return ''.join(
+        ch for ch in word if '\u0621' <= ch <= '\u064A' or ch == '\u0671'
+    ).replace('\u0671', '\u0627')
+
+
+# Hizalayıcının metni bizimkinden farklı bölen kelimeler. Değerler harf
+# iskeletidir (bkz. _letters). Hepsi bütün karilerde aynı ayetlerde çıkıyor;
+# yani kayıtla değil, hizalayıcının kullandığı metinle ilgili.
+#
+# Hizalayıcı tek, biz iki kelime yazıyoruz: "بَعۡدَ مَا" (Bakara 181, Enfâl 6,
+# Ra'd 37). Hizalayıcı iki, biz tek kelime yazıyoruz: "لَّوۡمَا" (Hicr 7),
+# "مَالِيَ" (Neml 20, Yâsîn 22).
+_JOINED_IN_ALIGNER = {('بعد', 'ما')}
+_SPLIT_IN_ALIGNER = {'لوما', 'مالي', 'ومالي'}
+
+
+def reconcile(seq, words):
+    """Kelime sayısı tutmayan hizalamayı metne uydurmaya çalışır.
+
+    Bilinen iki fark düzeltilir; başka bir fark varsa None döner ve ayet
+    atlanır:
+
+    1. Hurûf-ı mukattaa (الٓر, الٓمٓر...): hizalayıcı harfleri ayrı parçalar
+       sayıyor, sesi ilk parçaya verip kalanları sıfır uzunlukta ilk
+       kelimenin hemen arkasına bırakıyor. O sıfır uzunluklu parçalar atılır.
+    2. Yazım farkı (bkz. _JOINED_IN_ALIGNER, _SPLIT_IN_ALIGNER): hizalayıcının
+       tek saydığı iki kelimede süre ikiye bölünür, iki saydığı tek kelimede
+       iki parça birleştirilir.
+    """
+    seq = list(seq)
+    letters = [_letters(w) for w in words]
+
+    # 1. Mukattaa: ilk kelimenin ardındaki sıfır uzunluklu parçalar.
+    while len(seq) > len(words) and len(seq) > 1 and seq[1][0] == seq[1][1]:
+        start, _ = seq[0]
+        seq[0] = (start, seq[1][1])
+        del seq[1]
+
+    # 2. Yazım farkı. Kelimeler sırayla yürünür; hizalama indeksi her
+    # düzeltmede kelime indeksiyle yeniden hizaya gelir.
+    i = 0
+    while i < len(words) and i < len(seq) and len(seq) != len(words):
+        if len(seq) > len(words) and letters[i] in _SPLIT_IN_ALIGNER:
+            if i + 1 < len(seq):
+                seq[i] = (seq[i][0], seq[i + 1][1])
+                del seq[i + 1]
+        elif (
+            len(seq) < len(words)
+            and i + 1 < len(words)
+            and (letters[i], letters[i + 1]) in _JOINED_IN_ALIGNER
+        ):
+            start, end = seq[i]
+            mid = (start + end) // 2
+            seq[i:i + 1] = [(start, mid), (mid, end)]
+            i += 1
+        i += 1
+
+    return seq if len(seq) == len(words) else None
 
 
 def main():

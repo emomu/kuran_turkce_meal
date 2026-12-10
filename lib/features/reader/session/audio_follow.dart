@@ -52,6 +52,12 @@ mixin AudioFollowMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
   /// Kullanıcı kaydırmasından sonra takibi geri açan zamanlayıcı.
   Timer? _resumeTimer;
 
+  /// Liste öğelerinin boyları; ekranın hemen dışındaki ayete tek hamlede
+  /// kayabilmek için. Ekran liste öğelerini `followExtents.wrap` ile sarar,
+  /// liste baştan kurulunca (sure/gün değişince) `followExtents.clear()`
+  /// çağırır.
+  final followExtents = ItemExtents();
+
   @override
   void dispose() {
     _resumeTimer?.cancel();
@@ -186,6 +192,7 @@ mixin AudioFollowMixin<T extends ConsumerStatefulWidget> on ConsumerState<T> {
       positions: followPositions,
       index: index,
       itemCount: itemCount,
+      extents: followExtents,
     ).whenComplete(() {
       if (mounted) _isAutoScrolling = false;
     });

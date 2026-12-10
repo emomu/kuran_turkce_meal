@@ -308,6 +308,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (!mounted) return;
     setState(() {
       _surahNumber = next.number;
+      followExtents.clear();
       _focusedAyahNumber = null;
       _isAdvancing = false;
     });
@@ -349,6 +350,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
     if (!mounted) return;
     setState(() {
       _surahNumber = previous.number;
+      followExtents.clear();
       _focusedAyahNumber = null;
       _isAdvancing = false;
     });
@@ -545,7 +547,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                                 Insets.xl +
                                 _fabClearance,
                           ),
-                          itemBuilder: (context, index) {
+                          itemBuilder: followExtents.wrap((context, index) {
                             if (index == 0) {
                               return _SurahHeader(
                                 surah: data.surah,
@@ -615,7 +617,7 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen>
                               key: _firstAyahKey,
                               child: tile,
                             );
-                          },
+                          }),
                         ),
                       ),
                     ),

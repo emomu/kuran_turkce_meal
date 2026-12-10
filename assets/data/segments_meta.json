@@ -6,32 +6,32 @@
     {
       "id": "alafasy",
       "source": "Alafasy_128kbps",
-      "ayahCount": 6226,
-      "coverage": 99.84
+      "ayahCount": 6235,
+      "coverage": 99.98
     },
     {
       "id": "husary",
       "source": "Husary_64kbps",
-      "ayahCount": 6227,
-      "coverage": 99.86
+      "ayahCount": 6236,
+      "coverage": 100.0
     },
     {
       "id": "abdulbasit",
       "source": "Abdul_Basit_Murattal_64kbps",
-      "ayahCount": 6225,
-      "coverage": 99.82
+      "ayahCount": 6234,
+      "coverage": 99.97
     },
     {
       "id": "sudais",
       "source": "Abdurrahmaan_As-Sudais_192kbps",
-      "ayahCount": 6229,
-      "coverage": 99.89
+      "ayahCount": 6236,
+      "coverage": 100.0
     },
     {
       "id": "minshawi",
       "source": "Minshawy_Murattal_128kbps",
-      "ayahCount": 6223,
-      "coverage": 99.79
+      "ayahCount": 6233,
+      "coverage": 99.95
     }
   ]
 }
