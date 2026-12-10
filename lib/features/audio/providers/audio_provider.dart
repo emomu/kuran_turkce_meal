@@ -12,6 +12,7 @@ import '../../../data/models/reciter.dart';
 import '../../../data/models/surah.dart';
 import '../../settings/providers/preferences_provider.dart';
 import '../../reader/providers/reader_provider.dart';
+import '../data/media_artwork.dart';
 
 /// Tilavet oynatıcısının durumu.
 ///
@@ -217,6 +218,7 @@ class AudioNotifier extends StateNotifier<AudioState> {
 
     try {
       await _ensureSession();
+      final artUri = await MediaArtwork.uri();
 
       final queue = <({int surah, int ayah})>[];
       final sources = <AudioSource>[];
@@ -239,6 +241,7 @@ class AudioNotifier extends StateNotifier<AudioState> {
               title: e.surahName,
               album: 'common.verse'.tr(args: ['${e.ayah}']),
               artist: reciter.name,
+              artUri: artUri,
             ),
           ),
         );

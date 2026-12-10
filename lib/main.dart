@@ -37,6 +37,10 @@ Future<void> main() async {
     // Bildirim, ses duraklatıldığında da durur: kullanıcı okumaya döndüğünde
     // bildirim çubuğunda asılı kalan bir denetim istemez.
     androidStopForegroundOnPause: true,
+    // Bildirim çubuğundaki küçük ikon tek renkli olmalı; renkli uygulama
+    // ikonu Android'de beyaz bir kareye dönüşür. (Kaynak küçültmede
+    // silinmesin diye res/raw/keep.xml'de korunur.)
+    androidNotificationIcon: 'drawable/ic_notification',
   );
 
   // Tercihler açılışta okunur ve sağlayıcıya enjekte edilir; böylece ilk kare

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kaynak küçültme yalnızca koddan doğrudan başvurulan kaynakları tutar.
+     Bildirim ikonu (tilavet ve günlük ayet) Dart tarafından adıyla
+     verildiği için korunur. -->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@drawable/ic_notification" />

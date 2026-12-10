@@ -60,7 +60,9 @@ class DailyAyahNotifications {
       tz.setLocalLocation(tz.local);
 
       const settings = InitializationSettings(
-        android: AndroidInitializationSettings('@mipmap/ic_launcher'),
+        // Bildirim çubuğu ikonu tek renkli olmalı; renkli uygulama ikonu
+        // düz Android'de beyaz bir kareye dönüşür.
+        android: AndroidInitializationSettings('@drawable/ic_notification'),
         // İzin açılışta değil, kullanıcı bildirimi açtığında istenir.
         iOS: DarwinInitializationSettings(
           requestAlertPermission: false,
