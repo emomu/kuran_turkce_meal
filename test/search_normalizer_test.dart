@@ -49,6 +49,43 @@ void main() {
       expect(ranges.first, (0, 8));
     });
 
+    // Normalleştirme kesme işaretlerini düşürür; aralıklar yine de ham
+    // metindeki kelimenin tam üstüne düşmeli (aramada "para" vurgusu "aç p"
+    // ya da "par" gibi kayıyordu).
+    List<String> highlighted(String text, String query) => [
+          for (final (s, e) in SearchNormalizer.matchRanges(text, query))
+            text.substring(s, e),
+        ];
+
+    test('kesme işaretleri vurguyu kaydırmaz', () {
+      expect(
+        highlighted(
+          "O'nu inkâr edenlerin ilki olmayın; âyetlerimi birkaç paraya satmayın.",
+          'para',
+        ),
+        ['para'],
+      );
+      expect(
+        highlighted("Allah'a verdikleri sözü az bir paraya değişenler", 'para'),
+        ['para'],
+      );
+    });
+
+    test('birden çok kesme işaretinden sonra da doğru yeri bulur', () {
+      expect(
+        highlighted("Allah'ın, O'nun ve Rabb'in ʿadâleti", 'adalet'),
+        ['adâlet'],
+      );
+    });
+
+    test('şapkalı harfle biten eşleşmede harfi tamamen kapsar', () {
+      expect(highlighted("O'na îmân edin", 'iman'), ['îmân']);
+    });
+
+    test('Türkçe büyük harfler ham metinle hizalı kalır', () {
+      expect(highlighted("İSRAİL'in IŞIĞI", 'ışığı'), ['IŞIĞI']);
+    });
+
     test('eşleşme yoksa boş döner', () {
       expect(SearchNormalizer.matchRanges('selam', 'melek'), isEmpty);
     });

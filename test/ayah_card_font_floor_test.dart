@@ -31,7 +31,7 @@ void main() {
   setUpAll(() async {
     await _font('Inter', 'assets/fonts/Inter.ttf');
     await _font('SourceSerif4', 'assets/fonts/SourceSerif4.ttf');
-    await _font('UthmanicHafs', 'assets/fonts/UthmanicHafs.ttf');
+    await _font('KuranNaskh', 'assets/fonts/KuranNaskh-Regular.ttf');
     ayahs =
         (jsonDecode(File('assets/data/ayahs.json').readAsStringSync()) as List)
             .cast<Map<String, Object?>>();

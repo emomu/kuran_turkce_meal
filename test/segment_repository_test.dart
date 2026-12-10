@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/foundation.dart';
@@ -16,7 +17,7 @@ void main() {
 
   /// Gerçek asset dosyasını okur. Test ortamında `rootBundle` proje
   /// asset'lerini görmediği için dosya doğrudan diskten verilir.
-  final bundle = _FileBundle('assets/data/segments.bin');
+  final bundle = _FileBundle();
 
   late SegmentRepository repo;
 
@@ -38,11 +39,7 @@ void main() {
         surahNumber: 1,
         ayahNumber: 1,
       );
-      expect(
-        segments,
-        isNotNull,
-        reason: '${reciter.id} için zamanlama yok',
-      );
+      expect(segments, isNotNull, reason: '${reciter.id} için zamanlama yok');
     }
   });
 
@@ -108,11 +105,7 @@ void main() {
       isNull,
     );
     expect(
-      repo.segmentsFor(
-        reciterId: 'alafasy',
-        surahNumber: 1,
-        ayahNumber: 999,
-      ),
+      repo.segmentsFor(reciterId: 'alafasy', surahNumber: 1, ayahNumber: 999),
       isNull,
     );
   });
@@ -140,17 +133,140 @@ void main() {
     );
   });
 
+  group('ekrandaki metne eşleme', () {
+    // Zamanlama Medine metninin kelime sırasıyla tutulur, ekrandaki metin
+    // Diyanet imlasındadır (bkz. tool/import_diyanet_arabic.py).
+    test('kelime sırası aynı olan ayette eşleme birebirdir', () {
+      expect(repo.displayWords(surahNumber: 36, ayahNumber: 6, wordIndex: 3), (
+        first: 3,
+        last: 3,
+      ));
+    });
+
+    test('ayrı yazılan nida edatı iki ekran kelimesini birlikte vurgular', () {
+      // Bakara 21: "يَٰٓأَيُّهَا" (Medine, tek kelime) = "یَٓا اَیُّهَا".
+      expect(repo.displayWords(surahNumber: 2, ayahNumber: 21, wordIndex: 0), (
+        first: 0,
+        last: 1,
+      ));
+      // Sonraki kelimeler bir kayar: Medine'nin 1. kelimesi ekranda 2.
+      expect(repo.displayWords(surahNumber: 2, ayahNumber: 21, wordIndex: 1), (
+        first: 2,
+        last: 2,
+      ));
+    });
+
+    test('birleşik yazılan kelimede iki zamanlama kelimesi aynı yere düşer', () {
+      // Enfâl 29'un sonu: "ذُو ٱلۡفَضۡلِ" (Medine, iki kelime) = "ذُوالْفَضْلِ".
+      final a = repo.displayWords(
+        surahNumber: 8,
+        ayahNumber: 29,
+        wordIndex: 15,
+      );
+      final b = repo.displayWords(
+        surahNumber: 8,
+        ayahNumber: 29,
+        wordIndex: 16,
+      );
+      expect(a, b);
+    });
+
+    test('dokunulan ekran kelimesi doğru zamanlama kelimesine döner', () {
+      // Ekranda iki kelime olan nida edatının ikisi de aynı tilavet kelimesi.
+      expect(
+        repo.timingWordFor(surahNumber: 2, ayahNumber: 21, displayWord: 0),
+        0,
+      );
+      expect(
+        repo.timingWordFor(surahNumber: 2, ayahNumber: 21, displayWord: 1),
+        0,
+      );
+      expect(
+        repo.timingWordFor(surahNumber: 2, ayahNumber: 21, displayWord: 2),
+        1,
+      );
+      // Birleşik kelime: ilk zamanlama kelimesinden başlar.
+      final merged = repo.displayWords(
+        surahNumber: 8,
+        ayahNumber: 29,
+        wordIndex: 15,
+      );
+      expect(
+        repo.timingWordFor(
+          surahNumber: 8,
+          ayahNumber: 29,
+          displayWord: merged.first,
+        ),
+        15,
+      );
+      // Tabloda olmayan ayette birebir.
+      expect(
+        repo.timingWordFor(surahNumber: 36, ayahNumber: 6, displayWord: 3),
+        3,
+      );
+    });
+
+    test('kelimenin başlangıç zamanı ayet içinde artar', () {
+      final ayah = repo.segmentsFor(
+        reciterId: 'alafasy',
+        surahNumber: 1,
+        ayahNumber: 1,
+      )!;
+      final starts = [for (var w = 0; w < 4; w++) ayah.startOf(w)!];
+      for (var i = 1; i < starts.length; i++) {
+        expect(starts[i], greaterThan(starts[i - 1]));
+      }
+      expect(ayah.startOf(99), isNull);
+    });
+
+    test('her eşleme ekrandaki metnin sınırları içinde ve sıralı', () {
+      final display = _displayWordCounts();
+      final medina = _medinaWordCounts();
+      final map =
+          (jsonDecode(File('assets/data/word_map.json').readAsStringSync())
+              as Map<String, dynamic>);
+      expect(map, isNotEmpty);
+
+      for (final MapEntry(:key, :value) in map.entries) {
+        final rows = (value as List).cast<List<dynamic>>();
+        expect(
+          rows,
+          hasLength(medina[key]),
+          reason: '$key Medine kelime sayısı',
+        );
+        var previous = 0;
+        for (final row in rows) {
+          final words = row.cast<int>();
+          expect(
+            words.first,
+            greaterThanOrEqualTo(previous),
+            reason: '$key sırası geri gidiyor',
+          );
+          expect(
+            words.last,
+            lessThan(display[key]!),
+            reason: '$key sınır dışı',
+          );
+          previous = words.first;
+        }
+      }
+
+      // Tabloda olmayan ayetlerde iki metin aynı sayıda kelime taşımalı;
+      // yoksa birebir eşleme varsayımı yanlış olurdu.
+      for (final key in display.keys) {
+        if (map.containsKey(key)) continue;
+        expect(display[key], medina[key], reason: '$key kelime sayısı ayrıştı');
+      }
+    });
+  });
+
   test('paket yoksa vurgu kapanır, istisna atılmaz', () async {
-    final missing = SegmentRepository(bundle: _FileBundle('yok/olmayan.bin'));
+    final missing = SegmentRepository(bundle: _FileBundle('yok/'));
     await missing.load();
 
     expect(missing.isAvailable, isFalse);
     expect(
-      missing.segmentsFor(
-        reciterId: 'alafasy',
-        surahNumber: 1,
-        ayahNumber: 1,
-      ),
+      missing.segmentsFor(reciterId: 'alafasy', surahNumber: 1, ayahNumber: 1),
       isNull,
     );
   });
@@ -201,16 +317,41 @@ int _startOf(AyahSegments segments, int index) {
 }
 
 /// Testte gerçek dosyayı okuyan basit bir bundle.
+/// "sure:ayet" -> ekrandaki (Diyanet) metnin kelime sayısı.
+Map<String, int> _displayWordCounts() => _wordCounts('assets/data/ayahs.json');
+
+/// "sure:ayet" -> zamanlamanın dayandığı Medine metninin kelime sayısı.
+Map<String, int> _medinaWordCounts() => _wordCounts('tool/arabic_medina.json');
+
+Map<String, int> _wordCounts(String path) {
+  final rows = (jsonDecode(File(path).readAsStringSync()) as List)
+      .cast<Map<String, dynamic>>();
+  final counts = <String, int>{};
+  for (final a in rows) {
+    final lines = (a['arabic'] as String? ?? '').split('\n');
+    for (var i = 0; i < lines.length; i++) {
+      counts['${a['surah_number']}:${(a['ayah_number'] as int) + i}'] = lines[i]
+          .split(' ')
+          .where((w) => w.isNotEmpty)
+          .length;
+    }
+  }
+  return counts;
+}
+
 class _FileBundle extends CachingAssetBundle {
-  _FileBundle(this.path);
+  /// [prefix] verilirse asset'ler o klasörde aranır (yok sayılan paket
+  /// senaryosu için).
+  _FileBundle([this.prefix = '']);
 
-  final String path;
+  final String prefix;
 
+  /// Asset anahtarı proje köküne göre yoldur; dosya doğrudan okunur.
   @override
   Future<ByteData> load(String key) async {
-    final file = File(path);
+    final file = File('$prefix$key');
     if (!file.existsSync()) {
-      throw FlutterError('Asset bulunamadı: $path');
+      throw FlutterError('Asset bulunamadı: $key');
     }
     return ByteData.sublistView(await file.readAsBytes());
   }

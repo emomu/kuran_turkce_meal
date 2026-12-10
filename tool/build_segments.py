@@ -22,7 +22,7 @@ tool/segments_data/<kari>.json
           https://github.com/cpfair/quran-align/releases/download/release-2016-11-24/quran-align-data-2016-11-24.zip
         unzip -o /tmp/quran-align.zip -d tool/segments_data/
 
-assets/data/ayahs.json
+tool/arabic_medina.json
     Uygulamanın ayet verisi; kelime hizalaması buna göre yapılır.
 
 Çıktı
@@ -75,7 +75,10 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 DATA = os.path.join(HERE, 'segments_data')
-AYAHS = os.path.join(ROOT, 'assets', 'data', 'ayahs.json')
+# Kelime sırası Medine metnine göredir (ses zamanlaması ve kök çözümlemesi
+# o metinle üretilir). Ekrandaki Diyanet metni ayrı tutulur; eşleme için
+# bkz. tool/import_diyanet_arabic.py.
+AYAHS = os.path.join(ROOT, 'tool', 'arabic_medina.json')
 OUT_BIN = os.path.join(ROOT, 'assets', 'data', 'segments.bin')
 OUT_META = os.path.join(ROOT, 'assets', 'data', 'segments_meta.json')
 

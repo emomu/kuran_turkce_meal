@@ -120,10 +120,7 @@ class DayDownloadSheet extends ConsumerWidget {
                 ),
               ),
               const SizedBox(height: Insets.sm),
-              Text(
-                'audio.sourceNote'.tr(),
-                style: theme.textTheme.bodySmall,
-              ),
+              Text('audio.sourceNote'.tr(), style: theme.textTheme.bodySmall),
 
               if (ref.watch(isOnMobileDataProvider).valueOrNull ?? false) ...[
                 const SizedBox(height: Insets.sm),

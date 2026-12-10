@@ -16,25 +16,30 @@ abstract final class AppTypography {
   static const String _serif = 'SourceSerif4';
   static const String _sans = 'Inter';
 
-  /// Kur'an metninin yüzü: Kral Fahd Kur'an Basım Kompleksi'nin resmi
-  /// mushaf hattı.
+  /// Kur'an metninin yüzü: Kuran Naskh — Scheherazade New'den (SIL, OFL)
+  /// türetildi, harekeler Türk mushafındaki gibi aynı hizaya kaldırıldı
+  /// (bkz. `tool/build_arabic_font.py`).
   ///
-  /// Font metindeki yuvarlak tenvinleri (U+08F0–08F2) taşımıyordu; 2010
-  /// yapımı, o işaretler Unicode'a 2012'de eklendi. Metin bu yüzden
-  /// `tool/normalize_tanween.py` ile standart tenvinlere çevrildi ve font
-  /// artık metni eksiksiz kapsıyor.
-  static const String _arabic = 'UthmanicHafs';
+  /// Metin Türkiye'de basılan Diyanet mushafının imlasındadır (bkz.
+  /// `tool/import_diyanet_arabic.py`): esre-i memdude, secâvend, sessiz
+  /// harf halkası gibi Türk mushafı işaretleri standart Unicode ile yazılır
+  /// ve bu font hepsini kapsar. Önceki yüz (KFGQPC Uthmanic Hafs) Medine
+  /// imlası içindi; Diyanet'in kendi fontu yeniden dağıtıma kapalıdır.
+  static const String _arabic = 'KuranNaskh';
 
   /// Mushaf yüzünün punto çarpanı.
   ///
   /// Her font aynı punto değerinde aynı büyüklükte çizilmez; harflerin
-  /// birim kareye göre oranı fonttan fonta değişir. Bu yüzün oranı 1.76,
-  /// bir önceki yüzünki 2.45'ti — çarpansız metin belirgin biçimde küçük
-  /// kalır ve koyu zeminde silikleşir.
+  /// birim kareye göre oranı fonttan fonta değişir. Çarpansız Arapça metin
+  /// meal metninin yanında belirgin biçimde küçük kalır.
+  ///
+  /// Bu yüzün harfleri önceki yüzden yaklaşık %11 büyük (elif boyu
+  /// 0.705 / 0.636 em); çarpan 1.46'dan buna göre indirildi ki ekrandaki
+  /// büyüklük değişmesin.
   ///
   /// Kullanıcının punto tercihinin yerine geçmez, onunla çarpılır:
   /// ayarlardaki ölçek anlamını korur.
-  static const double _arabicScale = 1.46;
+  static const double _arabicScale = 1.32;
 
   /// Arapça ayet metni için mushaf yüzü.
   ///
@@ -148,11 +153,7 @@ abstract final class AppTypography {
         weight: FontWeight.w600,
         letterSpacing: -0.1,
       ),
-      labelMedium: ui(
-        fontSize: 13,
-        color: inkMuted,
-        weight: FontWeight.w500,
-      ),
+      labelMedium: ui(fontSize: 13, color: inkMuted, weight: FontWeight.w500),
       labelSmall: ui(
         fontSize: 11,
         color: inkMuted,

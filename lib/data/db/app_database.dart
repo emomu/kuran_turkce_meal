@@ -28,7 +28,15 @@ class AppDatabase {
   /// kullanıcı güncellemeden sonra eski veriyi görmeye devam eder.
   ///
   /// 2: İngilizce meal ve sure adları eklendi.
-  static const _schemaVersion = 3;
+  /// 4: Arapça metne açık (idgam/ihfa) tenvinler geri kondu (geliştirme
+  ///    sürümü; yayımlanmadı).
+  /// 5: Arapça metin Diyanet mushafı imlasına geçti (bkz.
+  ///    `tool/import_diyanet_arabic.py`).
+  static const _schemaVersion = 5;
+
+  /// Testlerin paketlenen veriyle sürümü karşılaştırabilmesi için.
+  @visibleForTesting
+  static int get schemaVersion => _schemaVersion;
 
   Database? _db;
 

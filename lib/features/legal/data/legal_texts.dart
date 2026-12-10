@@ -428,6 +428,12 @@ $contactEmail
 Kur'an-ı Kerim'in Arapça metni telif hakkı konusu değildir ve serbestçe
 kullanılabilir.
 
+Uygulamadaki Arapça metin, Türkiye'de basılan Diyanet İşleri Başkanlığı
+mushafının imlasındadır. Metin, Diyanet'in mushaf verisinden
+(kuran.diyanet.gov.tr) derlenip basılı mushafla karşılaştırılan
+**alperenugus/Kuran** veri setinden alınmıştır (github.com/alperenugus/Kuran,
+Creative Commons Atıf 4.0 / CC BY 4.0).
+
 ## Meal metinleri
 
 Uygulamadaki Türkçe ve İngilizce meal metinleri, hak sahiplerine ait
@@ -449,8 +455,10 @@ kaynağın belirtilmesini şart koşar.
 
 ## Yazı tipleri
 
-Arayüz ve okuma metni için kullanılan yazı tipleri (Inter, Source Serif 4)
-SIL Open Font License altında dağıtılmaktadır.
+Arayüz, okuma metni ve Arapça metin için kullanılan yazı tipleri (Inter,
+Source Serif 4, Kuran Naskh) SIL Open Font License altında
+dağıtılmaktadır. Kuran Naskh, SIL Global'in Scheherazade New yazı tipinden
+türetilmiş, harekeleri Türk mushafı hizasına göre düzenlenmiş bir sürümdür.
 
 ## Açık kaynak bileşenler
 
@@ -466,6 +474,13 @@ bölümünde listelenir.
 
 The Arabic text of the Qur'an is not subject to copyright and may be used
 freely.
+
+The Arabic text in this app follows the orthography of the mushaf printed
+in Türkiye by the Presidency of Religious Affairs (Diyanet). It is taken
+from the **alperenugus/Kuran** dataset (github.com/alperenugus/Kuran), which
+is compiled from Diyanet's mushaf data (kuran.diyanet.gov.tr) and checked
+against the printed mushaf, licensed under Creative Commons Attribution 4.0
+(CC BY 4.0).
 
 ## Translation texts
 
@@ -488,8 +503,10 @@ attribution.
 
 ## Typefaces
 
-The typefaces used for the interface and reading text (Inter, Source Serif
-4) are distributed under the SIL Open Font License.
+The typefaces used for the interface, the reading text and the Arabic text
+(Inter, Source Serif 4, Kuran Naskh) are distributed under the SIL Open
+Font License. Kuran Naskh is a modified version of Scheherazade New by SIL
+Global, with marks aligned in the style of the Turkish mushaf.
 
 ## Open source components
 

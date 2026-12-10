@@ -143,7 +143,10 @@ struct DailyAyahWidgetView: View {
                         .multilineTextAlignment(.center)
                         .lineSpacing(family == .systemLarge ? 6 : 2)
                         .lineLimit(arabicLines)
-                        .minimumScaleFactor(0.7)
+                        // En fazla %30 küçülür, ama 11 pt'nin altına inmez.
+                        .minimumScaleFactor(
+                            max(0.7, WidgetTheme.minimumTextSize / arabicSize)
+                        )
                         .environment(\.layoutDirection, .rightToLeft)
                         .frame(maxWidth: .infinity)
                         // Arapça önce yerleşir; sığmayan kısım mealden
@@ -198,7 +201,9 @@ struct DailyAyahWidgetView: View {
 
     /// Arapça punto. Hafs hattı aynı puntoda Latin harflerinden küçük
     /// göründüğü için mealden büyük tutulur.
-    private var arabicSize: CGFloat { family == .systemLarge ? 26 : 16 }
+    /// Kuran Naskh'ın harfleri önceki mushaf yüzünden ~%11 büyük; boyut
+    /// buna göre küçültüldü ki ekrandaki büyüklük değişmesin.
+    private var arabicSize: CGFloat { family == .systemLarge ? 23 : 14.5 }
 
     private var arabicLines: Int { family == .systemLarge ? 6 : 2 }
 

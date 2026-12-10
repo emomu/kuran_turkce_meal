@@ -92,16 +92,18 @@ class SurahDownloadNotifier extends StateNotifier<AudioDownload> {
     );
 
     try {
-      await _ref.read(audioRepositoryProvider).downloadSurah(
-        reciter: _ref.read(selectedReciterProvider),
-        surahNumber: _surahNumber,
-        ayahCount: ayahCount,
-        isCancelled: () => _cancelled || !mounted,
-        onProgress: (completed) {
-          if (!mounted) return;
-          state = state.copyWith(completedAyahs: completed);
-        },
-      );
+      await _ref
+          .read(audioRepositoryProvider)
+          .downloadSurah(
+            reciter: _ref.read(selectedReciterProvider),
+            surahNumber: _surahNumber,
+            ayahCount: ayahCount,
+            isCancelled: () => _cancelled || !mounted,
+            onProgress: (completed) {
+              if (!mounted) return;
+              state = state.copyWith(completedAyahs: completed);
+            },
+          );
 
       if (!mounted) return false;
 
@@ -137,10 +139,9 @@ class SurahDownloadNotifier extends StateNotifier<AudioDownload> {
   /// Surenin ses dosyalarını siler.
   Future<void> delete() async {
     _cancelled = true;
-    await _ref.read(audioRepositoryProvider).deleteSurah(
-      _ref.read(selectedReciterProvider),
-      _surahNumber,
-    );
+    await _ref
+        .read(audioRepositoryProvider)
+        .deleteSurah(_ref.read(selectedReciterProvider), _surahNumber);
     if (!mounted) return;
     state = AudioDownload(
       surahNumber: _surahNumber,
@@ -150,11 +151,10 @@ class SurahDownloadNotifier extends StateNotifier<AudioDownload> {
 }
 
 final surahDownloadProvider =
-    StateNotifierProvider.family<
-      SurahDownloadNotifier,
-      AudioDownload,
-      int
-    >((ref, surahNumber) {
+    StateNotifierProvider.family<SurahDownloadNotifier, AudioDownload, int>((
+      ref,
+      surahNumber,
+    ) {
       // Kari değişince indirme durumu yeniden sorulmalı; bu bağımlılık
       // notifier'ın yeniden kurulmasını sağlar.
       ref.watch(selectedReciterProvider);
@@ -248,10 +248,10 @@ class AyahSetDownloadNotifier extends StateNotifier<AudioDownload> {
 ///
 /// `autoDispose`: durum yaprağın ömrüyle sınırlı; yaprak kapandığında sıfırlanır
 /// ve sonraki gün temiz bir durumla açılır.
-final ayahSetDownloadProvider = StateNotifierProvider.autoDispose<
-    AyahSetDownloadNotifier, AudioDownload>(
-  AyahSetDownloadNotifier.new,
-);
+final ayahSetDownloadProvider =
+    StateNotifierProvider.autoDispose<AyahSetDownloadNotifier, AudioDownload>(
+      AyahSetDownloadNotifier.new,
+    );
 
 /// Bir ayet kümesinden cihazda bulunmayanların sayısı.
 ///
@@ -259,12 +259,12 @@ final ayahSetDownloadProvider = StateNotifierProvider.autoDispose<
 /// kısmı önceki günlerde inmiş olabilir.
 final missingAyahCountProvider = FutureProvider.autoDispose
     .family<int, List<({int surah, int ayah})>>((ref, entries) async {
-  final reciter = ref.watch(selectedReciterProvider);
-  final missing = await ref
-      .read(audioRepositoryProvider)
-      .missingAyahs(reciter, entries);
-  return missing.length;
-});
+      final reciter = ref.watch(selectedReciterProvider);
+      final missing = await ref
+          .read(audioRepositoryProvider)
+          .missingAyahs(reciter, entries);
+      return missing.length;
+    });
 
 /// Bu kari için indirilmiş surelerin numaraları. Ayarlar ekranı bunu listeler.
 final downloadedSurahsProvider = FutureProvider<Set<int>>((ref) {

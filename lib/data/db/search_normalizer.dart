@@ -37,25 +37,45 @@ abstract final class SearchNormalizer {
   };
 
   /// Metni arama biçimine indirger.
+  ///
+  /// Sık çağrıldığı için (kök verisi, sorgular) indeks haritası tutmaz;
+  /// haritaya yalnızca [matchRanges] ihtiyaç duyar.
   static String normalize(String input) {
     final buffer = StringBuffer();
+    for (final rune in input.runes) {
+      buffer.write(_normalizeChar(String.fromCharCode(rune)));
+    }
+    return buffer.toString();
+  }
 
+  /// Tek bir karakterin arama biçimi. Kesme işaretlerinde boş döner;
+  /// küçültme bazı harflerde uzunluğu değiştirebilir.
+  static String _normalizeChar(String ch) =>
+      _diacriticFolding[ch] ?? _turkishLowercase[ch] ?? ch.toLowerCase();
+
+  /// Normalleştirilmiş metni, her karakterinin ham metinde nereden geldiğiyle
+  /// birlikte üretir. `starts[i]`/`ends[i]`: normal metnin i. karakterini
+  /// doğuran ham karakterin UTF-16 sınırları.
+  static ({String text, List<int> starts, List<int> ends}) _normalizeMapped(
+      String input) {
+    final buffer = StringBuffer();
+    final starts = <int>[];
+    final ends = <int>[];
+
+    var offset = 0;
     for (final rune in input.runes) {
       final ch = String.fromCharCode(rune);
-
-      // Önce şapka/kesme işareti sadeleştirmesi.
-      final folded = _diacriticFolding[ch];
-      if (folded != null) {
-        buffer.write(folded);
-        continue;
+      final out = _normalizeChar(ch);
+      final end = offset + ch.length;
+      buffer.write(out);
+      for (var i = 0; i < out.length; i++) {
+        starts.add(offset);
+        ends.add(end);
       }
-
-      // Sonra Türkçe küçültme.
-      final lowered = _turkishLowercase[ch];
-      buffer.write(lowered ?? ch.toLowerCase());
+      offset = end;
     }
 
-    return buffer.toString();
+    return (text: buffer.toString(), starts: starts, ends: ends);
   }
 
   /// Aramada göz ardı edilen bağlaç ve edatlar.
@@ -138,11 +158,12 @@ abstract final class SearchNormalizer {
   /// Sonuç listesinde eşleşen kelimeleri kalın göstermek için, ham metinde
   /// vurgulanacak aralıkları bulur.
   ///
-  /// Normalleştirme karakter sayısını koruyacak şekilde yapıldığı için
-  /// (tek istisna kesme işaretleri) indeksler ham metinle hizalanır; kısa
-  /// kaymalar vurguyu bir harf kaydırabilir, sonucu bozmaz.
+  /// Eşleşme normalleştirilmiş metinde aranır, ama dönen aralıklar *ham*
+  /// metnin indeksleridir: normalleştirme kesme işaretlerini düşürdüğü için
+  /// ("Allah'a", "O'nu") iki metnin indeksleri birebir örtüşmez.
   static List<(int start, int end)> matchRanges(String text, String query) {
-    final normalizedText = normalize(text);
+    final mapped = _normalizeMapped(text);
+    final normalizedText = mapped.text;
     final words = normalize(query)
         .split(RegExp(r'[^\p{L}\p{N}]+', unicode: true))
         .where((w) => w.length >= 2)
@@ -155,7 +176,12 @@ abstract final class SearchNormalizer {
       while (true) {
         final index = normalizedText.indexOf(word, from);
         if (index == -1) break;
-        ranges.add((index, index + word.length));
+        // Normal metindeki aralığı ham metne çevir: ilk karakterin başı,
+        // son karakterin sonu (şapkalı harf de tamamen kapsansın).
+        ranges.add((
+          mapped.starts[index],
+          mapped.ends[index + word.length - 1],
+        ));
         from = index + word.length;
       }
     }

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/services.dart';
@@ -16,6 +17,10 @@ class AyahSegments {
   final Int32List _ends;
 
   int get wordCount => _starts.length;
+
+  /// [wordIndex]. kelimenin başladığı an (milisaniye); sınır dışıysa null.
+  int? startOf(int wordIndex) =>
+      wordIndex >= 0 && wordIndex < _starts.length ? _starts[wordIndex] : null;
 
   /// Verilen ana denk gelen kelimenin sırası; hiçbiri değilse null.
   ///
@@ -59,6 +64,9 @@ class SegmentRepository {
   final AssetBundle _bundle;
 
   static const _assetPath = 'assets/data/segments.bin';
+
+  /// Zamanlamanın kelime sırası -> ekrandaki metnin kelime sırası.
+  static const _wordMapPath = 'assets/data/word_map.json';
   static const _magic = 0x51534547; // 'QSEG'
   static const _supportedVersion = 1;
 
@@ -80,6 +88,15 @@ class SegmentRepository {
   String? _cachedReciterId;
 
   bool _loadFailed = false;
+
+  /// "sure:ayet" -> zamanlama kelimesi başına ekrandaki kelime sıraları.
+  ///
+  /// Zamanlama Medine metninin kelime sırasıyla üretilir; ekrandaki metin
+  /// ise Diyanet mushafı imlasındadır ve 398 ayette kelimeyi farklı böler
+  /// (Medine'de tek kelime olan "يَٰٓأَيُّهَا" Diyanet'te "یَٓا اَیُّهَا").
+  /// Yalnızca eşlemenin birebir olmadığı ayetler tutulur; diğerlerinde sıra
+  /// aynıdır. Bkz. `tool/import_diyanet_arabic.py`.
+  Map<String, List<List<int>>> _wordMap = const {};
 
   /// Paket okunmuşsa true. Yükleme başarısızsa uygulama kelime vurgusunu
   /// sessizce kapatır; tilavet çalmaya devam eder.
@@ -121,11 +138,73 @@ class SegmentRepository {
         );
       }
 
+      _wordMap = await _loadWordMap();
       _data = bytes;
     } catch (_) {
       // Asset yoksa ya da okunamıyorsa vurgu kapalı kalır.
       _loadFailed = true;
     }
+  }
+
+  /// Eşleme tablosunu okur. Okunamazsa boş tablo döner: vurgu çoğu ayette
+  /// yine doğru yere düşer, yalnızca kelimeyi farklı bölen ayetlerde kayar.
+  /// Zamanlama paketinin kendisi bu yüzden kapatılmaz.
+  Future<Map<String, List<List<int>>>> _loadWordMap() async {
+    try {
+      final raw =
+          jsonDecode(await _bundle.loadString(_wordMapPath))
+              as Map<String, dynamic>;
+      return {
+        for (final MapEntry(:key, :value) in raw.entries)
+          key: [
+            for (final words in value as List)
+              [for (final w in words as List) w as int],
+          ],
+      };
+    } catch (_) {
+      return const {};
+    }
+  }
+
+  /// Zamanlamadaki [wordIndex]. kelimenin ekrandaki metinde kapladığı
+  /// kelimeler: ilk ve son sıra (ikisi dahil).
+  ///
+  /// Çoğu ayette ikisi de [wordIndex]'tir. Nida edatı ayrı yazılan
+  /// ayetlerde bir zamanlama kelimesi iki ekran kelimesine ("یَٓا اَیُّهَا"),
+  /// birleşik yazılan ayetlerde iki zamanlama kelimesi aynı ekran
+  /// kelimesine ("ذُوالْفَضْلِ") denk gelir.
+  ({int first, int last}) displayWords({
+    required int surahNumber,
+    required int ayahNumber,
+    required int wordIndex,
+  }) {
+    final words = _wordMap['$surahNumber:$ayahNumber'];
+    if (words == null || wordIndex >= words.length) {
+      return (first: wordIndex, last: wordIndex);
+    }
+    final mapped = words[wordIndex];
+    return (first: mapped.first, last: mapped.last);
+  }
+
+  /// Ekrandaki metnin [displayWord]. kelimesine denk gelen zamanlama
+  /// kelimesi; [displayWords]'ün tersi.
+  ///
+  /// Ayrı yazılan nida edatında ("یَٓا اَیُّهَا") iki ekran kelimesi de aynı
+  /// zamanlama kelimesine düşer; birleşik yazılan kelimede ("ذُوالْفَضْلِ")
+  /// ilk zamanlama kelimesi seçilir, okuma kelimenin başından başlasın diye.
+  int timingWordFor({
+    required int surahNumber,
+    required int ayahNumber,
+    required int displayWord,
+  }) {
+    final words = _wordMap['$surahNumber:$ayahNumber'];
+    if (words == null) return displayWord;
+    var best = 0;
+    for (var i = 0; i < words.length; i++) {
+      if (words[i].contains(displayWord)) return i;
+      if (words[i].first <= displayWord) best = i;
+    }
+    return best;
   }
 
   /// Bir ayetin kelime zamanlamaları; veri yoksa null.

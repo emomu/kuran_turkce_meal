@@ -24,6 +24,7 @@ import '../../roots/widgets/word_picker_sheet.dart';
 import '../../settings/providers/preferences_provider.dart';
 import '../providers/reader_provider.dart';
 import '../widgets/ayah_actions_sheet.dart';
+import '../widgets/arabic_verse_text.dart';
 import '../widgets/ayah_tile.dart';
 import '../widgets/note_editor_sheet.dart';
 import '../widgets/reader_settings_sheet.dart';
@@ -631,6 +632,17 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                               ),
                               onLongPress: () =>
                                   _openActions(context, ayah, data.surah),
+                              // Kelimeye dokunup atlamak yalnızca tilavet
+                              // açıkken çalışır: okurken ekrana dokunmak
+                              // istemeden ses başlatmasın. Başlatmak için
+                              // uzun basıp "Buradan dinle".
+                              onWordTap: audio.isActive
+                                  ? (ayahNumber, word) => _jumpToWord(
+                                      data.surah,
+                                      ayahNumber,
+                                      word,
+                                    )
+                                  : null,
                             );
 
                             // Tanıtım turu ilk ayeti işaret eder. Anahtar
@@ -764,7 +776,11 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
   /// Ses dosyaları cihazda yoksa önce indirme onayı istenir. Sessizce
   /// indirilmez: indirme kullanıcının verisini harcar ve uygulamanın ağa
   /// çıktığı tek an burasıdır.
-  Future<void> _startAudio(Surah surah, {int? fromAyah}) async {
+  Future<void> _startAudio(
+    Surah surah, {
+    int? fromAyah,
+    Duration startAt = Duration.zero,
+  }) async {
     // Dosya kontrolü diskten okunur ve ekran açılır açılmaz bitmiş olmayabilir.
     // Beklenmeseydi indirilmiş bir surede bile indirme yaprağı açılırdı.
     final download = await ref
@@ -802,7 +818,31 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
     await ref.read(playSurahProvider)(
       surah.number,
       fromAyah: fromAyah,
+      startAt: startAt,
       languageCode: context.locale.languageCode,
+    );
+  }
+
+  /// Tilavet sırasında dokunulan kelimeye atlar.
+  ///
+  /// Ayet çalan kuyrukta yoksa (kuyruk daha ileriden başlamış ya da başka
+  /// bir sure çalıyor) dinleme o ayetin o kelimesinden yeniden başlar.
+  Future<void> _jumpToWord(Surah surah, int ayahNumber, int word) async {
+    final audio = ref.read(audioProvider.notifier);
+    final jumped = await audio.seekToWord(
+      surahNumber: surah.number,
+      ayahNumber: ayahNumber,
+      displayWord: word,
+    );
+    if (jumped || !mounted) return;
+    await _startAudio(
+      surah,
+      fromAyah: ayahNumber,
+      startAt: audio.wordStart(
+        surahNumber: surah.number,
+        ayahNumber: ayahNumber,
+        displayWord: word,
+      ),
     );
   }
 
@@ -986,6 +1026,7 @@ class _AyahRow extends ConsumerWidget {
     required this.isFocused,
     required this.isPlaying,
     required this.onLongPress,
+    this.onWordTap,
   });
 
   final Ayah ayah;
@@ -995,21 +1036,34 @@ class _AyahRow extends ConsumerWidget {
   final bool isPlaying;
   final VoidCallback onLongPress;
 
+  /// Tilavet açıkken dokunulan kelimeye atlamak için; ses kapalıyken null.
+  final void Function(int ayahNumber, int word)? onWordTap;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     // Çalmayan ayetler sağlayıcıyı hiç izlemez: `watch` koşullu çağrılamaz
     // ama bu widget çalan ayet dışında sağlayıcıya hiç dokunmadığı için
     // yeniden çizim de istemez.
-    final int? highlightedWord;
+    ({int first, int last})? highlightedWords;
     if (isPlaying) {
       final playing = ref.watch(playingWordProvider).valueOrNull;
-      // Birleşik bloklarda bir öğe birden çok ayeti kapsar ve blok çalarken
-      // okunan ayet değişir; kelime sırası o an okunan ayete aittir.
-      highlightedWord = playing != null && playing.ayahNumber == ayah.ayahNumber
-          ? playing.wordIndex
-          : null;
-    } else {
-      highlightedWord = null;
+      // Birleşik bloklarda (örn. Yâsîn 5-6) bir öğe birden çok ayeti kapsar
+      // ve blok çalarken okunan ayet değişir. Kelime sırası o an okunan
+      // ayete göredir; bloğun metninde o ayet kendi satırındadır, önceki
+      // satırların kelimeleri kadar kaydırılır.
+      final line = playing == null ? -1 : playing.ayahNumber - ayah.ayahNumber;
+      if (playing != null &&
+          line >= 0 &&
+          playing.ayahNumber <= ayah.endAyahNumber) {
+        final offset = ArabicVerseText.wordOffsetOfLine(
+          ayah.arabic ?? '',
+          line,
+        );
+        highlightedWords = (
+          first: playing.firstWord + offset,
+          last: playing.lastWord + offset,
+        );
+      }
     }
 
     return AyahTile(
@@ -1018,7 +1072,8 @@ class _AyahRow extends ConsumerWidget {
       mark: mark,
       isFocused: isFocused,
       isPlaying: isPlaying,
-      highlightedWord: highlightedWord,
+      highlightedWords: highlightedWords,
+      onWordTap: onWordTap,
       onTap: () {},
       onLongPress: onLongPress,
     );

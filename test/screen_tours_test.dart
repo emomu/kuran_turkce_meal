@@ -81,8 +81,7 @@ void main() async {
       expect(find.text('Anladım'), findsOneWidget);
     });
 
-    testWidgets('izlendikten sonra arama alanı kullanılabilir',
-        (tester) async {
+    testWidgets('izlendikten sonra arama alanı kullanılabilir', (tester) async {
       await pumpScreen(tester, const DiscoverScreen());
 
       await tester.tap(find.text('Atla'));
@@ -112,22 +111,14 @@ void main() async {
     ];
 
     testWidgets('ilk açılışta plan ipucu gösterilir', (tester) async {
-      await pumpScreen(
-        tester,
-        const PlansScreen(),
-        overrides: planOverrides,
-      );
+      await pumpScreen(tester, const PlansScreen(), overrides: planOverrides);
 
       expect(find.byType(CoachMarkOverlay), findsOneWidget);
       expect(find.text('Kendi temponuzu seçin'), findsOneWidget);
     });
 
     testWidgets('üç adım sırayla gezilir', (tester) async {
-      await pumpScreen(
-        tester,
-        const PlansScreen(),
-        overrides: planOverrides,
-      );
+      await pumpScreen(tester, const PlansScreen(), overrides: planOverrides);
 
       await tester.tap(find.text('Devam'));
       await tester.pumpAndSettle();
@@ -143,11 +134,7 @@ void main() async {
     });
 
     testWidgets('tur kapanınca plan kartları görünür kalır', (tester) async {
-      await pumpScreen(
-        tester,
-        const PlansScreen(),
-        overrides: planOverrides,
-      );
+      await pumpScreen(tester, const PlansScreen(), overrides: planOverrides);
 
       await tester.tap(find.text('Atla'));
       await tester.pumpAndSettle();
@@ -170,25 +157,28 @@ void main() async {
   });
 
   group('Kök analizi turu', () {
-    // Kök verisi 4 MB'lık bir asset; bir kez yüklenip depo olarak verilir.
-    late RootRepository loadedRepo;
-
-    setUpAll(() async {
-      loadedRepo = RootRepository();
-      await loadedRepo.ensureLoaded();
-    });
+    // Kök verisi 4 MB'lık bir asset; ilk testte gerçek zamanda (`runAsync`)
+    // bir kez yüklenip depo olarak verilir.
+    RootRepository? loadedRepo;
 
     Future<void> pumpRoot(
       WidgetTester tester, {
       Map<String, Object> initialPrefs = const {},
-    }) =>
-        pumpScreen(
-          tester,
-          // خلق — ekran görüntüsündeki kök; 261 yerde geçiyor.
-          const RootDetailScreen(rootArabic: 'خلق'),
-          initialPrefs: initialPrefs,
-          overrides: [rootRepositoryProvider.overrideWithValue(loadedRepo)],
-        );
+    }) async {
+      final repo = loadedRepo ??= RootRepository();
+      // Önceki ekranlar aynı asset'i sahte zamanlı test bölgesinde okumaya
+      // başlamış olabilir; `rootBundle` o bitmeyecek isteği önbellekte tutar
+      // ve sonraki okumalar onu bekleyip asılı kalır. Önbellek temizlenir.
+      rootBundle.evict('assets/data/roots.json');
+      await tester.runAsync(repo.ensureLoaded);
+      await pumpScreen(
+        tester,
+        // خلق — ekran görüntüsündeki kök; 261 yerde geçiyor.
+        const RootDetailScreen(rootArabic: 'خلق'),
+        initialPrefs: initialPrefs,
+        overrides: [rootRepositoryProvider.overrideWithValue(repo)],
+      );
+    }
 
     testWidgets('ilk açılışta kök ipucu gösterilir', (tester) async {
       tester.view.physicalSize = const Size(390, 844);
@@ -215,15 +205,27 @@ void main() async {
       final scrim = tester.getRect(find.byType(CoachMarkOverlay));
       final appBar = tester.getRect(find.byType(AppBar));
 
-      expect(scrim.top, lessThanOrEqualTo(appBar.top),
-          reason: 'karartma üst çubuğun altından başlıyor');
+      expect(
+        scrim.top,
+        lessThanOrEqualTo(appBar.top),
+        reason: 'karartma üst çubuğun altından başlıyor',
+      );
       expect(scrim.bottom, greaterThanOrEqualTo(appBar.bottom));
-      expect(scrim.height, tester.view.physicalSize.height,
-          reason: 'karartma ekranın tamamını kaplamalı');
+      expect(
+        scrim.height,
+        tester.view.physicalSize.height,
+        reason: 'karartma ekranın tamamını kaplamalı',
+      );
     });
 
-    testWidgets('üç adım sırayla gezilir', (tester) async {
+    testWidgets('adımlar sırayla gezilir', (tester) async {
       await pumpRoot(tester);
+
+      // خلق'nin çözümleme verisi var; bu yüzden kökten sonra çözümleme
+      // adımı da gelir (verisi olmayan köklerde bu adım atlanır).
+      await tester.tap(find.text('Devam'));
+      await tester.pumpAndSettle();
+      expect(find.text("Kökün Kuran'daki hayatı"), findsOneWidget);
 
       await tester.tap(find.text('Devam'));
       await tester.pumpAndSettle();
@@ -238,15 +240,14 @@ void main() async {
       expect(find.byType(CoachMarkOverlay), findsNothing);
     });
 
-    testWidgets('tur kapanınca kök ve geçişler görünür kalır',
-        (tester) async {
+    testWidgets('tur kapanınca kök ve geçişler görünür kalır', (tester) async {
       await pumpRoot(tester);
 
       await tester.tap(find.text('Atla'));
       await tester.pumpAndSettle();
 
       expect(find.text('خلق'), findsWidgets);
-      expect(find.text('GEÇTİĞİ AYETLER'), findsOneWidget);
+      expect(find.text('Geçtiği Ayetler'), findsOneWidget);
     });
 
     testWidgets('daha önce izlendiyse hiç açılmaz', (tester) async {
@@ -257,8 +258,7 @@ void main() async {
   });
 
   group('Turlar birbirinden bağımsız', () {
-    testWidgets('arama turunu izlemek planlar turunu kapatmaz',
-        (tester) async {
+    testWidgets('arama turunu izlemek planlar turunu kapatmaz', (tester) async {
       await pumpScreen(
         tester,
         const PlansScreen(),
@@ -278,9 +278,7 @@ void main() async {
       // aracı). Tanıtım uğruna ekran çökmemeli.
       await tester.runAsync(() async {
         await tester.pumpWidget(
-          const ProviderScope(
-            child: MaterialApp(home: SizedBox()),
-          ),
+          const ProviderScope(child: MaterialApp(home: SizedBox())),
         );
         await tester.pump();
       });
@@ -329,9 +327,8 @@ void main() async {
                   ),
                   Navigator(
                     onGenerateRoute: (_) => MaterialPageRoute<void>(
-                      builder: (_) => const Scaffold(
-                        body: Center(child: Text('ayarlar')),
-                      ),
+                      builder: (_) =>
+                          const Scaffold(body: Center(child: Text('ayarlar'))),
                     ),
                   ),
                 ],
@@ -350,8 +347,11 @@ void main() async {
       await pumpTabs(tester, index: 1);
 
       expect(find.text('ayarlar'), findsOneWidget);
-      expect(find.byType(CoachMarkOverlay), findsNothing,
-          reason: 'gizli sekmenin turu öndeki ekranın üstünde belirdi');
+      expect(
+        find.byType(CoachMarkOverlay),
+        findsNothing,
+        reason: 'gizli sekmenin turu öndeki ekranın üstünde belirdi',
+      );
       expect(find.text('Tek kutu, dört arama'), findsNothing);
     });
 
@@ -386,26 +386,34 @@ void main() async {
 
     const expected = {
       'tour.home': [
-        'verseOfDayTitle', 'verseOfDayBody',
-        'lastReadTitle', 'lastReadBody',
-        'orderTitle', 'orderBody',
-        'searchTitle', 'searchBody',
+        'verseOfDayTitle',
+        'verseOfDayBody',
+        'lastReadTitle',
+        'lastReadBody',
+        'orderTitle',
+        'orderBody',
+        'searchTitle',
+        'searchBody',
       ],
       'tour.reader': [
-        'longPressTitle', 'longPressBody',
-        'listenTitle', 'listenBody',
-        'settingsTitle', 'settingsBody',
-        'endCardTitle', 'endCardBody',
+        'longPressTitle',
+        'longPressBody',
+        'listenTitle',
+        'listenBody',
+        'settingsTitle',
+        'settingsBody',
+        'endCardTitle',
+        'endCardBody',
       ],
       'tour.search': [
-        'fieldTitle', 'fieldBody',
-        'turkishTitle', 'turkishBody',
-        'topicsTitle', 'topicsBody',
+        'fieldTitle',
+        'fieldBody',
+        'turkishTitle',
+        'turkishBody',
+        'topicsTitle',
+        'topicsBody',
       ],
-      'tour.assistant': [
-        'whatTitle', 'whatBody',
-        'limitTitle', 'limitBody',
-      ],
+      'tour.assistant': ['whatTitle', 'whatBody', 'limitTitle', 'limitBody'],
     };
 
     for (final locale in ['tr', 'en']) {

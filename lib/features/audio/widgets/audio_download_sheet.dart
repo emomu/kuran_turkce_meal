@@ -140,10 +140,7 @@ class AudioDownloadSheet extends ConsumerWidget {
 
               // Kayıtların nereden geldiği. Kullanıcı onay verirken neye onay
               // verdiğini bilmeli; ayrıntısı Ayarlar > Ses hakkında'da.
-              Text(
-                'audio.sourceNote'.tr(),
-                style: theme.textTheme.bodySmall,
-              ),
+              Text('audio.sourceNote'.tr(), style: theme.textTheme.bodySmall),
 
               // Mobil veri uyarısı yalnızca gerçekten mobil verideyken çıkar.
               // Her indirmede gösterilseydi kullanıcı onu okumayı bırakır ve

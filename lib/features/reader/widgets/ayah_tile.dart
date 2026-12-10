@@ -28,7 +28,8 @@ class AyahTile extends StatelessWidget {
     required this.onLongPress,
     this.isFocused = false,
     this.isPlaying = false,
-    this.highlightedWord,
+    this.highlightedWords,
+    this.onWordTap,
   });
 
   final Ayah ayah;
@@ -47,11 +48,17 @@ class AyahTile extends StatelessWidget {
   /// geçmemeli.
   final bool isPlaying;
 
-  /// Tilavette okunan kelimenin Arapça metindeki sırası (0 tabanlı).
+  /// Tilavette okunan kelimenin Arapça metinde kapladığı kelimeler (ilk ve
+  /// son sıra, 0 tabanlı). Bkz. [ArabicVerseText.highlightedWords].
   ///
   /// Yalnızca çalan ayette doludur; zamanlama verisi bulunmayan ayetlerde ve
-  /// vurgu kapalıyken null gelir ve metin tek parça çizilir.
-  final int? highlightedWord;
+  /// vurgu kapalıyken null gelir.
+  final ({int first, int last})? highlightedWords;
+
+  /// Arapça metinde bir kelimeye dokunulunca: o kelimenin ayeti (birleşik
+  /// blokta bloğun içindeki asıl ayet) ve ayet içindeki sırası. Null ise
+  /// kelimeler dokunuşa tepki vermez.
+  final void Function(int ayahNumber, int word)? onWordTap;
 
   @override
   Widget build(BuildContext context) {
@@ -98,7 +105,10 @@ class AyahTile extends StatelessWidget {
               ArabicVerseText(
                 text: ayah.arabic!,
                 fontSize: prefs.arabicFontSize,
-                highlightedWord: highlightedWord,
+                highlightedWords: highlightedWords,
+                onWordTap: onWordTap == null
+                    ? null
+                    : (line, word) => onWordTap!(ayah.ayahNumber + line, word),
               ),
               const SizedBox(height: Insets.sm),
             ],

@@ -162,7 +162,7 @@ void main() async {
       // Flutter sessizce sistem fontuna düşer ve harekeler harfe doğru
       // oturmaz. Hata vermediği için ancak testle yakalanır.
       final arabic = tester.widget<Text>(find.text(_ayah.arabic!));
-      expect(arabic.style!.fontFamily, 'UthmanicHafs');
+      expect(arabic.style!.fontFamily, 'KuranNaskh');
 
 
       // Meal Latin yüzünde kalmalı: Arapça fontu Latin metne uygulanırsa

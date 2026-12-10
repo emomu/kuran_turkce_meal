@@ -117,9 +117,8 @@ class _Translation extends StatelessWidget {
     var cursor = 0;
 
     for (final (start, end) in ranges) {
-      // Aralıklar ham metne göre hizalanır ama normalleştirme kesme
-      // işaretlerini düşürdüğü için bir iki karakter kayabilir; sınırlar
-      // metnin dışına taşarsa vurgu atlanır, metin bozulmaz.
+      // Aralıklar ham metnin indeksleridir; yine de sınırlar metnin dışına
+      // taşarsa vurgu atlanır, metin bozulmaz.
       if (start < cursor || start >= text.length) continue;
       final safeEnd = end > text.length ? text.length : end;
       if (safeEnd <= start) continue;

@@ -24,7 +24,10 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-AYAHS = os.path.join(ROOT, 'assets', 'data', 'ayahs.json')
+# Kelime sırası Medine metnine göredir (ses zamanlaması ve kök çözümlemesi
+# o metinle üretilir). Ekrandaki Diyanet metni ayrı tutulur; eşleme için
+# bkz. tool/import_diyanet_arabic.py.
+AYAHS = os.path.join(ROOT, 'tool', 'arabic_medina.json')
 OUT = os.path.join(ROOT, 'test', 'data', 'word_splits.json')
 
 sys.path.insert(0, HERE)

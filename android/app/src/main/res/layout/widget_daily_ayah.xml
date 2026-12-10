@@ -22,18 +22,21 @@
         android:paddingEnd="20dp"
         android:paddingBottom="14dp">
 
-        <!-- Arapça metin: uygulamadaki mushaf hattı. API 26 altında font
-             yok sayılır ve sistem Arapça fontu kullanılır. -->
+        <!-- Arapça metin: uygulamadaki Kur'an yüzü (Kuran Naskh; metin
+             Diyanet mushafı imlasında). API 26 altında font yok sayılır ve
+             sistem Arapça fontu kullanılır. Harfleri önceki mushaf yüzünden
+             ~%11 büyük ve satırı daha yüksek: punto ve satır aralığı buna
+             göre küçültüldü ki görünen büyüklük değişmesin. -->
         <TextView
             android:id="@+id/ayah_arabic"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:fontFamily="@font/uthmanic_hafs"
+            android:fontFamily="@font/kuran_naskh"
             android:gravity="center"
             android:textDirection="rtl"
             android:textColor="@color/widget_ink"
-            android:textSize="20sp"
-            android:lineSpacingMultiplier="1.15"
+            android:textSize="18sp"
+            android:lineSpacingMultiplier="1.0"
             android:maxLines="3"
             android:ellipsize="end" />
 

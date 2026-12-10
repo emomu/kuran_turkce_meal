@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Ayet metnindeki yuvarlak tenvinleri standart tenvinlere çevirir.
+Ayet metnindeki yuvarlak tenvinleri mushaf fontunun beklediği kod
+noktalarına çevirir.
 
 Kullanım (proje kökünden):
     python3 tool/normalize_tanween.py            # ne değişeceğini gösterir
@@ -9,21 +10,20 @@ Kullanım (proje kökünden):
 
 NEDEN
 -----
-Metin, tenvinin idgam/ihfa ile okunduğu yerlerde yuvarlak tenvin
+Metin, tenvinin idgam/ihfa ile okunduğu yerlerde yuvarlak (açık) tenvin
 işaretlerini kullanır (U+08F0, U+08F1, U+08F2). Bu işaretler Unicode'a
-2012'de eklendi; ondan önce üretilmiş mushaf fontları onları içermez ve
-o karakteri boş kutu (tofu) olarak çizer.
+2012'de eklendi; uygulamanın mushaf fontu (KFGQPC HAFS Uthmanic Script,
+sürüm 18 — en güncel Hafs sürümü) onları içermez ve kutu çizer.
 
-Somut etki: KFGQPC fontlarıyla 6179 ayetin 3506'sında kutu çıkıyordu.
+Font açık tenvini kendi kodlamasıyla taşır: Kral Fahd Mushaf
+Matbaası'nın bu fontla yayımladığı metin (hafsData_v18) açık fethatanı
+U+0657, açık dammetanı U+065E, açık kesratanı U+0656 ile yazar. Bu araç
+da aynı eşlemeyi uygular; böylece mushaftaki "قَوۡمٗا" ile "عَذَابٌ"
+arasındaki ayrım (tecvid ipucu) korunur. Eşleme matbaa metniyle 6236
+ayetin tamamında birebir doğrulandı.
 
-NE KAYBEDİLİYOR
----------------
-Yuvarlak tenvin tecvid bilgisi taşır: tenvinin sonraki harfle idgam mı
-ihfa mı olacağını gösterir. Standart tenvine çevrildiğinde bu ayrım
-silinir — harfler doğru okunur ama mushafın verdiği okuma ipucu gider.
-
-Bu yüzden dönüşüm veriye kalıcı yazılır ve kararı geri almak için
-`git revert` gerekir; çalışma anında yapılmaz.
+Eskiden yuvarlak tenvinler düz tenvine (U+064B-064D) çevriliyordu; tecvid
+bilgisi siliniyor ve uygulama mushaftan farklı görünüyordu.
 
 KELİME SINIRI
 -------------
@@ -42,13 +42,15 @@ import re
 import sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-AYAHS = os.path.join(ROOT, 'assets', 'data', 'ayahs.json')
+# Ekrandaki metin Diyanet imlasındadır (tool/import_diyanet_arabic.py);
+# bu araç araçların kullandığı Medine metni üzerinde çalışır.
+AYAHS = os.path.join(ROOT, 'tool', 'arabic_medina.json')
 
-# Yuvarlak tenvin -> standart karşılığı.
+# Yuvarlak tenvin -> mushaf fontunun (KFGQPC Hafs) açık tenvin kod noktası.
 TANWEEN = {
-    'ࣰ': 'ً',  # fethatan
-    'ࣱ': 'ٌ',  # dammatan
-    'ࣲ': 'ٍ',  # kesratan
+    '\u08F0': '\u0657',  # açık fethatan
+    '\u08F1': '\u065E',  # açık dammetan
+    '\u08F2': '\u0656',  # açık kesratan
 }
 
 # Yuvarlak tenvin + boşluk + (elif ya da elif maksûre). Boşluk kelimeyi

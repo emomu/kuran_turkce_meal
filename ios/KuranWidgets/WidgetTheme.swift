@@ -70,11 +70,12 @@ enum WidgetTheme {
         scheme == .dark ? darkChip : lightChip
     }
 
-    /// Arapça metnin fontu: uygulamadaki mushaf hattı (KFGQPC Hafs).
+    /// Arapça metnin fontu: uygulamadaki Kur'an yüzü (Kuran Naskh;
+    /// metin Diyanet mushafı imlasındadır).
     /// Uzantının Info.plist'inde UIAppFonts ile tanıtılır; yüklenemezse
     /// sistem Arapça fontuna düşülür.
     static func arabic(size: CGFloat) -> Font {
-        .custom("KFGQPCHAFSUthmanicScript-Regula", size: size)
+        .custom("KuranNaskh-Regular", size: size)
     }
 
     static func track(_ scheme: ColorScheme) -> Color {

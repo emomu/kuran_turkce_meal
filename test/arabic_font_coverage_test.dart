@@ -10,18 +10,83 @@ import 'package:flutter_test/flutter_test.dart';
 /// kutu (tofu) olarak çizer. Gözle ancak o karakterin geçtiği ayete
 /// denk gelirsen fark edilir — 6000 ayet içinde kolayca gözden kaçar.
 ///
-/// Bu kontrol gerçekten gerekliydi: ilk denenen KFGQPC Uthmanic Hafs,
-/// metindeki yuvarlak tenvin işaretlerini (U+08F0–08F2) içermediği için
-/// ayetlerin yarısından fazlasında kutu çiziyordu. Font 2010 yapımı;
-/// o işaretler Unicode'a 2012'de eklendi.
+/// Bu kontrol gerçekten gerekliydi: önceki mushaf fontu (KFGQPC Uthmanic
+/// Hafs) metindeki yuvarlak tenvinleri içermediği için ayetlerin yarısından
+/// fazlasında kutu çiziyordu.
+///
+/// Metin Diyanet mushafı imlasındadır (bkz. `tool/import_diyanet_arabic.py`);
+/// aşağıdaki testler metnin Medine imlasına geri dönmediğini de denetler.
 void main() {
+  List<Map<String, dynamic>> loadAyahs() =>
+      (jsonDecode(File('assets/data/ayahs.json').readAsStringSync())
+              as List<dynamic>)
+          .cast<Map<String, dynamic>>();
+
+  String verse(List<Map<String, dynamic>> ayahs, int surah, int ayah) {
+    final block = ayahs.firstWhere(
+      (a) =>
+          a['surah_number'] == surah &&
+          (a['ayah_number'] as int) <= ayah &&
+          ayah <= (a['end_ayah_number'] as int),
+    );
+    return (block['arabic'] as String).split('\n')[ayah -
+        (block['ayah_number'] as int)];
+  }
+
+  test('metin Türkiye mushafı (Diyanet) imlasındadır', () {
+    final ayahs = loadAyahs();
+
+    // Kullanıcının elindeki mushafla aynı: Medine imlası burada tenvini
+    // kaydırıp sonraki harfe şedde koyar ("قَوۡمٗا مَّآ"); Türk mushafında
+    // şedde yoktur. Medine yazımı "gereksiz şedde" diye hata sanılıyordu.
+    expect(verse(ayahs, 36, 6), startsWith('لِتُنْذِرَ قَوْمًا مَٓا '));
+    expect(verse(ayahs, 1, 2), startsWith('اَلْحَمْدُ'));
+
+    // Medine imlasına özgü işaretler hiç geçmez: vasıl elifi (ٱ) ve yuvarlak
+    // sükûn (ۡ). Türk mushafı düz elif ve standart sükûn kullanır.
+    final text = ayahs.map((a) => a['arabic'] as String? ?? '').join();
+    expect(text.contains('\u0671'), isFalse, reason: 'vasıl elifi (Medine)');
+    expect(text.contains('\u06E1'), isFalse, reason: 'yuvarlak sükûn (Medine)');
+  });
+
+  test('besmele ayet metnine karışmaz', () {
+    // Sure başlarındaki besmele metinden ayıklanırken Kadir 1'in başında
+    // "الرَّحِيمِ" kalmış, ilk kelimeye yapışmıştı. Besmele yalnızca Fâtiha
+    // 1'in ve Neml 30'un kendi metnidir. Karşılaştırma harf iskeletiyle
+    // yapılır ki imladan bağımsız olsun.
+    // Diyanet metni yâyı Farsça yâ (U+06CC) ile yazar; Arapça yâya çevrilir.
+    String letters(String word) => String.fromCharCodes(
+      word.runes
+          .map((r) => r == 0x06CC ? 0x064A : r)
+          .where((r) => r >= 0x0621 && r <= 0x064A),
+    );
+    for (final a in loadAyahs()) {
+      final key = (a['surah_number'], a['ayah_number']);
+      if (key == (1, 1)) continue;
+      final first = letters((a['arabic'] as String? ?? '').split(' ').first);
+      expect(
+        first.startsWith('بسم'),
+        isFalse,
+        reason: '$key besmeleyle başlıyor',
+      );
+      expect(
+        first.startsWith('الرحيم'),
+        isFalse,
+        reason: '$key besmele kalıntısıyla başlıyor',
+      );
+    }
+  });
+
   test('mushaf fontu ayet metnindeki her karakteri kapsar', () {
-    final covered = _fontCharacters(File('assets/fonts/UthmanicHafs.ttf'));
+    final covered = _fontCharacters(
+      File('assets/fonts/KuranNaskh-Regular.ttf'),
+    );
     expect(covered, isNotEmpty, reason: 'font cmap tablosu okunamadı');
 
     final used = <int>{};
-    final ayahs = jsonDecode(File('assets/data/ayahs.json').readAsStringSync())
-        as List<dynamic>;
+    final ayahs =
+        jsonDecode(File('assets/data/ayahs.json').readAsStringSync())
+            as List<dynamic>;
     for (final row in ayahs) {
       final arabic = (row as Map<String, dynamic>)['arabic'] as String?;
       if (arabic != null) used.addAll(arabic.runes);
@@ -35,11 +100,11 @@ void main() {
     expect(
       missing,
       isEmpty,
-      reason: 'fontta olmayan karakterler kutu çizer: '
+      reason:
+          'fontta olmayan karakterler kutu çizer: '
           '${missing.map((c) => 'U+${c.toRadixString(16).toUpperCase().padLeft(4, '0')}').join(', ')}',
     );
   });
-
 }
 
 /// TrueType `cmap` tablosundan fontun kapsadığı kod noktalarını çıkarır.

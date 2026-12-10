@@ -32,7 +32,7 @@
 	     Sistem fontunda harekeler harfe doğru oturmuyor. -->
 	<key>UIAppFonts</key>
 	<array>
-		<string>UthmanicHafs.ttf</string>
+		<string>KuranNaskh-Regular.ttf</string>
 	</array>
 	<key>NSExtension</key>
 	<dict>

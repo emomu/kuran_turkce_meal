@@ -159,6 +159,7 @@ class AudioNotifier extends StateNotifier<AudioState> {
     required Surah surah,
     required List<Ayah> ayahs,
     int? fromAyah,
+    Duration startAt = Duration.zero,
     // Kilit ekranı ve bildirimde görünen sure adı arayüz dilinde olsun.
     // Sağlayıcının bağlamı yok; dili çağıran ekran verir.
     String languageCode = 'tr',
@@ -171,9 +172,14 @@ class AudioNotifier extends StateNotifier<AudioState> {
     // kullanılsaydı bloğun yalnızca ilk ayeti duyulur, kalanı atlanırdı.
     final start = fromAyah ?? 1;
     return playAyahs(
+      startAt: startAt,
       entries: [
         for (var n = start; n <= surah.ayahCount; n++)
-          (surah: surah.number, ayah: n, surahName: surah.nameFor(languageCode)),
+          (
+            surah: surah.number,
+            ayah: n,
+            surahName: surah.nameFor(languageCode),
+          ),
       ],
     );
   }
@@ -184,8 +190,12 @@ class AudioNotifier extends StateNotifier<AudioState> {
   /// yayılabilir ve o gün baştan sona kesintisiz dinlenebilmelidir. Sure
   /// sınırı [ConcatenatingAudioSource] için bir anlam taşımaz; geçişler
   /// duyulmaz.
+  ///
+  /// [startAt] ilk ayetin içinde başlanacak an: kelimeye dokunarak başlatılan
+  /// dinleme o kelimeden açılır.
   Future<void> playAyahs({
     required List<({int surah, int ayah, String surahName})> entries,
+    Duration startAt = Duration.zero,
   }) async {
     if (entries.isEmpty) return;
 
@@ -238,10 +248,11 @@ class AudioNotifier extends StateNotifier<AudioState> {
 
       _queue = queue;
 
-      await _player.setAudioSource(
-        ConcatenatingAudioSource(children: sources),
-      );
+      await _player.setAudioSource(ConcatenatingAudioSource(children: sources));
       await _player.setSpeed(speed);
+      if (startAt > Duration.zero) {
+        await _player.seek(startAt, index: 0);
+      }
 
       // Kuyruk hazırlanırken kullanıcı durdurmuş ya da başka bir şey
       // başlatmış olabilir; o zaman bu ses hiç başlamamalı.
@@ -290,6 +301,57 @@ class AudioNotifier extends StateNotifier<AudioState> {
     );
     if (index < 0) return;
     await _player.seek(Duration.zero, index: index);
+  }
+
+  /// Ekrandaki ayet metninin [displayWord]. kelimesinin seste başladığı an.
+  ///
+  /// Zamanlama verisi yoksa (paket yüklenemediyse, kari o ayeti
+  /// kapsamıyorsa) ayetin başı döner.
+  Duration wordStart({
+    required int surahNumber,
+    required int ayahNumber,
+    required int displayWord,
+  }) {
+    final repo = _ref.read(segmentDataProvider).valueOrNull;
+    if (repo == null) return Duration.zero;
+    final reciter = Reciter.byId(_ref.read(preferencesProvider).reciterId);
+    final segments = repo.segmentsFor(
+      reciterId: reciter.id,
+      surahNumber: surahNumber,
+      ayahNumber: ayahNumber,
+    );
+    if (segments == null) return Duration.zero;
+    final word = repo.timingWordFor(
+      surahNumber: surahNumber,
+      ayahNumber: ayahNumber,
+      displayWord: displayWord,
+    );
+    return Duration(milliseconds: segments.startOf(word) ?? 0);
+  }
+
+  /// Kuyruktaki bir ayetin belirli bir kelimesine atlar ve çalmaya devam
+  /// eder (duraklatılmışsa da).
+  ///
+  /// Ayet kuyrukta yoksa false döner: kuyruk dokunulan ayetten sonra
+  /// başlamış ya da başka bir sure çalıyor olabilir. Çağıran o zaman
+  /// dinlemeyi o ayetten yeniden başlatır.
+  Future<bool> seekToWord({
+    required int surahNumber,
+    required int ayahNumber,
+    required int displayWord,
+  }) async {
+    final index = _queue.indexWhere(
+      (e) => e.surah == surahNumber && e.ayah == ayahNumber,
+    );
+    if (index < 0) return false;
+    final at = wordStart(
+      surahNumber: surahNumber,
+      ayahNumber: ayahNumber,
+      displayWord: displayWord,
+    );
+    await _player.seek(at, index: index);
+    if (!_player.playing) await _player.play();
+    return true;
   }
 
   Future<void> setSpeed(double speed) async {
@@ -347,7 +409,7 @@ final audioProvider = StateNotifierProvider<AudioNotifier, AudioState>(
 
 /// Tilavette şu an okunan kelimenin sırası.
 ///
-/// Değer `(surah, ayah, wordIndex)` üçlüsüdür: vurgunun hangi ayete ait
+/// Değer sure, ayet ve ekrandaki kelime aralığıdır: vurgunun hangi ayete ait
 /// olduğu bilinmeden kelime sırası tek başına anlamsızdır — kuyruk sure
 /// sınırını aşarak akabilir.
 ///
@@ -393,10 +455,18 @@ final playingWordProvider = StreamProvider.autoDispose<PlayingWord?>((ref) {
       .map((position) {
         final index = segments.wordAt(position.inMilliseconds);
         if (index == null) return null;
-        return PlayingWord(
+        // Zamanlama Medine metninin kelime sırasıyla tutulur; ekrandaki
+        // Diyanet metninde aynı kelime başka sırada ya da iki parça olabilir.
+        final display = repo.displayWords(
           surahNumber: surahNumber,
           ayahNumber: ayahNumber,
           wordIndex: index,
+        );
+        return PlayingWord(
+          surahNumber: surahNumber,
+          ayahNumber: ayahNumber,
+          firstWord: display.first,
+          lastWord: display.last,
         );
       })
       // Konum akışı kelime değişmese de sürekli akar; aynı kelime için
@@ -409,24 +479,29 @@ class PlayingWord {
   const PlayingWord({
     required this.surahNumber,
     required this.ayahNumber,
-    required this.wordIndex,
+    required this.firstWord,
+    required this.lastWord,
   });
 
   final int surahNumber;
   final int ayahNumber;
 
-  /// Kelimenin ayet içindeki sırası (0 tabanlı).
-  final int wordIndex;
+  /// Okunan kelimenin ekrandaki ayet metninde kapladığı ilk ve son kelime
+  /// (0 tabanlı, ikisi dahil). Çoğunlukla ikisi aynıdır; Medine metninde
+  /// tek olan bir kelime Diyanet metninde iki parça olabilir ("یَٓا اَیُّهَا").
+  final int firstWord;
+  final int lastWord;
 
   @override
   bool operator ==(Object other) =>
       other is PlayingWord &&
       other.surahNumber == surahNumber &&
       other.ayahNumber == ayahNumber &&
-      other.wordIndex == wordIndex;
+      other.firstWord == firstWord &&
+      other.lastWord == lastWord;
 
   @override
-  int get hashCode => Object.hash(surahNumber, ayahNumber, wordIndex);
+  int get hashCode => Object.hash(surahNumber, ayahNumber, firstWord, lastWord);
 }
 
 /// Çalan surenin künyesi. Ses kapalıyken null.
@@ -455,14 +530,18 @@ class PlaySurah {
   Future<void> call(
     int surahNumber, {
     int? fromAyah,
+    Duration startAt = Duration.zero,
     String languageCode = 'tr',
   }) async {
     final data = await _ref.read(readerDataProvider(surahNumber).future);
-    await _ref.read(audioProvider.notifier).playSurah(
-      surah: data.surah,
-      ayahs: data.ayahs,
-      fromAyah: fromAyah,
-      languageCode: languageCode,
-    );
+    await _ref
+        .read(audioProvider.notifier)
+        .playSurah(
+          surah: data.surah,
+          ayahs: data.ayahs,
+          fromAyah: fromAyah,
+          startAt: startAt,
+          languageCode: languageCode,
+        );
   }
 }

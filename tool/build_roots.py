@@ -25,7 +25,7 @@ tool/roots_data/synonyms_tr.json
     mealdeki çekimi ("derler") yakalayamıyordu.
 tool/roots_data/word-translations-tr.json
     Lemma (kelime) çevirileri.
-assets/data/ayahs.json
+tool/arabic_medina.json
     Uygulamanın mevcut ayet verisi; kelime hizalaması buna göre yapılır.
 
 Çıktı
@@ -46,7 +46,10 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, 'tool', 'roots_data')
 
 MORPH = os.path.join(DATA, 'quran-morphology.txt')
-AYAHS = os.path.join(ROOT, 'assets', 'data', 'ayahs.json')
+# Kelime sırası Medine metnine göredir (ses zamanlaması ve kök çözümlemesi
+# o metinle üretilir). Ekrandaki Diyanet metni ayrı tutulur; eşleme için
+# bkz. tool/import_diyanet_arabic.py.
+AYAHS = os.path.join(ROOT, 'tool', 'arabic_medina.json')
 OUT   = os.path.join(ROOT, 'assets', 'data', 'roots.json')
 
 # ---------------------------------------------------------------- yardımcılar

@@ -12,6 +12,14 @@
 //   [{"id": 1, "surah_number": 1, "ayah_number": 1,
 //     "translation": "...", "arabic": "..."}, ...]
 //
+// ARAPÇA METİN
+// ------------
+// Ekrandaki Arapça metin Diyanet mushafı imlasındadır; bu aracın yazdığı
+// Medine metni değildir. Araç çalıştırıldıktan sonra Arapça alanı
+// tool/arabic_medina.json dosyasına aktarılmalı ve ardından
+// `python3 tool/import_diyanet_arabic.py <kuran.json> --write`
+// çalıştırılmalıdır (ayrıntı o aracın başında).
+//
 // TELİF UYARISI
 // -------------
 // Bu araç metnin kullanım hakkını denetlemez, yalnızca biçim dönüştürür.
