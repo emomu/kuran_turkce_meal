@@ -72,6 +72,36 @@ class AudioRepository {
     return p.join(dir.path, Reciter.fileName(surahNumber, ayahNumber));
   }
 
+  /// Besmeleyi sure başında okuyacak sure mi.
+  ///
+  /// Fâtiha'da besmele zaten ilk ayettir; Tevbe besmelesiz başlar.
+  static bool opensWithBismillah(int surahNumber) =>
+      surahNumber != 1 && surahNumber != 9;
+
+  /// Sure başlarında çalınan besmelenin dosya yolu; dosya cihazda yoksa
+  /// indirilir.
+  ///
+  /// Kari arşivlerinde ayrı bir besmele kaydı yok; karinin kendi Fâtiha 1.
+  /// ayeti kullanılır, böylece besmele de aynı sesten duyulur. Dosya
+  /// Fâtiha klasörüne yazılır ama `.done` işareti konmaz: Fâtiha bunun
+  /// yüzünden "indirilmiş" görünmez.
+  ///
+  /// İndirilemezse (çevrimdışı, sunucu hatası) null döner. Besmele tilavetin
+  /// önüne eklenen bir parçadır; inmese de tilavet başlamalı.
+  ///
+  /// Önceden indirilmiş surelerde dosya ilk çalmada iner: kullanıcı sureyi
+  /// dinlemeyi zaten onaylamıştır ve besmele o tilavetin parçasıdır.
+  Future<String?> bismillahPath(Reciter reciter) async {
+    try {
+      final dir = await _surahDirectory(reciter, 1);
+      await dir.create(recursive: true);
+      await _downloadAyah(reciter, 1, 1, dir);
+      return p.join(dir.path, Reciter.fileName(1, 1));
+    } catch (_) {
+      return null;
+    }
+  }
+
   /// Sure eksiksiz indirilmiş mi.
   Future<bool> isSurahDownloaded(Reciter reciter, int surahNumber) async {
     final dir = await _surahDirectory(reciter, surahNumber);
@@ -183,6 +213,9 @@ class AudioRepository {
 
     if (isCancelled?.call() ?? false) return;
 
+    // Besmele de şimdi indirilir ki sure çevrimdışıyken de besmeleyle açılsın.
+    if (opensWithBismillah(surahNumber)) await bismillahPath(reciter);
+
     await marker.writeAsString('');
   }
 
@@ -221,8 +254,9 @@ class AudioRepository {
 
       for (final e in entries.sublist(start, end)) {
         batch.add(
-          _downloadAyah(reciter, e.surah, e.ayah, directories[e.surah]!)
-              .then((_) {
+          _downloadAyah(reciter, e.surah, e.ayah, directories[e.surah]!).then((
+            _,
+          ) {
             completed++;
             onProgress?.call(completed);
           }),
@@ -230,6 +264,11 @@ class AudioRepository {
       }
 
       await Future.wait(batch);
+    }
+
+    if (isCancelled?.call() ?? false) return;
+    if (entries.any((e) => e.ayah == 1 && opensWithBismillah(e.surah))) {
+      await bismillahPath(reciter);
     }
   }
 

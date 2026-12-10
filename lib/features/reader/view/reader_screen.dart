@@ -664,7 +664,10 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
                     // üstünde durur. Listenin üzerine bindirilmedi: metnin
                     // son satırını kapatmasın, kullanıcı okuduğu yeri
                     // görebilsin.
-                    AudioPlayerBar(surahNumber: _surahNumber),
+                    AudioPlayerBar(
+                      surahNumber: _surahNumber,
+                      onShowPlaying: _showPlayingAyah,
+                    ),
                   ],
                 ),
               ),
@@ -769,6 +772,38 @@ class _ReaderScreenState extends ConsumerState<ReaderScreen> {
             if (mounted) _isAutoScrolling = false;
           });
     });
+  }
+
+  /// Tilavet çubuğuna dokunulunca okunan ayete kayar.
+  ///
+  /// Otomatik takipten farkı: kullanıcı açıkça istediği için ayet rahat
+  /// okuma kuşağında olsa da, takip tercihi kapalı olsa da kaydırılır ve
+  /// kullanıcı kaydırmasıyla durmuş takip yeniden açılır.
+  bool _showPlayingAyah() {
+    final audio = ref.read(audioProvider);
+    final playing = audio.currentAyahNumber;
+    if (audio.surahNumber != _surahNumber || playing == null) return false;
+    final ayahs = ref.read(readerDataProvider(_surahNumber)).valueOrNull?.ayahs;
+    if (ayahs == null) return false;
+    final index = _indexOfAyah(ayahs, playing);
+    if (index == null) return false;
+    if (!_itemScrollController.isAttached) return true;
+
+    _resumeFollowTimer?.cancel();
+    _userScrolledDuringAudio = false;
+    _lastAutoScrolledAyah = playing;
+    _isAutoScrolling = true;
+    _itemScrollController
+        .scrollTo(
+          index: index,
+          duration: Motion.slow,
+          curve: Motion.standard,
+          alignment: 0.25,
+        )
+        .whenComplete(() {
+          if (mounted) _isAutoScrolling = false;
+        });
+    return true;
   }
 
   /// Sureyi baştan ya da belirli bir ayetten dinlemeye başlar.

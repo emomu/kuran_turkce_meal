@@ -344,6 +344,8 @@
     "pageNotFound": "Sayfa bulunamadı: {}"
   },
   "audio": {
+    "bismillahPlaying": "Besmele okunuyor",
+    "bismillah": "Besmele",
     "listen": "Dinle",
     "listenFromHere": "Buradan itibaren dinle",
     "nowPlaying": "{verse}. ayet okunuyor",

@@ -102,6 +102,7 @@ void main() async {
       WidgetTester tester, {
       required AudioState state,
       int? surahNumber,
+      bool Function()? onShowPlaying,
     }) async {
       await TestApp.pump(
         tester,
@@ -112,7 +113,10 @@ void main() async {
           child: Scaffold(
             body: Align(
               alignment: Alignment.bottomCenter,
-              child: AudioPlayerBar(surahNumber: surahNumber),
+              child: AudioPlayerBar(
+                surahNumber: surahNumber,
+                onShowPlaying: onShowPlaying,
+              ),
             ),
           ),
         ),
@@ -178,6 +182,41 @@ void main() async {
         surahNumber: 96,
       );
       expect(find.byIcon(Icons.play_arrow_rounded), findsOneWidget);
+    });
+
+    testWidgets('künyeye dokununca açık ekran okunan ayete kayar', (
+      tester,
+    ) async {
+      // Okuma ekranı ayeti kendisi gösterir; çubuk aynı sureyi yeni bir
+      // sayfa olarak açmaz (burada yönlendirici yok, açmaya kalksa test
+      // patlardı).
+      var shown = 0;
+      await pumpBar(
+        tester,
+        state: const AudioState(surahNumber: 36, currentAyahNumber: 5),
+        surahNumber: 36,
+        onShowPlaying: () {
+          shown++;
+          return true;
+        },
+      );
+      await tester.tap(find.textContaining('okunuyor'));
+      await tester.pump();
+      expect(shown, 1);
+      expect(tester.takeException(), isNull);
+    });
+
+    testWidgets('besmele çalarken çubuk ayet numarası yazmaz', (tester) async {
+      await pumpBar(
+        tester,
+        state: const AudioState(
+          surahNumber: 36,
+          currentAyahNumber: 1,
+          isBismillah: true,
+        ),
+      );
+      expect(find.text('Besmele okunuyor'), findsOneWidget);
+      expect(find.text('1. ayet okunuyor'), findsNothing);
     });
   });
 }

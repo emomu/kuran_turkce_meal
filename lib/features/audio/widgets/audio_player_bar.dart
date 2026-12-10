@@ -29,6 +29,7 @@ class AudioPlayerBar extends ConsumerWidget {
     super.key,
     this.surahNumber,
     this.applyBottomSafeArea = true,
+    this.onShowPlaying,
   });
 
   /// Verilirse çubuk yalnızca bu sure çalarken görünür.
@@ -46,6 +47,14 @@ class AudioPlayerBar extends ConsumerWidget {
   /// çubuğu vardır ve o kendi güvenli alanını uygular; burada da uygulanırsa
   /// araya bir parmak boyu boşluk girer.
   final bool applyBottomSafeArea;
+
+  /// Künyeye dokunulunca okunan ayeti açık ekranda göstermeyi dener.
+  ///
+  /// Okuma ekranları verir: çalan ayet zaten o ekrandaysa liste oraya kayar,
+  /// aynı sure yeni bir sayfa olarak üstüne açılmaz. Ayet o ekranda yoksa
+  /// (plan günü dışındaki bir sure çalıyorsa) false döner ve çubuk sureyi
+  /// her zamanki gibi açar.
+  final bool Function()? onShowPlaying;
 
   /// Çubuğun yüksekliği (alt güvenli alan hariç).
   ///
@@ -72,7 +81,10 @@ class AudioPlayerBar extends ConsumerWidget {
         opacity: isVisible ? 1 : 0,
         duration: Motion.fast,
         child: isVisible
-            ? _Bar(applyBottomSafeArea: applyBottomSafeArea)
+            ? _Bar(
+                applyBottomSafeArea: applyBottomSafeArea,
+                onShowPlaying: onShowPlaying,
+              )
             : const SizedBox.shrink(),
       ),
     );
@@ -80,9 +92,10 @@ class AudioPlayerBar extends ConsumerWidget {
 }
 
 class _Bar extends ConsumerWidget {
-  const _Bar({required this.applyBottomSafeArea});
+  const _Bar({required this.applyBottomSafeArea, this.onShowPlaying});
 
   final bool applyBottomSafeArea;
+  final bool Function()? onShowPlaying;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -132,6 +145,7 @@ class _Bar extends ConsumerWidget {
                   onTap: () {
                     final number = audio.surahNumber;
                     if (number == null) return;
+                    if (onShowPlaying?.call() ?? false) return;
                     final ayah = audio.currentAyahNumber;
                     context.push(
                       ayah == null
@@ -154,6 +168,8 @@ class _Bar extends ConsumerWidget {
                       Text(
                         audio.currentAyahNumber == null
                             ? 'audio.preparing'.tr()
+                            : audio.isBismillah
+                            ? 'audio.bismillahPlaying'.tr()
                             : 'audio.nowPlaying'.tr(
                                 namedArgs: {
                                   'verse': '${audio.currentAyahNumber}',

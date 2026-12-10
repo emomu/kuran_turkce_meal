@@ -10,6 +10,7 @@ import '../../../core/providers/app_providers.dart';
 import '../../../data/models/ayah.dart';
 import '../../../data/models/reciter.dart';
 import '../../../data/models/surah.dart';
+import '../../../data/repositories/audio_repository.dart';
 import '../../settings/providers/preferences_provider.dart';
 import '../../reader/providers/reader_provider.dart';
 import '../data/media_artwork.dart';
@@ -27,6 +28,7 @@ class AudioState {
     this.isLoading = false,
     this.speed = 1.0,
     this.errorMessage,
+    this.isBismillah = false,
   });
 
   /// Çalınan ayetin suresi. Ses kapalıyken null.
@@ -49,6 +51,12 @@ class AudioState {
   final double speed;
 
   final String? errorMessage;
+
+  /// Sure başındaki besmele çalıyor.
+  ///
+  /// Bu sırada [currentAyahNumber] surenin 1. ayetini gösterir (ekran oraya
+  /// kayar) ama kelime vurgusu yapılmaz: duyulan ses o ayetin değildir.
+  final bool isBismillah;
 
   /// Ses şu an bu ekranda etkin mi — çubuk buna göre görünür.
   bool get isActive => surahNumber != null;
@@ -89,7 +97,12 @@ class AudioNotifier extends StateNotifier<AudioState> {
   /// Kuyruk indeksi ayet numarasına eşit değildir: kuyruk seçilen ayetten
   /// başlayabilir ve plan gününde birden çok sureye yayılır. Eşleme burada
   /// tutulur.
+  ///
+  /// Sure başındaki besmele [_bismillahAyah] ile işaretlenir; böylece ayet
+  /// aramaları (`indexWhere`) besmeleye hiç düşmez.
   List<({int surah, int ayah})> _queue = const [];
+
+  static const _bismillahAyah = 0;
 
   bool _sessionConfigured = false;
 
@@ -106,13 +119,15 @@ class AudioNotifier extends StateNotifier<AudioState> {
     _indexSub = _player.currentIndexStream.listen((index) {
       if (index == null || index >= _queue.length) return;
       final entry = _queue[index];
+      final isBismillah = entry.ayah == _bismillahAyah;
       // Sure de güncellenir: plan gününde kuyruk sure sınırını aşarak akar ve
       // vurgu ancak doğru sureyle birlikte doğru ayete düşer.
       state = AudioState(
         surahNumber: entry.surah,
-        currentAyahNumber: entry.ayah,
+        currentAyahNumber: isBismillah ? 1 : entry.ayah,
         isPlaying: state.isPlaying,
         speed: state.speed,
+        isBismillah: isBismillah,
       );
     });
 
@@ -135,6 +150,7 @@ class AudioNotifier extends StateNotifier<AudioState> {
         isPlaying: playerState.playing,
         isLoading: isLoading,
         speed: state.speed,
+        isBismillah: state.isBismillah,
       );
     });
   }
@@ -194,6 +210,10 @@ class AudioNotifier extends StateNotifier<AudioState> {
   ///
   /// [startAt] ilk ayetin içinde başlanacak an: kelimeye dokunarak başlatılan
   /// dinleme o kelimeden açılır.
+  ///
+  /// Kuyruktaki her surenin 1. ayetinden önce besmele çalınır (Fâtiha ve
+  /// Tevbe hariç, bkz. [AudioRepository.opensWithBismillah]). Ortadan
+  /// başlayan dinlemede 1. ayet kuyrukta olmadığı için besmele de yoktur.
   Future<void> playAyahs({
     required List<({int surah, int ayah, String surahName})> entries,
     Duration startAt = Duration.zero,
@@ -223,7 +243,37 @@ class AudioNotifier extends StateNotifier<AudioState> {
       final queue = <({int surah, int ayah})>[];
       final sources = <AudioSource>[];
 
-      for (final e in entries) {
+      // Kelimeden başlatılan dinleme ilk ayetin ortasına atlar; o zaman
+      // önüne besmele konmaz.
+      final needsBismillah = [
+        for (final (i, e) in entries.indexed)
+          e.ayah == 1 &&
+              AudioRepository.opensWithBismillah(e.surah) &&
+              !(i == 0 && startAt > Duration.zero),
+      ];
+      final bismillah = needsBismillah.contains(true)
+          ? await repository.bismillahPath(reciter)
+          : null;
+
+      for (final (i, e) in entries.indexed) {
+        if (bismillah != null && needsBismillah[i]) {
+          queue.add((surah: e.surah, ayah: _bismillahAyah));
+          sources.add(
+            AudioSource.file(
+              bismillah,
+              tag: MediaItem(
+                // Kimlik sureyi taşır: plan gününde birden çok sure
+                // besmeleyle açılır ve kimlikler çakışmamalı.
+                id: '${e.surah}:bismillah',
+                title: e.surahName,
+                album: 'audio.bismillah'.tr(),
+                artist: reciter.name,
+                artUri: artUri,
+              ),
+            ),
+          );
+        }
+
         final path = await repository.filePathFor(reciter, e.surah, e.ayah);
         queue.add((surah: e.surah, ayah: e.ayah));
         sources.add(
@@ -367,6 +417,7 @@ class AudioNotifier extends StateNotifier<AudioState> {
       isPlaying: state.isPlaying,
       isLoading: state.isLoading,
       speed: clamped,
+      isBismillah: state.isBismillah,
     );
   }
 
@@ -429,6 +480,9 @@ final playingWordProvider = StreamProvider.autoDispose<PlayingWord?>((ref) {
   if (surahNumber == null || ayahNumber == null) {
     return Stream.value(null);
   }
+
+  // Besmele çalarken ekranda 1. ayet durur ama duyulan o ayet değildir.
+  if (audio.isBismillah) return Stream.value(null);
 
   // Tercih kapalıysa akış hiç kurulmaz: konum dinlemenin maliyeti boşuna
   // ödenmesin.

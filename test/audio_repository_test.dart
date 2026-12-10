@@ -58,20 +58,99 @@ void main() {
       final requested = <Uri>[];
       final repo = repositoryServing(requested);
 
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
 
       expect(requested.length, 7);
       expect(
         requested.map((u) => u.path).toList()..sort(),
-        containsAll([
-          '/data/Test/001001.mp3',
-          '/data/Test/001007.mp3',
-        ]),
+        containsAll(['/data/Test/001001.mp3', '/data/Test/001007.mp3']),
       );
+    });
+
+    group('besmele', () {
+      test(
+        'sure indirilirken besmele de iner, Fâtiha hazır sayılmaz',
+        () async {
+          final requested = <Uri>[];
+          final repo = repositoryServing(requested);
+
+          await repo.downloadSurah(
+            reciter: _reciter,
+            surahNumber: 112,
+            ayahCount: 4,
+          );
+
+          expect(
+            requested.map((u) => u.path),
+            contains('/data/Test/001001.mp3'),
+          );
+          expect(requested.length, 5);
+          expect(await repo.isSurahDownloaded(_reciter, 112), isTrue);
+          expect(await repo.isSurahDownloaded(_reciter, 1), isFalse);
+        },
+      );
+
+      test('Tevbe besmelesiz başlar', () async {
+        final requested = <Uri>[];
+        await repositoryServing(
+          requested,
+        ).downloadSurah(reciter: _reciter, surahNumber: 9, ayahCount: 3);
+        expect(
+          requested.map((u) => u.path),
+          isNot(contains('/data/Test/001001.mp3')),
+        );
+      });
+
+      test(
+        'gün indirmesinde yalnızca baştan başlayan sure besmele ister',
+        () async {
+          final mid = <Uri>[];
+          await repositoryServing(mid).downloadAyahs(
+            reciter: _reciter,
+            entries: [(surah: 2, ayah: 5), (surah: 2, ayah: 6)],
+          );
+          expect(mid.length, 2);
+
+          final start = <Uri>[];
+          await repositoryServing(start).downloadAyahs(
+            reciter: _reciter,
+            entries: [(surah: 2, ayah: 286), (surah: 3, ayah: 1)],
+          );
+          expect(start.map((u) => u.path), contains('/data/Test/001001.mp3'));
+        },
+      );
+
+      test('besmele inemezse indirme yine tamamlanır', () async {
+        final repo = AudioRepository(
+          client: MockClient(
+            (request) async => request.url.path.endsWith('001001.mp3')
+                ? http.Response('', 404)
+                : http.Response.bytes([1, 2, 3, 4], 200),
+          ),
+        );
+
+        await repo.downloadSurah(
+          reciter: _reciter,
+          surahNumber: 112,
+          ayahCount: 4,
+        );
+
+        expect(await repo.isSurahDownloaded(_reciter, 112), isTrue);
+        expect(await repo.bismillahPath(_reciter), isNull);
+      });
+
+      test('besmele dosyası Fâtiha 1. ayetin dosyasıdır', () async {
+        final path = await repositoryServing([]).bismillahPath(_reciter);
+        expect(path, endsWith(p.join('test-kari', '1', '001001.mp3')));
+        expect(File(path!).existsSync(), isTrue);
+      });
+
+      test('Fâtiha ve Tevbe besmeleyle açılmaz', () {
+        expect(AudioRepository.opensWithBismillah(1), isFalse);
+        expect(AudioRepository.opensWithBismillah(9), isFalse);
+        expect(AudioRepository.opensWithBismillah(2), isTrue);
+        expect(AudioRepository.opensWithBismillah(114), isTrue);
+      });
     });
 
     test('tamamlanınca sure hazır işaretlenir', () async {
@@ -79,11 +158,7 @@ void main() {
 
       expect(await repo.isSurahDownloaded(_reciter, 1), isFalse);
 
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
 
       expect(await repo.isSurahDownloaded(_reciter, 1), isTrue);
     });
@@ -105,21 +180,17 @@ void main() {
 
     test('zaten inmiş ayetler tekrar istenmez', () async {
       final first = <Uri>[];
-      await repositoryServing(first).downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repositoryServing(
+        first,
+      ).downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
       expect(first.length, 7);
 
       // İkinci indirme: dosyalar yerinde, hiçbir istek yapılmamalı. Yarım
       // kalmış bir indirmenin kaldığı yerden sürmesi buna dayanıyor.
       final second = <Uri>[];
-      await repositoryServing(second).downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repositoryServing(
+        second,
+      ).downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
       expect(second, isEmpty);
     });
 
@@ -140,11 +211,7 @@ void main() {
       final repo = repositoryServing([], statusCode: 404);
 
       await expectLater(
-        repo.downloadSurah(
-          reciter: _reciter,
-          surahNumber: 1,
-          ayahCount: 7,
-        ),
+        repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7),
         throwsA(isA<AudioDownloadException>()),
       );
     });
@@ -167,11 +234,7 @@ void main() {
 
     test('yeniden indirme önce hazır işaretini kaldırır', () async {
       final repo = repositoryServing([]);
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
       expect(await repo.isSurahDownloaded(_reciter, 1), isTrue);
 
       // Yarıda kesilen bir yeniden indirme sureyi "hazır" bırakmamalı.
@@ -194,17 +257,12 @@ void main() {
       // Geçici ada yazıp taşıma bunu garantiler: `.part` uzantılı hiçbir
       // dosya kalmamalı.
       final repo = repositoryServing([]);
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
 
       final dir = Directory(p.join(tempDir.path, 'audio', _reciter.id, '1'));
-      final leftovers = dir
-          .listSync()
-          .whereType<File>()
-          .where((f) => f.path.endsWith('.part'));
+      final leftovers = dir.listSync().whereType<File>().where(
+        (f) => f.path.endsWith('.part'),
+      );
 
       expect(leftovers, isEmpty);
     });
@@ -213,11 +271,7 @@ void main() {
   group('depo yönetimi', () {
     test('indirilen sureler listelenir', () async {
       final repo = repositoryServing([]);
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
       await repo.downloadSurah(
         reciter: _reciter,
         surahNumber: 114,
@@ -241,11 +295,7 @@ void main() {
 
     test('silinen sure listeden çıkar', () async {
       final repo = repositoryServing([]);
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
 
       await repo.deleteSurah(_reciter, 1);
 
@@ -257,11 +307,7 @@ void main() {
       final repo = repositoryServing([]);
       expect(await repo.totalSizeOnDisk(_reciter), 0);
 
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
 
       // Her ayet 4 bayt; `.done` işareti boş.
       expect(await repo.sizeOnDisk(_reciter, 1), 28);
@@ -270,11 +316,7 @@ void main() {
 
     test('tümünü silmek depoyu boşaltır', () async {
       final repo = repositoryServing([]);
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
 
       await repo.deleteAll(_reciter);
 
@@ -293,11 +335,7 @@ void main() {
       );
 
       final repo = repositoryServing([]);
-      await repo.downloadSurah(
-        reciter: _reciter,
-        surahNumber: 1,
-        ayahCount: 7,
-      );
+      await repo.downloadSurah(reciter: _reciter, surahNumber: 1, ayahCount: 7);
 
       expect(await repo.isSurahDownloaded(_reciter, 1), isTrue);
       expect(await repo.isSurahDownloaded(other, 1), isFalse);

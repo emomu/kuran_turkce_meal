@@ -344,6 +344,8 @@
     "pageNotFound": "Page not found: {}"
   },
   "audio": {
+    "bismillahPlaying": "Playing the basmala",
+    "bismillah": "Basmala",
     "listen": "Listen",
     "listenFromHere": "Listen from here",
     "nowPlaying": "Playing verse {verse}",
