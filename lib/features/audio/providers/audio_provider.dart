@@ -90,35 +90,6 @@ class AudioNotifier extends StateNotifier<AudioState> {
 
   StreamSubscription<int?>? _indexSub;
   StreamSubscription<PlayerState>? _stateSub;
-  StreamSubscription<Duration>? _fadeSub;
-
-  /// En son uygulanan ses seviyesi; aynı değeri tekrar tekrar platforma
-  /// göndermemek için.
-  double _volume = 1;
-
-  /// Ayet sonunda sesin sönme süresi.
-  static const fadeOut = Duration(milliseconds: 200);
-
-  /// Ayet başında sesin açılma süresi.
-  static const fadeIn = Duration(milliseconds: 100);
-
-  /// Ayet içindeki konuma göre ses seviyesi (0–1).
-  ///
-  /// Ayet dosyaları kesintisiz bir kayıttan ayet sınırlarında kesilmiştir.
-  /// Yankısı bol kayıtlarda (özellikle Alafasy) uzatmanın kuyruğu dosyanın
-  /// sonunda yarıda kalır, sonraki dosyanın başında da önceki ayetten kalan
-  /// yankı duyulur. Sınırlarda sesi kısa bir süre kısıp açmak bu sert kesilmeyi
-  /// yumuşak bir sönmeye çevirir. Sessizlikle biten kayıtlarda fark duyulmaz.
-  static double transitionVolume(Duration position, Duration? duration) {
-    double ramp(Duration d, Duration length) =>
-        (d.inMicroseconds / length.inMicroseconds).clamp(0.0, 1.0);
-    var volume = ramp(position, fadeIn);
-    if (duration != null && duration > Duration.zero) {
-      final remaining = ramp(duration - position, fadeOut);
-      if (remaining < volume) volume = remaining;
-    }
-    return volume;
-  }
 
   /// Kuyruktaki her öğenin sure ve ayet numarası.
   ///
@@ -158,24 +129,6 @@ class AudioNotifier extends StateNotifier<AudioState> {
         isBismillah: isBismillah,
       );
     });
-
-    // Geçişleri yumuşatmak için konum sık örneklenir; ses yalnızca sınırlara
-    // yakın pencerelerde değişir, aradaki sürede platforma çağrı gitmez.
-    _fadeSub = _player
-        .createPositionStream(
-          minPeriod: const Duration(milliseconds: 20),
-          maxPeriod: const Duration(milliseconds: 20),
-        )
-        .listen((position) {
-          final volume = transitionVolume(position, _player.duration);
-          if ((volume - _volume).abs() < 0.02 &&
-              !(volume == 1 && _volume != 1) &&
-              !(volume == 0 && _volume != 0)) {
-            return;
-          }
-          _volume = volume;
-          unawaited(_player.setVolume(volume));
-        });
 
     _stateSub = _player.playerStateStream.listen((playerState) {
       // Sure bitti: ses durur ve çubuk kapanır. Sıradaki sureye kendiliğinden
@@ -493,7 +446,6 @@ class AudioNotifier extends StateNotifier<AudioState> {
   void dispose() {
     _indexSub?.cancel();
     _stateSub?.cancel();
-    _fadeSub?.cancel();
     _player.dispose();
     super.dispose();
   }
