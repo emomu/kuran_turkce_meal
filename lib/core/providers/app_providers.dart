@@ -4,6 +4,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../data/db/app_database.dart';
 import '../../data/repositories/audio_repository.dart';
 import '../../data/repositories/marks_repository.dart';
+import '../../data/repositories/place_repository.dart';
 import '../../data/repositories/prophet_repository.dart';
 import '../../data/repositories/progress_repository.dart';
 import '../../data/repositories/quran_repository.dart';
@@ -48,6 +49,18 @@ final prophetRepositoryProvider = Provider<ProphetRepository>(
 /// Peygamber verisinin yüklenmesini bekler.
 final prophetDataProvider = FutureProvider<ProphetRepository>((ref) async {
   final repo = ref.watch(prophetRepositoryProvider);
+  await repo.ensureLoaded();
+  return repo;
+});
+
+/// Kur'an'da anılan yerler ve harita altlığı. Asset'ten belleğe alınır.
+final placeRepositoryProvider = Provider<PlaceRepository>(
+  (ref) => PlaceRepository(),
+);
+
+/// Yer verisinin yüklenmesini bekler. Harita ve bağlantılar bunu izler.
+final placeDataProvider = FutureProvider<PlaceRepository>((ref) async {
+  final repo = ref.watch(placeRepositoryProvider);
   await repo.ensureLoaded();
   return repo;
 });

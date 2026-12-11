@@ -8,13 +8,14 @@ library;
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 
+import '../../../core/theme/app_colors.dart';
 import '../../../core/theme/app_typography.dart';
 import '../../../data/db/search_normalizer.dart';
 import '../../../data/models/prophet.dart';
+import '../../../data/models/quran_place.dart';
 import '../../../data/repositories/quran_repository.dart';
 import '../../../shared/widgets/pressable.dart';
 import '../providers/search_provider.dart';
-
 
 /// Sorgunun çözüldüğü ayete/sureye doğrudan giden kart.
 ///
@@ -62,9 +63,7 @@ class ReferenceCard extends StatelessWidget {
                   Text(
                     reference.ayahNumber == null
                         ? 'search.goToSurah'.tr(
-                            namedArgs: {
-                              'surah': reference.surah.nameFor(lang),
-                            },
+                            namedArgs: {'surah': reference.surah.nameFor(lang)},
                           )
                         : 'search.goToAyah'.tr(
                             namedArgs: {
@@ -101,6 +100,79 @@ class ReferenceCard extends StatelessWidget {
 /// "mûsâ" yazan kullanıcı çoğunlukla kelimenin geçtiği ayetleri değil,
 /// kıssayı arıyor. Kart o niyeti karşılar; tam metin sonuçları altında
 /// durmaya devam eder.
+/// Aramada bir yer ya da kutsal mekân. Dokununca harita o yer seçili açılır.
+class PlaceCard extends StatelessWidget {
+  const PlaceCard({
+    super.key,
+    required this.place,
+    required this.parentName,
+    required this.onTap,
+  });
+
+  final QuranPlace place;
+
+  /// Kutsal mekânın bağlı olduğu yerin adı ("Mekke"); yerlerde null.
+  final String? parentName;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final lang = context.locale.languageCode;
+    final count = '${place.totalAyahCount}';
+
+    return Pressable(
+      onTap: onTap,
+      child: Container(
+        margin: const EdgeInsets.only(bottom: Insets.xs),
+        padding: const EdgeInsets.all(Insets.sm + 2),
+        decoration: BoxDecoration(
+          color: theme.colorScheme.surfaceContainer,
+          borderRadius: BorderRadius.circular(Radii.md),
+        ),
+        child: Row(
+          children: [
+            Icon(
+              place.isSite ? Icons.mosque_rounded : Icons.map_rounded,
+              size: 19,
+              // Haritadaki gibi: mekânlar altın, yerler yeşil.
+              color: place.isSite
+                  ? (theme.brightness == Brightness.dark
+                        ? AppColors.goldDark
+                        : AppColors.goldLight)
+                  : theme.colorScheme.primary,
+            ),
+            const SizedBox(width: Insets.sm),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(place.nameFor(lang), style: theme.textTheme.titleSmall),
+                  const SizedBox(height: 2),
+                  Text(
+                    parentName == null
+                        ? 'places.searchCard'.tr(namedArgs: {'count': count})
+                        : 'places.searchCardSite'.tr(
+                            namedArgs: {'place': parentName!, 'count': count},
+                          ),
+                    style: theme.textTheme.bodySmall,
+                  ),
+                ],
+              ),
+            ),
+            Icon(
+              Icons.arrow_forward_ios_rounded,
+              size: 13,
+              color: theme.colorScheme.onSurface.withValues(alpha: 0.35),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
 class ProphetCard extends StatelessWidget {
   const ProphetCard({super.key, required this.prophet, required this.onTap});
 
@@ -278,10 +350,9 @@ class HighlightedText extends StatelessWidget {
       if (safeStart > cursor) {
         spans.add(TextSpan(text: visible.substring(cursor, safeStart)));
       }
-      spans.add(TextSpan(
-        text: visible.substring(safeStart, safeEnd),
-        style: emphasis,
-      ));
+      spans.add(
+        TextSpan(text: visible.substring(safeStart, safeEnd), style: emphasis),
+      );
       cursor = safeEnd;
     }
 

@@ -1,0 +1,1608 @@
+{
+  "_comment": "Kur'an'da anılan yerler ve kutsal mekânlar. tool/build_places.py bu dosyadan assets/data/places.geojson üretir. Koordinatlar [boylam, enlem]. Ayetler 'sure:ayet' ya da 'sure:ayet-ayet'. 'keywords': araç, her ayetin mealinde bunlardan en az birinin geçtiğini denetler; geçmeyenler 'unchecked' listesine elle yazılır (ayet yeri adıyla değil zamirle/sıfatla anıyorsa). 'area': alan. Ya köşe listesi [[boylam, enlem], ...] (halka otomatik kapanır) ya da {'ellipse': [boylam, enlem, yatay_km, dikey_km]}. Alanı olan kaydın 'point' alanı adın ve noktanın durduğu yerdir; alanın içinde olmalıdır. Alanlar yaklaşıktır: tarihî sınırlar kesin bilinmez. 'osm': bugünkü sınırın OpenStreetMap kimliği (R=ilişki, W=yol, N=nokta); tool/fetch_boundaries.py indirir, tool/boundaries/ altına yazar. Varsa 'area' yerine o kullanılır. 'label'/'label_en': haritada gösterilecek kısa ad (yoksa 'name'). 'related': adı geçmese de o yerde geçen olayları anlatan ayet grupları; her grubun 'source'u: 'vikipedi' (ilgili Vikipedi maddesinin atfı), 'kissa:<peygamber>' (uygulamanın Kıssalar verisi; araç denetler), 'baglam' (adın geçtiği ayetin devamı). Her ayetin meali elle okunup doğrulandı; dökümü tool/places_review.md. 'aliases': Keşfet aramasında yeri bulduran diğer adlar.",
+  "places": [
+    {
+      "id": "mekke",
+      "name": "Mekke",
+      "name_en": "Mecca",
+      "point": [
+        39.835,
+        21.44
+      ],
+      "prophet_ids": [
+        "ibrahim",
+        "ismail",
+        "muhammed"
+      ],
+      "refs": [
+        "48:24",
+        "3:96",
+        "2:126",
+        "14:35",
+        "6:92",
+        "42:7",
+        "27:91",
+        "90:1-2",
+        "95:3"
+      ],
+      "keywords": [
+        "Mekke",
+        "Bekke",
+        "belde",
+        "şehir",
+        "Ümmü'l-Kurâ",
+        "Ümmülkurâ",
+        "kentlerin anası",
+        "şehirlerin anası",
+        "beldeye",
+        "beldenin",
+        "beldeyi",
+        "Mecca",
+        "town",
+        "city"
+      ],
+      "note": "Bekke (3:96) Mekke'nin bir diğer adıdır; Ümmü'l-Kurâ (6:92, 42:7) 'şehirlerin anası' demektir.",
+      "note_en": "Bakkah (3:96) is another name for Mecca; Umm al-Qura (6:92, 42:7) means 'the mother of towns'.",
+      "area": [
+        [
+          39.795,
+          21.43
+        ],
+        [
+          39.81,
+          21.448
+        ],
+        [
+          39.835,
+          21.452
+        ],
+        [
+          39.86,
+          21.44
+        ],
+        [
+          39.87,
+          21.42
+        ],
+        [
+          39.855,
+          21.398
+        ],
+        [
+          39.83,
+          21.393
+        ],
+        [
+          39.805,
+          21.405
+        ]
+      ],
+      "osm": "R12429517",
+      "related": [
+        {
+          "about": "Fil olayı",
+          "about_en": "The Elephant",
+          "refs": [
+            "105:1-5"
+          ],
+          "source": "vikipedi"
+        },
+        {
+          "about": "Hz. İbrâhim'in Mekke duası",
+          "about_en": "Abraham's prayer for Mecca",
+          "refs": [
+            "14:35-41"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Bekke",
+        "Ümmü'l-Kurâ",
+        "Makkah",
+        "Mecca",
+        "Bakkah"
+      ]
+    },
+    {
+      "id": "kabe",
+      "kind": "site",
+      "place": "mekke",
+      "name": "Kâbe",
+      "name_en": "Kaaba",
+      "point": [
+        39.82621,
+        21.4225
+      ],
+      "prophet_ids": [
+        "ibrahim",
+        "ismail"
+      ],
+      "refs": [
+        "2:125",
+        "2:127",
+        "3:97",
+        "5:95",
+        "5:97",
+        "14:37",
+        "22:26",
+        "22:29",
+        "22:33",
+        "106:3"
+      ],
+      "keywords": [
+        "Kâbe",
+        "Kabe",
+        "Beyt",
+        "ev",
+        "Ev",
+        "evi",
+        "evin",
+        "evine",
+        "Evi",
+        "Evin",
+        "Evine",
+        "Ka'be",
+        "Kaaba",
+        "House",
+        "house"
+      ],
+      "osm": "W103914569",
+      "related": [
+        {
+          "about": "Kâbe'nin inşası",
+          "about_en": "Building the Kaaba",
+          "refs": [
+            "2:125-129"
+          ],
+          "source": "vikipedi"
+        },
+        {
+          "about": "Hac ve Kâbe",
+          "about_en": "Pilgrimage and the Kaaba",
+          "refs": [
+            "22:26-33"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Beytullah",
+        "Beyt-i Atîk",
+        "Ka'be",
+        "Kaaba",
+        "Kabe"
+      ]
+    },
+    {
+      "id": "mescid-i-haram",
+      "kind": "site",
+      "place": "mekke",
+      "name": "Mescid-i Haram",
+      "name_en": "The Sacred Mosque",
+      "point": [
+        39.826197,
+        21.426049
+      ],
+      "refs": [
+        "2:144",
+        "2:149",
+        "2:150",
+        "2:191",
+        "2:196",
+        "2:217",
+        "5:2",
+        "8:34",
+        "9:7",
+        "9:19",
+        "9:28",
+        "17:1",
+        "22:25",
+        "48:25",
+        "48:27"
+      ],
+      "keywords": [
+        "Mescid-i Haram",
+        "Mescid-i Harâm",
+        "Mescidi Haram",
+        "Mescid-i Haram'",
+        "Sacred Mosque",
+        "Sacred Place of Worship"
+      ],
+      "area": [
+        [
+          39.8228,
+          21.4262
+        ],
+        [
+          39.8262,
+          21.4278
+        ],
+        [
+          39.8296,
+          21.4262
+        ],
+        [
+          39.83,
+          21.4225
+        ],
+        [
+          39.8288,
+          21.4198
+        ],
+        [
+          39.8262,
+          21.4188
+        ],
+        [
+          39.8234,
+          21.42
+        ],
+        [
+          39.8222,
+          21.4228
+        ]
+      ],
+      "osm": "R1472531",
+      "related": [
+        {
+          "about": "Kıblenin değişmesi",
+          "about_en": "Change of the qibla",
+          "refs": [
+            "2:142-150"
+          ],
+          "source": "baglam"
+        },
+        {
+          "about": "Mescid-i Haram'dan alıkoyma",
+          "about_en": "Barring from the Sacred Mosque",
+          "refs": [
+            "8:34-35"
+          ],
+          "source": "baglam"
+        },
+        {
+          "about": "Hudeybiye",
+          "about_en": "Hudaybiyyah",
+          "refs": [
+            "48:24-27"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Harem-i Şerif",
+        "Masjid al-Haram",
+        "Haram"
+      ]
+    },
+    {
+      "id": "makam-i-ibrahim",
+      "kind": "site",
+      "place": "mekke",
+      "name": "Makâm-ı İbrâhim",
+      "name_en": "Station of Abraham",
+      "point": [
+        39.826305,
+        21.422579
+      ],
+      "prophet_ids": [
+        "ibrahim"
+      ],
+      "refs": [
+        "2:125",
+        "3:97"
+      ],
+      "keywords": [
+        "Makâm",
+        "Makam",
+        "İbrâhim'in",
+        "İbrahim'in",
+        "Abraham"
+      ],
+      "osm": "W473301379",
+      "label": "Makâm",
+      "label_en": "Maqam",
+      "aliases": [
+        "Maqam Ibrahim"
+      ]
+    },
+    {
+      "id": "safa-merve",
+      "kind": "site",
+      "place": "mekke",
+      "name": "Safâ ve Merve",
+      "name_en": "Safa and Marwa",
+      "point": [
+        39.827296,
+        21.423538
+      ],
+      "refs": [
+        "2:158"
+      ],
+      "keywords": [
+        "Safâ",
+        "Safa",
+        "Merve",
+        "Marwa"
+      ],
+      "osm": "W584203412",
+      "aliases": [
+        "Safa",
+        "Merve",
+        "Marwa",
+        "Sa'y",
+        "Mes'a"
+      ]
+    },
+    {
+      "id": "arafat",
+      "kind": "site",
+      "place": "mekke",
+      "name": "Arafat",
+      "name_en": "Arafat",
+      "point": [
+        39.9841,
+        21.3549
+      ],
+      "refs": [
+        "2:198"
+      ],
+      "keywords": [
+        "Arafat",
+        "Arafât"
+      ],
+      "osm": "W1377422823",
+      "related": [
+        {
+          "about": "Arafat'tan inmek",
+          "about_en": "Departing from Arafat",
+          "refs": [
+            "2:198-199"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Arafat Dağı",
+        "Cebel-i Rahme",
+        "Arefe"
+      ]
+    },
+    {
+      "id": "meshar-i-haram",
+      "kind": "site",
+      "place": "mekke",
+      "name": "Meş'ar-i Haram (Müzdelife)",
+      "name_en": "Al-Mash'ar al-Haram (Muzdalifah)",
+      "point": [
+        39.91249,
+        21.386217
+      ],
+      "refs": [
+        "2:198"
+      ],
+      "keywords": [
+        "Meş'ar",
+        "Meşar",
+        "Meş‘ar",
+        "Mash",
+        "sacred landmark",
+        "Sacred Monument"
+      ],
+      "osm": "W457318293",
+      "label": "Müzdelife",
+      "label_en": "Muzdalifah",
+      "related": [
+        {
+          "about": "Arafat'tan Müzdelife'ye",
+          "about_en": "From Arafat to Muzdalifah",
+          "refs": [
+            "2:198-199"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Müzdelife",
+        "Muzdalifah",
+        "Meşar"
+      ]
+    },
+    {
+      "id": "medine",
+      "name": "Medine",
+      "name_en": "Medina",
+      "point": [
+        39.6111,
+        24.4672
+      ],
+      "prophet_ids": [
+        "muhammed"
+      ],
+      "refs": [
+        "33:13",
+        "9:101",
+        "9:120",
+        "33:60",
+        "63:8"
+      ],
+      "keywords": [
+        "Medine",
+        "Yesrib",
+        "Yesrip",
+        "Medina",
+        "Yathrib",
+        "town",
+        "city"
+      ],
+      "note": "Yesrib (33:13), Medine'nin hicretten önceki adıdır.",
+      "note_en": "Yathrib (33:13) was Medina's name before the Hijra.",
+      "area": [
+        [
+          39.575,
+          24.47
+        ],
+        [
+          39.59,
+          24.495
+        ],
+        [
+          39.62,
+          24.5
+        ],
+        [
+          39.65,
+          24.485
+        ],
+        [
+          39.655,
+          24.455
+        ],
+        [
+          39.635,
+          24.435
+        ],
+        [
+          39.6,
+          24.432
+        ],
+        [
+          39.58,
+          24.448
+        ]
+      ],
+      "osm": "R12429007",
+      "related": [
+        {
+          "about": "Uhud Savaşı",
+          "about_en": "Battle of Uhud",
+          "refs": [
+            "3:121-122",
+            "3:152-155",
+            "3:166-168"
+          ],
+          "source": "vikipedi"
+        },
+        {
+          "about": "Hendek (Ahzâb) Savaşı",
+          "about_en": "Battle of the Trench",
+          "refs": [
+            "33:9-27"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Yesrib",
+        "Yathrib",
+        "Madinah",
+        "Medina",
+        "Medîne-i Münevvere"
+      ]
+    },
+    {
+      "id": "bedir",
+      "name": "Bedir",
+      "name_en": "Badr",
+      "point": [
+        38.7769,
+        23.7769
+      ],
+      "prophet_ids": [
+        "muhammed"
+      ],
+      "refs": [
+        "3:123"
+      ],
+      "keywords": [
+        "Bedir",
+        "Badr"
+      ],
+      "area": {
+        "ellipse": [
+          38.7769,
+          23.7769,
+          2.5,
+          2
+        ]
+      },
+      "osm": "R12429015",
+      "related": [
+        {
+          "about": "Bedir Savaşı",
+          "about_en": "Battle of Badr",
+          "refs": [
+            "3:13",
+            "3:123-127",
+            "8:5-19",
+            "8:41-48"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Badr",
+        "Bedir Savaşı",
+        "Bedir Gazvesi"
+      ]
+    },
+    {
+      "id": "huneyn",
+      "name": "Huneyn",
+      "name_en": "Hunayn",
+      "point": [
+        40.079884,
+        21.515833
+      ],
+      "prophet_ids": [
+        "muhammed"
+      ],
+      "refs": [
+        "9:25"
+      ],
+      "keywords": [
+        "Huneyn",
+        "Hunayn"
+      ],
+      "area": {
+        "ellipse": [
+          40.06,
+          21.47,
+          5,
+          3
+        ]
+      },
+      "osm": "R19262571",
+      "related": [
+        {
+          "about": "Huneyn Savaşı",
+          "about_en": "Battle of Hunayn",
+          "refs": [
+            "9:25-27"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Hunayn",
+        "Huneyn Savaşı",
+        "Huneyn Gazvesi"
+      ]
+    },
+    {
+      "id": "misir",
+      "name": "Mısır",
+      "name_en": "Egypt",
+      "point": [
+        31.25,
+        29.85
+      ],
+      "prophet_ids": [
+        "yusuf",
+        "yakub",
+        "musa",
+        "harun"
+      ],
+      "refs": [
+        "10:87",
+        "12:21",
+        "12:99",
+        "43:51"
+      ],
+      "keywords": [
+        "Mısır",
+        "Egypt"
+      ],
+      "area": [
+        [
+          29.9,
+          31.15
+        ],
+        [
+          30.4,
+          31.45
+        ],
+        [
+          31.0,
+          31.6
+        ],
+        [
+          31.8,
+          31.5
+        ],
+        [
+          32.3,
+          31.25
+        ],
+        [
+          32.2,
+          30.6
+        ],
+        [
+          31.5,
+          30.0
+        ],
+        [
+          31.35,
+          29.1
+        ],
+        [
+          31.0,
+          28.1
+        ],
+        [
+          31.45,
+          27.2
+        ],
+        [
+          31.95,
+          26.55
+        ],
+        [
+          32.95,
+          26.2
+        ],
+        [
+          32.9,
+          25.7
+        ],
+        [
+          33.1,
+          24.1
+        ],
+        [
+          32.7,
+          24.05
+        ],
+        [
+          32.4,
+          25.7
+        ],
+        [
+          32.5,
+          26.05
+        ],
+        [
+          31.5,
+          26.45
+        ],
+        [
+          30.95,
+          27.1
+        ],
+        [
+          30.5,
+          28.1
+        ],
+        [
+          30.8,
+          29.0
+        ],
+        [
+          30.4,
+          29.4
+        ],
+        [
+          30.85,
+          29.6
+        ],
+        [
+          31.0,
+          30.0
+        ],
+        [
+          30.2,
+          30.6
+        ]
+      ],
+      "osm": "R1473947",
+      "osm_clip_land": true,
+      "related": [
+        {
+          "about": "Hz. Yûsuf Mısır'da",
+          "about_en": "Joseph in Egypt",
+          "refs": [
+            "12:21-101"
+          ],
+          "source": "kissa:yusuf"
+        },
+        {
+          "about": "Hz. Mûsâ ve Firavun",
+          "about_en": "Moses and Pharaoh",
+          "refs": [
+            "7:103-137",
+            "10:75-92",
+            "20:42-79",
+            "26:10-68",
+            "28:3-21",
+            "40:23-46"
+          ],
+          "source": "kissa:musa"
+        },
+        {
+          "about": "Firavun ve Mısır mülkü",
+          "about_en": "Pharaoh and the kingdom of Egypt",
+          "refs": [
+            "43:46-56"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Egypt",
+        "Firavun"
+      ]
+    },
+    {
+      "id": "medyen",
+      "name": "Medyen",
+      "name_en": "Midian",
+      "point": [
+        35.04,
+        28.48
+      ],
+      "prophet_ids": [
+        "suayb",
+        "musa"
+      ],
+      "refs": [
+        "7:85",
+        "9:70",
+        "11:84",
+        "11:95",
+        "20:40",
+        "22:44",
+        "28:22",
+        "28:23",
+        "28:45",
+        "29:36"
+      ],
+      "keywords": [
+        "Medyen",
+        "Midian"
+      ],
+      "area": [
+        [
+          34.95,
+          29.35
+        ],
+        [
+          35.6,
+          29.35
+        ],
+        [
+          36.2,
+          28.8
+        ],
+        [
+          36.0,
+          27.9
+        ],
+        [
+          35.2,
+          27.6
+        ],
+        [
+          34.65,
+          27.95
+        ],
+        [
+          34.7,
+          28.6
+        ]
+      ],
+      "osm": "R12420158",
+      "osm_clip_land": true,
+      "related": [
+        {
+          "about": "Hz. Mûsâ Medyen'de",
+          "about_en": "Moses in Midian",
+          "refs": [
+            "28:20-28"
+          ],
+          "source": "vikipedi"
+        },
+        {
+          "about": "Hz. Şuayb ve Medyen halkı",
+          "about_en": "Shu'ayb and the people of Midian",
+          "refs": [
+            "7:85-93",
+            "11:84-95",
+            "29:36"
+          ],
+          "source": "kissa:suayb"
+        },
+        {
+          "about": "Medyen halkının helâki",
+          "about_en": "The destruction of Midian",
+          "refs": [
+            "29:37"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Midian",
+        "Madyan"
+      ]
+    },
+    {
+      "id": "eyke",
+      "name": "Eyke",
+      "name_en": "Al-Aykah",
+      "point": [
+        36.57,
+        28.38
+      ],
+      "prophet_ids": [
+        "suayb"
+      ],
+      "refs": [
+        "15:78",
+        "26:176",
+        "38:13",
+        "50:14"
+      ],
+      "keywords": [
+        "Eyke",
+        "Aykah",
+        "Ayka",
+        "Thicket",
+        "Wood",
+        "Forest",
+        "ağaçlık",
+        "Ağaçlık",
+        "orman"
+      ],
+      "certainty": "disputed",
+      "note": "Eyke 'sık ağaçlık' demektir. Hz. Şuayb'ın gönderildiği bu halkın Medyen yakınlarında, bir görüşe göre Tebük civarında yaşadığı düşünülür; haritada Tebük valiliği çizilidir. Yeri kesin değildir.",
+      "note_en": "Al-Aykah means 'the thicket'. The people to whom Shu'ayb was sent are thought to have lived near Midian, by one view around Tabuk; the map shows the governorate of Tabuk. The location is uncertain.",
+      "osm": "R12420159",
+      "related": [
+        {
+          "about": "Hz. Şuayb ve Eyke halkı",
+          "about_en": "Shu'ayb and the people of the Thicket",
+          "refs": [
+            "26:176-191"
+          ],
+          "source": "kissa:suayb"
+        },
+        {
+          "about": "Eyke ve Lût kavminin yurtları",
+          "about_en": "The Thicket and the towns of Lot's people",
+          "refs": [
+            "15:78-79"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Aykah",
+        "Ashab-ı Eyke"
+      ]
+    },
+    {
+      "id": "sina",
+      "name": "Sînâ",
+      "name_en": "Sinai",
+      "point": [
+        33.8,
+        29.3
+      ],
+      "prophet_ids": [
+        "musa",
+        "harun"
+      ],
+      "refs": [
+        "23:20",
+        "95:2"
+      ],
+      "keywords": [
+        "Sînâ",
+        "Sina",
+        "Sînîn",
+        "Sinin",
+        "Sinai"
+      ],
+      "area": [
+        [
+          32.35,
+          31.1
+        ],
+        [
+          33.2,
+          31.15
+        ],
+        [
+          34.22,
+          31.32
+        ],
+        [
+          34.9,
+          29.5
+        ],
+        [
+          34.6,
+          28.6
+        ],
+        [
+          34.25,
+          27.73
+        ],
+        [
+          33.75,
+          28.1
+        ],
+        [
+          33.2,
+          28.9
+        ],
+        [
+          32.6,
+          29.9
+        ]
+      ],
+      "osm": "R5632534",
+      "osm_clip_land": true,
+      "aliases": [
+        "Sinai",
+        "Sînâ Yarımadası"
+      ]
+    },
+    {
+      "id": "tur",
+      "kind": "site",
+      "place": "sina",
+      "name": "Tûr Dağı",
+      "name_en": "Mount Sinai (At-Tur)",
+      "point": [
+        33.9754,
+        28.5394
+      ],
+      "prophet_ids": [
+        "musa"
+      ],
+      "refs": [
+        "2:63",
+        "2:93",
+        "4:154",
+        "19:52",
+        "20:80",
+        "23:20",
+        "28:29",
+        "28:46",
+        "52:1",
+        "95:2"
+      ],
+      "keywords": [
+        "Tûr",
+        "Tur",
+        "dağ",
+        "Dağ",
+        "Sînâ",
+        "Sînîn",
+        "mountain",
+        "Mount"
+      ],
+      "certainty": "disputed",
+      "note": "Geleneksel olarak Sina Yarımadası'nın güneyindeki Musa Dağı (Cebel-i Mûsâ) kabul edilir; başka görüşler de vardır.",
+      "note_en": "Traditionally identified with Jabal Musa in the south of the Sinai Peninsula; other views exist.",
+      "osm": "N329996453",
+      "related": [
+        {
+          "about": "Mîkat ve Tevrat",
+          "about_en": "The appointed time and the Torah",
+          "refs": [
+            "7:142-145"
+          ],
+          "source": "kissa:musa"
+        },
+        {
+          "about": "Dağın kaldırılması",
+          "about_en": "The mountain raised over them",
+          "refs": [
+            "7:171"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Tûr-i Sînâ",
+        "Musa Dağı",
+        "Cebel-i Musa",
+        "Mount Sinai",
+        "Sina Dağı"
+      ]
+    },
+    {
+      "id": "tuva",
+      "kind": "site",
+      "place": "sina",
+      "name": "Kutsal Tuvâ Vadisi",
+      "name_en": "The Sacred Valley of Tuwa",
+      "point": [
+        33.973,
+        28.556
+      ],
+      "prophet_ids": [
+        "musa"
+      ],
+      "refs": [
+        "20:12",
+        "79:16",
+        "28:30"
+      ],
+      "keywords": [
+        "Tuvâ",
+        "Tuva",
+        "Tuwa",
+        "vadi",
+        "valley",
+        "Vadi"
+      ],
+      "certainty": "disputed",
+      "note": "Hz. Mûsâ'ya ilk vahyin geldiği vadi; Tûr Dağı'nın eteğinde olduğu kabul edilir.",
+      "note_en": "The valley where Moses received the first revelation; held to lie at the foot of Mount Sinai.",
+      "label": "Tuvâ",
+      "label_en": "Tuwa",
+      "related": [
+        {
+          "about": "İlk vahiy ve ateş",
+          "about_en": "The first revelation and the fire",
+          "refs": [
+            "20:9-24",
+            "27:7-12",
+            "28:29-35",
+            "79:15-19"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Tuwa",
+        "Kutsal Vadi"
+      ]
+    },
+    {
+      "id": "kudus",
+      "name": "Kudüs ve Arz-ı Mukaddes",
+      "name_en": "Jerusalem and the Holy Land",
+      "point": [
+        35.232,
+        31.778
+      ],
+      "prophet_ids": [
+        "ibrahim",
+        "lut",
+        "davud",
+        "suleyman",
+        "zekeriya",
+        "yahya",
+        "isa",
+        "musa"
+      ],
+      "refs": [
+        "5:21",
+        "7:137",
+        "21:71",
+        "21:81",
+        "30:2-3"
+      ],
+      "keywords": [
+        "mukaddes",
+        "Mukaddes",
+        "kutsal",
+        "mübarek",
+        "bereketli",
+        "Holy",
+        "holy",
+        "blessed",
+        "Blessed",
+        "en yakın",
+        "yakın bir yerde",
+        "nearest",
+        "Rum",
+        "Byzantines"
+      ],
+      "note": "Arz-ı Mukaddes 'kutsal topraklar' demektir. 'Bereketli kılınan yer' ifadesiyle anılan ayetlerde de müfessirlerin çoğu Şam ve Kudüs çevresini anlar.",
+      "note_en": "The Holy Land (al-ard al-muqaddasa). Most commentators also read the 'land We blessed' verses as referring to the region of Jerusalem and Syria.",
+      "area": [
+        [
+          35.2265,
+          31.781
+        ],
+        [
+          35.23,
+          31.7825
+        ],
+        [
+          35.2365,
+          31.7815
+        ],
+        [
+          35.2375,
+          31.779
+        ],
+        [
+          35.2365,
+          31.7745
+        ],
+        [
+          35.232,
+          31.7728
+        ],
+        [
+          35.228,
+          31.7735
+        ],
+        [
+          35.2262,
+          31.777
+        ]
+      ],
+      "osm": "R5862586",
+      "label": "Kudüs",
+      "label_en": "Jerusalem",
+      "related": [
+        {
+          "about": "Kutsal topraklara giriş",
+          "about_en": "Entering the Holy Land",
+          "refs": [
+            "5:20-26"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Jerusalem",
+        "Beytü'l-Makdis",
+        "Arz-ı Mukaddes",
+        "Kudüs-i Şerif"
+      ]
+    },
+    {
+      "id": "mescid-i-aksa",
+      "kind": "site",
+      "place": "kudus",
+      "name": "Mescid-i Aksâ",
+      "name_en": "Al-Aqsa Mosque",
+      "point": [
+        35.2355,
+        31.7761
+      ],
+      "prophet_ids": [
+        "muhammed",
+        "suleyman"
+      ],
+      "refs": [
+        "17:1",
+        "17:7"
+      ],
+      "keywords": [
+        "Mescid-i Aksâ",
+        "Mescid-i Aksa",
+        "Aksa",
+        "Aksâ",
+        "mescide",
+        "Mescid'e",
+        "Mescide",
+        "Aqsa",
+        "Furthest",
+        "Temple",
+        "place of worship"
+      ],
+      "area": [
+        [
+          35.2338,
+          31.7808
+        ],
+        [
+          35.2362,
+          31.7804
+        ],
+        [
+          35.2372,
+          31.7768
+        ],
+        [
+          35.236,
+          31.7744
+        ],
+        [
+          35.2343,
+          31.7747
+        ]
+      ],
+      "osm": "R5862584",
+      "label": "Mescid-i Aksâ",
+      "label_en": "Al-Aqsa",
+      "related": [
+        {
+          "about": "İsrailoğulları'nın iki fesadı",
+          "about_en": "The two corruptions of the Children of Israel",
+          "refs": [
+            "17:4-8"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Aksa",
+        "Al-Aqsa",
+        "Harem-i Şerif"
+      ]
+    },
+    {
+      "id": "lut-sehirleri",
+      "name": "Lût kavminin şehirleri",
+      "name_en": "The towns of Lot's people",
+      "point": [
+        35.5,
+        31.5
+      ],
+      "prophet_ids": [
+        "lut",
+        "ibrahim"
+      ],
+      "refs": [
+        "9:70",
+        "11:82",
+        "15:76",
+        "37:137",
+        "53:53"
+      ],
+      "keywords": [
+        "şehir",
+        "kent",
+        "memleket",
+        "yerleşim",
+        "Mu'tefik",
+        "Mü'tefik",
+        "alt üst",
+        "altını üstüne",
+        "yolun",
+        "yol üzerinde",
+        "uğrarsınız",
+        "uğruyorsunuz",
+        "üzerinden geç",
+        "towns",
+        "overturned",
+        "upside down",
+        "road",
+        "pass by",
+        "mü'tefik"
+      ],
+      "certainty": "disputed",
+      "note": "Geleneksel olarak Lût Gölü (Ölü Deniz) çevresinde olduğu kabul edilir; haritada göl çizilidir.",
+      "note_en": "Traditionally located around the Dead Sea; the map shows the lake itself.",
+      "area": {
+        "ellipse": [
+          35.47,
+          31.12,
+          14,
+          22
+        ]
+      },
+      "osm": "R9351124",
+      "label": "Lût kavmi",
+      "label_en": "Lot's people",
+      "related": [
+        {
+          "about": "Hz. Lût ve kavmi",
+          "about_en": "Lot and his people",
+          "refs": [
+            "7:80-84",
+            "11:77-83",
+            "15:61-77",
+            "26:160-175",
+            "27:54-58",
+            "29:28-35",
+            "37:133-138",
+            "51:31-37",
+            "54:33-39"
+          ],
+          "source": "kissa:lut"
+        }
+      ],
+      "aliases": [
+        "Sodom",
+        "Gomore",
+        "Ölü Deniz",
+        "Lût Gölü",
+        "Mü'tefikât",
+        "Dead Sea"
+      ]
+    },
+    {
+      "id": "babil",
+      "name": "Bâbil",
+      "name_en": "Babylon",
+      "point": [
+        44.4209,
+        32.5363
+      ],
+      "refs": [
+        "2:102"
+      ],
+      "keywords": [
+        "Bâbil",
+        "Babil",
+        "Babylon"
+      ],
+      "area": {
+        "ellipse": [
+          44.4209,
+          32.5363,
+          1.6,
+          2
+        ]
+      },
+      "osm": "R3244378",
+      "note": "Haritada bugünkü Bâbil ili çizilidir; antik Bâbil şehrinin kalıntıları Hille yakınındadır (nokta).",
+      "note_en": "The map shows today's Babil Governorate; the ruins of ancient Babylon lie near Hillah (the dot).",
+      "aliases": [
+        "Babylon",
+        "Hârût",
+        "Mârût"
+      ]
+    },
+    {
+      "id": "cudi",
+      "name": "Cûdî Dağı",
+      "name_en": "Mount Judi",
+      "point": [
+        42.4543,
+        37.3775
+      ],
+      "prophet_ids": [
+        "nuh"
+      ],
+      "refs": [
+        "11:44"
+      ],
+      "keywords": [
+        "Cûdî",
+        "Cudi",
+        "Judi"
+      ],
+      "certainty": "disputed",
+      "note": "Nûh'un gemisinin oturduğu dağ. Geleneksel olarak Şırnak'taki Cudi Dağı kabul edilir; haritada Şırnak il sınırı çizilidir, nokta dağın zirvesidir. Yeri tartışmalıdır.",
+      "note_en": "The mountain where Noah's ark came to rest. Traditionally identified with Mount Cudi in Şırnak, Turkey; the map shows the province of Şırnak, with the dot on the summit. The location is disputed.",
+      "osm": "R223438",
+      "related": [
+        {
+          "about": "Tufan ve geminin oturması",
+          "about_en": "The flood and the ark coming to rest",
+          "refs": [
+            "11:40-48"
+          ],
+          "source": "kissa:nuh"
+        }
+      ],
+      "aliases": [
+        "Judi",
+        "Cudi Dağı",
+        "Nuh'un Gemisi"
+      ]
+    },
+    {
+      "id": "hicr",
+      "name": "Hicr",
+      "name_en": "Al-Hijr",
+      "point": [
+        37.95,
+        26.79
+      ],
+      "prophet_ids": [
+        "salih"
+      ],
+      "refs": [
+        "15:80",
+        "7:74",
+        "89:9"
+      ],
+      "keywords": [
+        "Hicr",
+        "Hijr",
+        "kaya",
+        "dağlar",
+        "dağları",
+        "rocks",
+        "mountains",
+        "Semûd",
+        "Semud",
+        "Thamud"
+      ],
+      "note": "Semûd kavminin yurdu; bugünkü Medâin-i Sâlih (el-Hicr). Haritada içinde bulunduğu el-Ula valiliği çizilidir, nokta ören yeridir.",
+      "note_en": "The homeland of Thamud, today's Mada'in Salih (al-Hijr). The map shows the governorate of AlUla; the dot marks the site.",
+      "area": {
+        "ellipse": [
+          37.95,
+          26.79,
+          3,
+          3
+        ]
+      },
+      "osm": "R12429012",
+      "related": [
+        {
+          "about": "Hz. Sâlih ve Semûd",
+          "about_en": "Salih and Thamud",
+          "refs": [
+            "7:73-79",
+            "11:61-68",
+            "26:141-159",
+            "27:45-53",
+            "54:23-31"
+          ],
+          "source": "kissa:salih"
+        },
+        {
+          "about": "Hicr halkı ve Semûd",
+          "about_en": "The people of al-Hijr and Thamud",
+          "refs": [
+            "15:80-84",
+            "91:11-15"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Medâin-i Sâlih",
+        "Hegra",
+        "Semûd",
+        "Thamud",
+        "el-Ula"
+      ]
+    },
+    {
+      "id": "ahkaf",
+      "name": "Ahkâf",
+      "name_en": "Al-Ahqaf",
+      "point": [
+        48.5,
+        17.8
+      ],
+      "prophet_ids": [
+        "hud"
+      ],
+      "refs": [
+        "46:21",
+        "89:6-8"
+      ],
+      "keywords": [
+        "Ahkâf",
+        "Ahkaf",
+        "Ahqaf",
+        "İrem",
+        "Irem",
+        "Iram",
+        "Âd",
+        "Ad ",
+        "kum tepe",
+        "sand dunes",
+        "dunes"
+      ],
+      "certainty": "disputed",
+      "note": "Âd kavminin yurdu; 'kum tepeleri' demektir. Geleneksel görüşe göre Yemen'in Hadramut bölgesinin kuzeyindedir; haritada bugünkü Hadramut ili çizilidir. Bazı araştırmacılar Âd ve İrem'i Ürdün'deki Vadi Rum çevresine yerleştirir. Kesin yeri bilinmez.",
+      "note_en": "The homeland of ʿAd; the name means 'sand dunes'. Traditionally placed north of Hadramawt in Yemen; the map shows today's Hadramawt Governorate. Some researchers place ʿAd and Iram around Wadi Rum in Jordan. The exact location is unknown.",
+      "unchecked": [
+        "89:8"
+      ],
+      "osm": "R383897",
+      "related": [
+        {
+          "about": "Hz. Hûd ve Âd",
+          "about_en": "Hud and ʿAd",
+          "refs": [
+            "46:21-26",
+            "7:65-72",
+            "11:50-60",
+            "26:123-140",
+            "54:18-21"
+          ],
+          "source": "kissa:hud"
+        },
+        {
+          "about": "Âd'ın helâki",
+          "about_en": "The destruction of ʿAd",
+          "refs": [
+            "41:15-16",
+            "69:6-8"
+          ],
+          "source": "vikipedi"
+        }
+      ],
+      "aliases": [
+        "Âd",
+        "İrem",
+        "Iram",
+        "Ad kavmi"
+      ]
+    },
+    {
+      "id": "sebe",
+      "name": "Sebe",
+      "name_en": "Sheba",
+      "point": [
+        45.33,
+        15.43
+      ],
+      "prophet_ids": [
+        "suleyman"
+      ],
+      "refs": [
+        "27:22",
+        "34:15-16"
+      ],
+      "keywords": [
+        "Sebe",
+        "Sheba",
+        "Saba",
+        "Arim",
+        "Arim seli",
+        "sel",
+        "flood",
+        "bahçe",
+        "gardens"
+      ],
+      "note": "Bugünkü Yemen'de, başkenti Mârib olan krallık.",
+      "note_en": "A kingdom in today's Yemen with its capital at Ma'rib.",
+      "area": {
+        "ellipse": [
+          45.33,
+          15.43,
+          30,
+          22
+        ]
+      },
+      "osm": "R383909",
+      "related": [
+        {
+          "about": "Hz. Süleyman ve Sebe melikesi",
+          "about_en": "Solomon and the Queen of Sheba",
+          "refs": [
+            "27:20-44"
+          ],
+          "source": "kissa:suleyman"
+        },
+        {
+          "about": "Sebe halkı ve Arim seli",
+          "about_en": "The people of Sheba and the flood",
+          "refs": [
+            "34:15-21"
+          ],
+          "source": "baglam"
+        }
+      ],
+      "aliases": [
+        "Saba",
+        "Sheba",
+        "Belkıs",
+        "Mârib",
+        "Arim seli"
+      ]
+    }
+  ]
+}

@@ -281,7 +281,7 @@
     "next": "Devam",
     "done": "Anladım",
     "replay": "İpuçlarını tekrar göster",
-    "replayHint": "Ana ekran, okuma, arama, planlar ve kök analizi ekranlarındaki tanıtım ipuçları baştan gösterilir.",
+    "replayHint": "Ana ekran, okuma, arama, planlar, kök analizi ve mekânlar ekranlarındaki tanıtım ipuçları baştan gösterilir.",
     "replayDone": "İpuçları sıfırlandı",
     "home": {
       "verseOfDayTitle": "Her gün yeni bir ayet",
@@ -334,6 +334,10 @@
       "whatBody": "Bir konu, bir durum ya da bir ayet sorun. Sorunuzu anlayıp mealde arar, bulduğu ayetleri kaynağıyla gösterir. \"Zor zamanlarda ne yapmalıyım\" gibi cümleler de çalışır.",
       "limitTitle": "Yorum yapmaz, hüküm vermez",
       "limitBody": "Bu bir dil modeli değil; ayetleri olduğu gibi gösterir, kendi cümlesini kurmaz. Tamamen çevrimdışı çalışır — hiçbir sorunuz cihazdan çıkmaz."
+    },
+    "places": {
+      "tapTitle": "Bir yere dokunun",
+      "tapBody": "Haritada bir şehre ya da bölgeye dokunduğunuzda, Kur'an'da adının geçtiği ayetler ve orada geçen olayları anlatan ilgili ayetler alttan açılır."
     }
   },
   "surahMeta": {
@@ -388,6 +392,25 @@
     "searchCard": "{name} kıssası",
     "searchCardHint": "{count} ayet · iniş sırasına göre",
     "searchCardMentions": "{count} ayette anılıyor · {story} ayetlik kıssa"
+  },
+  "places": {
+    "title": "Mekânlar",
+    "count": "{} yer",
+    "hint": "Kur'an'da anılan yerler haritada",
+    "sitesHeading": "Kutsal mekânlar",
+    "ayahsHeading": "Adının geçtiği ayetler",
+    "ayahCount": "{} ayet",
+    "disputed": "Yeri tartışmalı",
+    "showOnMap": "Haritada göster",
+    "mentionedPlaces": "Anılan yerler",
+    "loadFailed": "Harita yüklenemedi",
+    "attribution": "Altlık: Natural Earth · Sınırlar: © OpenStreetMap katkıcıları",
+    "showAll": "Tümünü göster",
+    "legendDisputed": "Kesik çizgi ve boş halka: yeri tartışmalı",
+    "relatedHeading": "İlgili ayetler",
+    "relatedNote": "Adı geçmese de bu yerde geçen olayları anlatan ayetler. Kıssalardan ve tefsir kaynaklarından derlendi.",
+    "searchCard": "{count} ayet · haritada göster",
+    "searchCardSite": "{place} · {count} ayet"
   },
   "donate": {
     "title": "Destek Ol",

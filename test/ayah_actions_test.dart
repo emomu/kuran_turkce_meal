@@ -73,6 +73,40 @@ void main() async {
     });
 
 
+    testWidgets('ayet bir yer anıyorsa "Haritada göster" çıkar', (
+      tester,
+    ) async {
+      var opened = false;
+      await _pump(tester, AyahActionsSheet(
+        ayah: _ayah,
+        surahName: 'Alak',
+        mark: null,
+        onToggleBookmark: () {},
+        onSetHighlight: (_) {},
+        onEditNote: () {},
+        onAnalyseRoots: () {},
+        onListenFromHere: () {},
+        placeName: 'Kâbe',
+        onShowOnMap: () => opened = true,
+      ));
+      await tester.tap(find.text('Haritada göster · Kâbe'));
+      expect(opened, isTrue);
+    });
+
+    testWidgets('ayet bir yer anmıyorsa harita satırı yok', (tester) async {
+      await _pump(tester, AyahActionsSheet(
+        ayah: _ayah,
+        surahName: 'Alak',
+        mark: null,
+        onToggleBookmark: () {},
+        onSetHighlight: (_) {},
+        onEditNote: () {},
+        onAnalyseRoots: () {},
+        onListenFromHere: () {},
+      ));
+      expect(find.textContaining('Haritada göster'), findsNothing);
+    });
+
     testWidgets('renk seçimi seçili rengi geri bildirir', (tester) async {
       int? picked;
       var called = false;

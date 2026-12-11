@@ -26,6 +26,8 @@ class AyahActionsSheet extends StatelessWidget {
     required this.onEditNote,
     required this.onAnalyseRoots,
     required this.onListenFromHere,
+    this.placeName,
+    this.onShowOnMap,
   });
 
   final Ayah ayah;
@@ -40,6 +42,13 @@ class AyahActionsSheet extends StatelessWidget {
 
   /// Tilaveti bu ayetten başlatır.
   final VoidCallback onListenFromHere;
+
+  /// Ayet haritadaki bir yeri anıyorsa o yerin adı ("Kâbe").
+  final String? placeName;
+
+  /// Mekânlar haritasını o yer seçili açar. Ayet bir yer anmıyorsa null ve
+  /// satır gösterilmez.
+  final VoidCallback? onShowOnMap;
 
   /// Kopyalama için biçimlenmiş metin.
   String _shareText(BuildContext context) => 'actions.shareFormat'.tr(
@@ -189,6 +198,17 @@ class AyahActionsSheet extends StatelessWidget {
                   onTap: () {
                     Navigator.of(context).pop();
                     onAnalyseRoots();
+                  },
+                ),
+              if (onShowOnMap case final showOnMap?)
+                _ActionRow(
+                  icon: Icons.map_outlined,
+                  label: placeName == null
+                      ? 'places.showOnMap'.tr()
+                      : '${'places.showOnMap'.tr()} · $placeName',
+                  onTap: () {
+                    Navigator.of(context).pop();
+                    showOnMap();
                   },
                 ),
               _ActionRow(

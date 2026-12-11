@@ -12,6 +12,7 @@ import '../../../shared/widgets/tab_bar_inset.dart';
 import '../../../shared/tour/tour_provider.dart';
 import '../../../shared/tour/coach_mark.dart';
 import '../../../shared/tour/tour_host.dart';
+import '../../../data/models/quran_place.dart';
 import '../../../data/models/verse_reference.dart';
 import '../../search/providers/search_provider.dart';
 import '../../search/widgets/search_result_parts.dart';
@@ -384,10 +385,17 @@ class _Body extends ConsumerWidget {
     final topics = repo.search(query, fold: foldSurahName);
     final reference = search.reference;
     final prophet = search.prophet;
+    // Yerler belleğe alınmış küçük bir listeden süzülür; meal araması gibi
+    // beklemek gerekmez. Veri henüz yüklenmediyse grup bir sonraki çizimde
+    // gelir.
+    final placeRepo = ref.watch(placeDataProvider).valueOrNull;
+    final places =
+        placeRepo?.search(query, fold: foldSurahName) ?? const <QuranPlace>[];
 
     final hasAnything =
         reference != null ||
         prophet != null ||
+        places.isNotEmpty ||
         topics.isNotEmpty ||
         search.results.isNotEmpty;
 
@@ -478,6 +486,27 @@ class _Body extends ConsumerWidget {
               prophet: prophet,
               onTap: () => context.push('/kissa/${prophet.id}'),
             ),
+          ),
+        ),
+      ],
+
+      if (places.isNotEmpty) ...[
+        _GroupHeading(label: 'places.title'.tr()),
+        SliverPadding(
+          padding: centeredContentPadding(context, top: Insets.sm),
+          sliver: SliverList.list(
+            children: [
+              for (final place in places)
+                PlaceCard(
+                  place: place,
+                  parentName: place.parentId == null
+                      ? null
+                      : placeRepo!
+                            .byId(place.parentId!)
+                            ?.nameFor(context.locale.languageCode),
+                  onTap: () => context.push('/mekanlar?yer=${place.id}'),
+                ),
+            ],
           ),
         ),
       ],
@@ -680,8 +709,9 @@ class _EntryCards extends ConsumerWidget {
     // karşılığı yok — kök verisi birkaç yüz KB ve ilk açılışta gecikiyor.
     final prophets = ref.watch(prophetDataProvider).valueOrNull;
     final roots = ref.watch(rootDataProvider).valueOrNull;
+    final places = ref.watch(placeDataProvider).valueOrNull;
 
-    return Row(
+    final row = Row(
       children: [
         Expanded(
           child: DiscoverEntryCard(
@@ -713,6 +743,24 @@ class _EntryCards extends ConsumerWidget {
             hint: 'discover.rootsHint'.tr(),
             onTap: () => context.push('/kokler'),
           ),
+        ),
+      ],
+    );
+
+    // Mekânlar tam genişlikte: üçüncü kartı aynı satıra sıkıştırmak adları
+    // üç noktaya düşürüyordu; harita da geniş bir kapıyı hak ediyor.
+    return Column(
+      children: [
+        row,
+        const SizedBox(height: Insets.xs),
+        DiscoverEntryCard(
+          icon: Icons.map_rounded,
+          title: 'places.title'.tr(),
+          count: places == null
+              ? ''
+              : 'places.count'.tr(args: ['${places.places.length}']),
+          hint: 'places.hint'.tr(),
+          onTap: () => context.push('/mekanlar'),
         ),
       ],
     );

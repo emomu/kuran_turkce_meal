@@ -38,7 +38,8 @@ class LegalTexts {
   static String audioInfo(String languageCode) =>
       languageCode == 'en' ? _audioInfoEn : _audioInfoTr;
 
-  static const _privacyTr = '''
+  static const _privacyTr =
+      '''
 # Gizlilik Politikası
 
 **Son güncelleme:** $lastUpdated
@@ -146,7 +147,8 @@ birlikte yayımlanır ve yukarıdaki tarih güncellenir.
 Sorularınız için: $contactEmail
 ''';
 
-  static const _privacyEn = '''
+  static const _privacyEn =
+      '''
 # Privacy Policy
 
 **Last updated:** $lastUpdatedEn
@@ -255,7 +257,8 @@ app and the date above is updated.
 Questions: $contactEmail
 ''';
 
-  static const _termsTr = '''
+  static const _termsTr =
+      '''
 # Kullanım Şartları
 
 **Son güncelleme:** $lastUpdated
@@ -337,7 +340,8 @@ Bu şartlar Türkiye Cumhuriyeti hukukuna tabidir.
 $contactEmail
 ''';
 
-  static const _termsEn = '''
+  static const _termsEn =
+      '''
 # Terms of Use
 
 **Last updated:** $lastUpdatedEn
@@ -420,7 +424,8 @@ These terms are governed by the laws of the Republic of Türkiye.
 $contactEmail
 ''';
 
-  static const _sourcesTr = '''
+  static const _sourcesTr =
+      '''
 # Kaynaklar ve Telif
 
 ## Kur'an'ın Arapça metni
@@ -453,6 +458,19 @@ karşılıkları **Quranic Arabic Corpus** (corpus.quran.com) kaynağından
 alınmıştır. Bu veri GNU General Public License altında dağıtılmaktadır ve
 kaynağın belirtilmesini şart koşar.
 
+## Harita
+
+Mekânlar haritasının altlığı (kara, göller ve nehirler) **Natural Earth**
+(naturalearthdata.com) verisinden hazırlanmıştır; bu veri kamu malıdır.
+
+Şehirlerin, bölgelerin ve mescitlerin bugünkü sınırları
+**© OpenStreetMap katkıcıları** (openstreetmap.org) verisindendir ve Open
+Database License (ODbL) 1.0 altında dağıtılmaktadır; uygulamadaki sınır
+verisi de aynı lisansla kullanılabilir.
+
+Yerlerin ayet eşleştirmeleri uygulama için derlenmiştir. Yeri kesin
+bilinmeyen yerler haritada kesik çizgiyle işaretlenir.
+
 ## Yazı tipleri
 
 Arayüz, okuma metni ve Arapça metin için kullanılan yazı tipleri (Inter,
@@ -467,7 +485,8 @@ Tüm bileşenlerin lisans metinleri Ayarlar > Açık Kaynak Lisansları
 bölümünde listelenir.
 ''';
 
-  static const _sourcesEn = '''
+  static const _sourcesEn =
+      '''
 # Sources & Copyright
 
 ## The Arabic text of the Qur'an
@@ -500,6 +519,20 @@ Word root and morphology data, and the English meanings of roots and
 words, are taken from the **Quranic Arabic Corpus** (corpus.quran.com).
 This data is distributed under the GNU General Public License and requires
 attribution.
+
+## Map
+
+The base map of the Places map (land, lakes and rivers) is made from
+**Natural Earth** data (naturalearthdata.com), which is in the public
+domain.
+
+Present-day boundaries of cities, regions and mosques are from
+**© OpenStreetMap contributors** (openstreetmap.org) and are distributed
+under the Open Database License (ODbL) 1.0; the boundary data in the app is
+available under the same license.
+
+The ayah references of the places were compiled for the app. Places whose
+location is uncertain are drawn with a dashed outline.
 
 ## Typefaces
 

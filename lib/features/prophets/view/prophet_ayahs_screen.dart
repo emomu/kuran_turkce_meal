@@ -80,8 +80,7 @@ class _Body extends StatelessWidget {
               if (index == 0) return _Header(data: data);
 
               final entry = data.entries[index - 1];
-              final previous =
-                  index >= 2 ? data.entries[index - 2] : null;
+              final previous = index >= 2 ? data.entries[index - 2] : null;
 
               // Sure başlığı yalnızca sure değiştiğinde çizilir; aynı surenin
               // ardışık ayetleri tek blok gibi okunur.
@@ -119,10 +118,7 @@ class _Header extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            data.prophet.nameFor(lang),
-            style: theme.textTheme.displaySmall,
-          ),
+          Text(data.prophet.nameFor(lang), style: theme.textTheme.displaySmall),
           const SizedBox(height: Insets.xxs),
           Text(
             'prophets.subtitle'.tr(
@@ -158,8 +154,56 @@ class _Header extends StatelessWidget {
               ],
             ),
           ),
+          _ProphetPlaces(prophetId: data.prophet.id),
           const SizedBox(height: Insets.md),
           Divider(color: theme.dividerColor, height: 1),
+        ],
+      ),
+    );
+  }
+}
+
+/// Kıssada anılan yerler; dokununca harita o yer seçili açılır.
+class _ProphetPlaces extends ConsumerWidget {
+  const _ProphetPlaces({required this.prophetId});
+
+  final String prophetId;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final places =
+        ref.watch(placeDataProvider).valueOrNull?.forProphet(prophetId) ??
+        const [];
+    if (places.isEmpty) return const SizedBox.shrink();
+
+    final theme = Theme.of(context);
+    final lang = context.locale.languageCode;
+    return Padding(
+      padding: const EdgeInsets.only(top: Insets.sm),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'places.mentionedPlaces'.tr(),
+            style: theme.textTheme.labelLarge,
+          ),
+          const SizedBox(height: Insets.xs),
+          Wrap(
+            spacing: Insets.xs,
+            runSpacing: Insets.xs,
+            children: [
+              for (final place in places)
+                ActionChip(
+                  avatar: Icon(
+                    place.isSite ? Icons.mosque_rounded : Icons.place_outlined,
+                    size: 16,
+                  ),
+                  label: Text(place.nameFor(lang)),
+                  onPressed: () => context.push('/mekanlar?yer=${place.id}'),
+                  visualDensity: VisualDensity.compact,
+                ),
+            ],
+          ),
         ],
       ),
     );
@@ -309,8 +353,10 @@ class ProphetAyahEntry {
 /// Ayet kimlikleri veri dosyasında zaten iniş sırasına dizili; burada yapılan
 /// yalnızca metinleri çekip o sırayı korumak. Veritabanı `WHERE id IN (...)`
 /// sorgusunu kendi sırasıyla döndürdüğü için sıralama elle yeniden kurulur.
-final prophetAyahsProvider =
-    FutureProvider.family<ProphetAyahs, String>((ref, prophetId) async {
+final prophetAyahsProvider = FutureProvider.family<ProphetAyahs, String>((
+  ref,
+  prophetId,
+) async {
   final repo = await ref.watch(prophetDataProvider.future);
   final prophet = repo.byId(prophetId);
   if (prophet == null) {

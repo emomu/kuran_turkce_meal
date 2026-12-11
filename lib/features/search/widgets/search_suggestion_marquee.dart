@@ -6,12 +6,12 @@ import '../../../shared/widgets/pressable.dart';
 /// Arama kutusu boşken ne yazılabileceğini gösteren kayan öneri şeridi.
 ///
 /// Boş bir arama ekranı kullanıcıya yalnızca "bir şey yaz" der; neyin
-/// çalıştığını söylemez. Bu şerit üç satırda örnek gösterir: bir konu, bir
-/// ayet referansı, bir peygamber adı. Kullanıcı okumak zorunda değil —
+/// çalıştığını söylemez. Bu şerit dört satırda örnek gösterir: bir konu, bir
+/// ayet referansı, bir peygamber adı, bir yer adı. Kullanıcı okumak zorunda değil —
 /// göz ucuyla bakınca da aramanın kelimeden fazlasını anladığı görünür.
 ///
 /// Satırlar farklı hızlarda ve zıt yönlerde akar. Aynı hızda aynı yöne
-/// aksalardı üç şerit tek bir blok gibi okunur, hareket de mekanikleşirdi;
+/// aksalardı şeritler tek bir blok gibi okunur, hareket de mekanikleşirdi;
 /// kayma farkı şeride derinlik veriyor.
 ///
 /// Dokunulabilir: bir öneriye basmak onu arama kutusuna yazar. Süs değil,
@@ -210,34 +210,119 @@ class SearchSuggestionMarquee extends StatelessWidget {
 
   /// Konu örnekleri — aramanın kelime eşleşmesi yaptığını gösterir.
   static const _topicsTr = [
-    'sabır', 'adalet', 'rahmet', 'tövbe', 'şükür', 'namaz',
-    'yetim', 'komşu', 'ilim', 'sözünde durmak',
+    'sabır',
+    'adalet',
+    'rahmet',
+    'tövbe',
+    'şükür',
+    'namaz',
+    'yetim',
+    'komşu',
+    'ilim',
+    'sözünde durmak',
   ];
   static const _topicsEn = [
-    'patience', 'justice', 'mercy', 'repentance', 'gratitude', 'prayer',
-    'orphan', 'neighbour', 'knowledge', 'keeping promises',
+    'patience',
+    'justice',
+    'mercy',
+    'repentance',
+    'gratitude',
+    'prayer',
+    'orphan',
+    'neighbour',
+    'knowledge',
+    'keeping promises',
   ];
 
   /// Referans örnekleri — sayıyla doğrudan ayete gidilebildiğini gösterir.
   /// Biçim çeşitliliği bilinçli: iki nokta, boşuk ve sure adı hepsi çalışır.
   static const _refsTr = [
-    '2:255', 'Yâsîn 2', '36:1', 'Bakara 255', 'Kehf 10', '18:60',
-    'Fâtiha', '112', 'Rahmân 13', 'Mülk 1',
+    '2:255',
+    'Yâsîn 2',
+    '36:1',
+    'Bakara 255',
+    'Kehf 10',
+    '18:60',
+    'Fâtiha',
+    '112',
+    'Rahmân 13',
+    'Mülk 1',
   ];
   static const _refsEn = [
-    '2:255', 'Ya-Sin 2', '36:1', 'Al-Baqarah 255', 'Al-Kahf 10', '18:60',
-    'Al-Fatihah', '112', 'Ar-Rahman 13', 'Al-Mulk 1',
+    '2:255',
+    'Ya-Sin 2',
+    '36:1',
+    'Al-Baqarah 255',
+    'Al-Kahf 10',
+    '18:60',
+    'Al-Fatihah',
+    '112',
+    'Ar-Rahman 13',
+    'Al-Mulk 1',
   ];
 
   /// Peygamber adları — kıssa ekranına götüren aramayı gösterir.
   static const _prophetsTr = [
-    'Yûsuf', 'Mûsâ', 'İbrâhim', 'Nûh', 'Îsâ', 'Meryem',
-    'Süleyman', 'Lût', 'Yûnus', 'Muhammed',
+    'Yûsuf',
+    'Mûsâ',
+    'İbrâhim',
+    'Nûh',
+    'Îsâ',
+    'Meryem',
+    'Süleyman',
+    'Lût',
+    'Yûnus',
+    'Muhammed',
   ];
   static const _prophetsEn = [
-    'Joseph', 'Moses', 'Abraham', 'Noah', 'Jesus', 'Mary',
-    'Solomon', 'Lot', 'Jonah', 'Muhammad',
+    'Joseph',
+    'Moses',
+    'Abraham',
+    'Noah',
+    'Jesus',
+    'Mary',
+    'Solomon',
+    'Lot',
+    'Jonah',
+    'Muhammad',
   ];
+
+  /// Yer adları — Mekânlar haritasına götüren aramayı gösterir. Her biri
+  /// yer aramasında birebir karşılık bulan bir ad (bkz.
+  /// `PlaceRepository.search`).
+  static const _placesTr = [
+    'Mekke',
+    'Kâbe',
+    'Kudüs',
+    'Medine',
+    'Bedir',
+    'Mısır',
+    'Cûdî',
+    'Tûr',
+    'Sebe',
+    'Medyen',
+    'Arafat',
+    'Mescid-i Aksâ',
+  ];
+  static const _placesEn = [
+    'Mecca',
+    'Kaaba',
+    'Jerusalem',
+    'Medina',
+    'Badr',
+    'Egypt',
+    'Judi',
+    'Sinai',
+    'Sheba',
+    'Midian',
+    'Arafat',
+    'Al-Aqsa',
+  ];
+
+  /// Yer önerileri; her birinin aramada karşılık bulduğu testte denetlenir.
+  @visibleForTesting
+  static List<String> placeSuggestions(String languageCode) =>
+      languageCode == 'en' ? _placesEn : _placesTr;
 
   @override
   Widget build(BuildContext context) {
@@ -246,7 +331,8 @@ class SearchSuggestionMarquee extends StatelessWidget {
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
-        // Üç satır üç ayrı arama biçimini örnekler: konu, referans, kişi.
+        // Dört satır dört ayrı arama biçimini örnekler: konu, referans, kişi,
+        // yer.
         // Hızlar birbirinin katı değil — öyle olsaydı satırlar düzenli
         // aralıklarla hizalanır ve göz bunu bir desen olarak yakalardı.
         _MarqueeRow(
@@ -267,6 +353,13 @@ class SearchSuggestionMarquee extends StatelessWidget {
           items: en ? _prophetsEn : _prophetsTr,
           duration: const Duration(seconds: 29),
           reverse: false,
+          onTap: onPick,
+        ),
+        const SizedBox(height: 8),
+        _MarqueeRow(
+          items: en ? _placesEn : _placesTr,
+          duration: const Duration(seconds: 37),
+          reverse: true,
           onTap: onPick,
         ),
       ],

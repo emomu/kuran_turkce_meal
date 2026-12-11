@@ -1,6 +1,9 @@
+import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
+import '../../../core/providers/app_providers.dart';
 import '../../../data/models/ayah.dart';
 import '../../../data/models/user_marks.dart';
 import '../../roots/view/root_detail_screen.dart';
@@ -29,23 +32,39 @@ void showAyahActions({
     context: context,
     isScrollControlled: true,
     builder: (sheetContext) => Consumer(
-      builder: (_, sheetRef, _) => AyahActionsSheet(
-        ayah: ayah,
-        surahName: surahName,
-        mark: sheetRef.watch(marks)[ayah.id],
-        onToggleBookmark: () => editor.toggleBookmark(ayah.id),
-        onSetHighlight: (color) => editor.setHighlight(ayah.id, color),
-        onEditNote: () => showNoteEditor(
-          context: context,
+      builder: (_, sheetRef, _) {
+        // Ayet haritadaki bir yeri anıyorsa menüde "Haritada göster" çıkar.
+        // Birden çok yer anıyorsa en belirgini (kutsal mekân) seçilir.
+        final place = sheetRef
+            .watch(placeDataProvider)
+            .valueOrNull
+            ?.forAyah(ayah.id)
+            .firstOrNull;
+        return AyahActionsSheet(
           ayah: ayah,
           surahName: surahName,
-          initialNote: ref.read(marks)[ayah.id]?.note,
-          editor: editor,
-        ),
-        onAnalyseRoots: () =>
-            showWordPicker(context: context, ayah: ayah, surahName: surahName),
-        onListenFromHere: onListenFromHere,
-      ),
+          mark: sheetRef.watch(marks)[ayah.id],
+          onToggleBookmark: () => editor.toggleBookmark(ayah.id),
+          onSetHighlight: (color) => editor.setHighlight(ayah.id, color),
+          onEditNote: () => showNoteEditor(
+            context: context,
+            ayah: ayah,
+            surahName: surahName,
+            initialNote: ref.read(marks)[ayah.id]?.note,
+            editor: editor,
+          ),
+          onAnalyseRoots: () => showWordPicker(
+            context: context,
+            ayah: ayah,
+            surahName: surahName,
+          ),
+          onListenFromHere: onListenFromHere,
+          placeName: place?.nameFor(context.locale.languageCode),
+          onShowOnMap: place == null
+              ? null
+              : () => context.push('/mekanlar?yer=${place.id}'),
+        );
+      },
     ),
   );
 }

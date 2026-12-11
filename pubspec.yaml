@@ -3,7 +3,7 @@ description: "Kur'an-ı Kerim Türkçe ve İngilizce meali — iniş sırasına 
 publish_to: 'none' 
 
 
-version: 1.3.1+18
+version: 1.4.1+19
 
 environment:
   sdk: ^3.11.1
@@ -55,6 +55,8 @@ dependencies:
   # gerçekten görünüp görünmeyeceğine işletim sistemi.
   in_app_review: ^2.0.12
   in_app_update: ^5.0.0
+  flutter_map: ^8.4.0
+  latlong2: ^0.10.1
 
 dev_dependencies:
   flutter_test:

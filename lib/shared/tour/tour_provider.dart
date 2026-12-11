@@ -30,7 +30,10 @@ enum TourId {
   plans('tour_seen_plans'),
 
   /// Kök analizi: kökün ne anlama geldiği ve listenin ne gösterdiği.
-  roots('tour_seen_roots');
+  roots('tour_seen_roots'),
+
+  /// Mekânlar haritası: bir yere dokununca ayetlerin açıldığı.
+  places('tour_seen_places');
 
   const TourId(this.storageKey);
 

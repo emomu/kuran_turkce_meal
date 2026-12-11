@@ -281,7 +281,7 @@
     "next": "Next",
     "done": "Got it",
     "replay": "Show tips again",
-    "replayHint": "Replays the introductory tips on the home, reading, search, plans and root analysis screens.",
+    "replayHint": "Replays the introductory tips on the home, reading, search, plans, root analysis and places screens.",
     "replayDone": "Tips reset",
     "home": {
       "verseOfDayTitle": "A new verse each day",
@@ -334,6 +334,10 @@
       "whatBody": "Ask about a subject, a situation or a verse. It reads your question, searches the translation and shows what it finds with the source. Sentences like \"what should I do in hard times\" work too.",
       "limitTitle": "No interpretation, no rulings",
       "limitBody": "This is not a language model; it shows verses as they are and writes nothing of its own. It works entirely offline — none of your questions leave the device."
+    },
+    "places": {
+      "tapTitle": "Tap a place",
+      "tapBody": "Tap a city or region on the map to open the ayahs that name it, along with related ayahs about the events that took place there."
     }
   },
   "surahMeta": {
@@ -388,6 +392,25 @@
     "searchCard": "The story of {name}",
     "searchCardHint": "{count} verses · in order of revelation",
     "searchCardMentions": "mentioned in {count} verses · {story}-verse story"
+  },
+  "places": {
+    "title": "Places",
+    "count": "{} places",
+    "hint": "Places named in the Quran, on a map",
+    "sitesHeading": "Holy sites",
+    "ayahsHeading": "Ayahs that name it",
+    "ayahCount": "{} ayahs",
+    "disputed": "Location disputed",
+    "showOnMap": "Show on map",
+    "mentionedPlaces": "Places mentioned",
+    "loadFailed": "Couldn't load the map",
+    "attribution": "Base map: Natural Earth · Boundaries: © OpenStreetMap contributors",
+    "showAll": "Show all",
+    "legendDisputed": "Dashed outline and hollow dot: location disputed",
+    "relatedHeading": "Related ayahs",
+    "relatedNote": "Ayahs about events that took place here, even where the name is not mentioned. Compiled from the prophets' stories and reference works.",
+    "searchCard": "{count} ayahs · show on map",
+    "searchCardSite": "{place} · {count} ayahs"
   },
   "donate": {
     "title": "Support",

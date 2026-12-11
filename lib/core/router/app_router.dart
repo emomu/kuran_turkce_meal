@@ -14,6 +14,7 @@ import '../../features/legal/data/legal_texts.dart';
 import '../../features/legal/view/legal_document_screen.dart';
 import '../../features/plans/view/plan_detail_screen.dart';
 import '../../features/plans/view/plans_screen.dart';
+import '../../features/places/view/places_map_screen.dart';
 import '../../features/prophets/view/prophet_ayahs_screen.dart';
 import '../../features/reader/view/reader_screen.dart';
 import '../../features/qibla/view/qibla_screen.dart';
@@ -59,10 +60,7 @@ final appRouter = GoRouter(
       branches: [
         StatefulShellBranch(
           routes: [
-            GoRoute(
-              path: '/',
-              builder: (context, state) => const HomeScreen(),
-            ),
+            GoRoute(path: '/', builder: (context, state) => const HomeScreen()),
           ],
         ),
         StatefulShellBranch(
@@ -114,8 +112,9 @@ final appRouter = GoRouter(
     GoRoute(
       path: '/sure/:surahNumber',
       builder: (context, state) {
-        final surahNumber =
-            int.tryParse(state.pathParameters['surahNumber'] ?? '');
+        final surahNumber = int.tryParse(
+          state.pathParameters['surahNumber'] ?? '',
+        );
         if (surahNumber == null || surahNumber < 1 || surahNumber > 114) {
           return _RouteError(message: 'reader.invalidSurah'.tr());
         }
@@ -168,48 +167,47 @@ final appRouter = GoRouter(
       builder: (context, state) => const ProphetsScreen(),
     ),
 
+    // Kur'an'da anılan yerlerin haritası. `?yer=kabe` ile bir yer seçili
+    // açılır (kıssa ekranı ve ayet menüsü böyle bağlanır).
+    GoRoute(
+      path: '/mekanlar',
+      builder: (context, state) =>
+          PlacesMapScreen(initialPlaceId: state.uri.queryParameters['yer']),
+    ),
+
     GoRoute(
       path: '/kokler',
       builder: (context, state) => const RootSearchScreen(),
     ),
 
     // Kıble pusulası. Konum izni yalnızca bu ekranda istenir.
-    GoRoute(
-      path: '/kible',
-      builder: (context, state) => const QiblaScreen(),
-    ),
+    GoRoute(path: '/kible', builder: (context, state) => const QiblaScreen()),
 
     // Bir sorgunun bütün meal sonuçları. Keşfet'teki sonuç grubu ilk beşi
     // gösteriyor; "Hepsini Gör" buraya getirir.
     GoRoute(
       path: '/ayet-arama',
-      builder: (context, state) => VerseSearchScreen(
-        query: state.uri.queryParameters['q'] ?? '',
-      ),
+      builder: (context, state) =>
+          VerseSearchScreen(query: state.uri.queryParameters['q'] ?? ''),
     ),
 
     // Bir konunun ayetleri, mushaf sırasına göre.
     GoRoute(
       path: '/fihrist/:topicId',
-      builder: (context, state) => TopicAyahsScreen(
-        topicId: state.pathParameters['topicId']!,
-      ),
+      builder: (context, state) =>
+          TopicAyahsScreen(topicId: state.pathParameters['topicId']!),
     ),
 
     // Bir peygamberin anıldığı ayetler, iniş sırasına göre.
     GoRoute(
       path: '/kissa/:prophetId',
-      builder: (context, state) => ProphetAyahsScreen(
-        prophetId: state.pathParameters['prophetId']!,
-      ),
+      builder: (context, state) =>
+          ProphetAyahsScreen(prophetId: state.pathParameters['prophetId']!),
     ),
 
     // Bağış ekranı. Bildirimden de bu yola gelinir (bkz.
     // `scheduleDonationReminder` yükü).
-    GoRoute(
-      path: '/destek',
-      builder: (context, state) => const DonateScreen(),
-    ),
+    GoRoute(path: '/destek', builder: (context, state) => const DonateScreen()),
 
     GoRoute(
       path: '/ses-hakkinda',
@@ -221,15 +219,12 @@ final appRouter = GoRouter(
 
     GoRoute(
       path: '/plan/:planId',
-      builder: (context, state) => PlanDetailScreen(
-        planId: state.pathParameters['planId']!,
-      ),
+      builder: (context, state) =>
+          PlanDetailScreen(planId: state.pathParameters['planId']!),
     ),
   ],
   errorBuilder: (context, state) =>
-      _RouteError(
-        message: 'error.pageNotFound'.tr(args: ['${state.uri}']),
-      ),
+      _RouteError(message: 'error.pageNotFound'.tr(args: ['${state.uri}'])),
 );
 
 /// Açılış ekranının yolu.
