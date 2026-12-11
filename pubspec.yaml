@@ -3,7 +3,7 @@ description: "Kur'an-ı Kerim Türkçe ve İngilizce meali — iniş sırasına 
 publish_to: 'none' 
 
 
-version: 1.4.1+19
+version: 1.4.0+19
 
 environment:
   sdk: ^3.11.1
