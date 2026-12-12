@@ -173,6 +173,7 @@ class Basemap {
     required this.land,
     required this.lakes,
     required this.rivers,
+    this.coast = const <List<LatLng>>[],
     required this.south,
     required this.west,
     required this.north,
@@ -183,6 +184,13 @@ class Basemap {
   final List<PolygonRings> land;
   final List<PolygonRings> lakes;
   final List<List<LatLng>> rivers;
+
+  /// Kıyı çizgisi, karelere bölünmüş parçalar hâlinde. Kara dolgusu da
+  /// karelere bölünmüştür (bkz. tool/build_basemap.py, `CELL`): harita
+  /// ekran dışındaki parçaları atlayabilsin diye. Bu yüzden kıyı dolgunun
+  /// kenarlığı olarak değil ayrı çizgi olarak çizilir — yoksa kare sınırları
+  /// haritada görünürdü.
+  final List<List<LatLng>> coast;
 
   /// Verinin kapsadığı bölge; harita bunun dışına kaydırılamaz.
   final double south;
@@ -195,6 +203,7 @@ class Basemap {
     final land = <PolygonRings>[];
     final lakes = <PolygonRings>[];
     final rivers = <List<LatLng>>[];
+    final coast = <List<LatLng>>[];
 
     for (final f in (json['features']! as List).cast<Map<String, Object?>>()) {
       final layer = (f['properties']! as Map<String, Object?>)['layer'];
@@ -208,6 +217,8 @@ class Basemap {
           lakes.addAll(_polygons(type, coords));
         case 'river':
           rivers.addAll(_lines(type, coords));
+        case 'coast':
+          coast.addAll(_lines(type, coords));
       }
     }
 
@@ -215,6 +226,7 @@ class Basemap {
       land: land,
       lakes: lakes,
       rivers: rivers,
+      coast: coast,
       west: bbox[0].toDouble(),
       south: bbox[1].toDouble(),
       east: bbox[2].toDouble(),

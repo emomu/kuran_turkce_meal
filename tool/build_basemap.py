@@ -53,6 +53,40 @@ def rounded(geom):
     return {'type': m['type'], 'coordinates': walk(m['coordinates'])}
 
 
+# Kara ve çizgiler bu boyda karelere bölünür (derece). Harita, ekran
+# dışındaki çokgenleri ve çizgileri atlar ama bunu öğenin bütününe bakarak
+# yapar: tek parça bir kara (Arabistan + Afrika + Asya kıyıları, ~6000 köşe)
+# her yakınlıkta ekranla kesişir ve her karede baştan hesaplanırdı —
+# Mekke'de Kâbe'ye inerken harita kasıyordu. Karelere bölününce yakında
+# ekranda yalnızca bir iki küçük kare kalır.
+CELL = 4.0
+
+# Bundan küçük adalar atılır (derece kare; ~0,002 ≈ 25 km²).
+MIN_ISLAND_AREA = 0.002
+
+
+def cells():
+    west, south, east, north = BBOX
+    y = south
+    while y < north:
+        x = west
+        while x < east:
+            yield box(x, y, min(x + CELL, east), min(y + CELL, north))
+            x += CELL
+        y += CELL
+
+
+def parts(geom, kinds):
+    """Geometriyi verilen türlerdeki (Polygon, LineString) parçalara açar."""
+    if geom.is_empty:
+        return []
+    if geom.geom_type in kinds:
+        return [geom]
+    if hasattr(geom, 'geoms'):
+        return [p for g in geom.geoms for p in parts(g, kinds)]
+    return []
+
+
 def load(folder, name):
     return json.loads((folder / f'{name}.geojson').read_text())['features']
 
@@ -67,11 +101,29 @@ def main():
         for f in load(folder, 'ne_10m_land')
         if shape(f['geometry']).intersects(clip)
     ]).simplify(TOLERANCE, preserve_topology=True)
-    features.append({
-        'type': 'Feature',
-        'geometry': rounded(land),
-        'properties': {'layer': 'land'},
-    })
+    # Minik adalar (Ege, Kızıldeniz) haritanın her yakınlığında bir pikselden
+    # küçük; ama her biri ayrı bir parça olarak çizilip öğe sayısını
+    # şişiriyordu.
+    land = unary_union([
+        p for p in parts(land, {'Polygon'}) if p.area >= MIN_ISLAND_AREA
+    ])
+    # Kıyı çizgisi karanın sınırıdır; dolgudan ayrı çizilir. Dolgu karelere
+    # bölündüğü için kendi kenarlığı olsaydı kare sınırları haritada çizgi
+    # olarak görünürdü.
+    coast = land.boundary
+    for cell in cells():
+        for poly in parts(land.intersection(cell), {'Polygon'}):
+            features.append({
+                'type': 'Feature',
+                'geometry': rounded(poly),
+                'properties': {'layer': 'land'},
+            })
+        for line in parts(coast.intersection(cell), {'LineString'}):
+            features.append({
+                'type': 'Feature',
+                'geometry': rounded(line),
+                'properties': {'layer': 'coast'},
+            })
 
     for f in load(folder, 'ne_10m_lakes'):
         # Baraj gölleri (Nasır, Atatürk, Keban…) modern yapılar; Kur'an'daki
@@ -100,11 +152,14 @@ def main():
         g = g.intersection(clip).simplify(TOLERANCE, preserve_topology=False)
         if g.is_empty:
             continue
-        features.append({
-            'type': 'Feature',
-            'geometry': rounded(g),
-            'properties': {'layer': 'river', 'name': name},
-        })
+        # Nil gibi uzun nehirler de karelere bölünür (bkz. CELL).
+        for cell in cells():
+            for line in parts(g.intersection(cell), {'LineString'}):
+                features.append({
+                    'type': 'Feature',
+                    'geometry': rounded(line),
+                    'properties': {'layer': 'river', 'name': name},
+                })
 
     OUT.write_text(json.dumps(
         {'type': 'FeatureCollection', 'bbox': list(BBOX), 'features': features},

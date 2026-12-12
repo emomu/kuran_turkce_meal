@@ -401,13 +401,13 @@ class _MapViewState extends State<_MapView>
               if (basemap != null) ...[
                 PolygonLayer(
                   polygons: [
+                    // Kara karelere bölünmüş parçalardır; kenarlıksız
+                    // çizilir, kıyı aşağıda ayrı çizgi olarak gelir.
                     for (final p in basemap.land)
                       Polygon(
                         points: p.outer,
                         holePointsList: p.holes,
                         color: colors.land,
-                        borderColor: colors.coast,
-                        borderStrokeWidth: 0.8,
                       ),
                     for (final p in basemap.lakes)
                       Polygon(
@@ -421,6 +421,12 @@ class _MapViewState extends State<_MapView>
                 ),
                 PolylineLayer(
                   polylines: [
+                    for (final c in basemap.coast)
+                      Polyline(
+                        points: c,
+                        color: colors.coast,
+                        strokeWidth: 0.8,
+                      ),
                     for (final r in basemap.rivers)
                       Polyline(
                         points: r,

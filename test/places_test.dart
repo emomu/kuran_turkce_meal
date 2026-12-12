@@ -118,6 +118,17 @@ void main() async {
       }
     });
 
+    test('kara küçük parçalara bölünmüş (yakında kasmasın)', () {
+      // Harita ekran dışındaki parçaları atlar ama öğenin bütününe bakarak;
+      // tek dev bir kara (eskiden ~6000 köşe) her yakınlıkta çizilir ve
+      // Mekke'ye inerken harita kasıyordu. Bkz. tool/build_basemap.py CELL.
+      final map = repo.basemap!;
+      for (final p in map.land) {
+        expect(p.outer.length, lessThan(500));
+      }
+      expect(map.coast, isNotEmpty);
+    });
+
     test('altlıkta kara, göl ve nehir var', () {
       final map = repo.basemap!;
       expect(map.land, isNotEmpty);
